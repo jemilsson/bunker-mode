@@ -27,7 +27,6 @@ let
             enable = true;
             lists = [ "blocklist" ];
             listsUrl = "https://example.invalid/lists";
-            minisignPublicKey = "RWQMDnMDO4BU0dZ6gBM5rq6/6JSBbAogdLYtIkKQGekmC8A2S5k4g=";
             interfaces = [ "eth0" ];
             directions = [ "input" ];
             allowlist4 = [ "203.0.113.7/32" ];
@@ -58,7 +57,6 @@ let
           enable = true;
           lists = [ "blocklist" ];
           listsUrl = "https://example.invalid/lists";
-          minisignPublicKey = "RWQMDnMDO4BU0dZ6gBM5rq6/6JSBbAogdLYtIkKQGekmC8A2S5k4g=";
           interfaces = [ "eth0" ];
           directions = [ "input" ];
           allowlist4 = [ "203.0.113.7/32" ];
@@ -69,6 +67,51 @@ let
     ];
   }).config;
   noOpenTCPInet = noOpenTCPHost.networking.nftables.tables.bunker-mode-inet.content;
+  # A Caddy hostName with an explicit port joins the open set, so
+  # the closed-port tripwire never synproxies a served port.
+  caddyPortHost = (nixpkgs.lib.nixosSystem {
+    inherit pkgs;
+    modules = [
+      ../nixos-module.nix
+      {
+        networking.nftables.enable = true;
+        networking.nameservers = [ "192.0.2.53" "2001:db8::53" ];
+        networking.defaultGateway.address = "192.0.2.1";
+        networking.defaultGateway6.address = "2001:db8::1";
+        services.caddy.enable = true;
+        services.caddy.virtualHosts = {
+          "default" = {
+            # http:// scheme: a bare :18081 block is an HTTPS
+            # candidate whose empty automation policy conflicts
+            # with the default-host :443 block's internal issuer
+            # at Caddy adapt time (both hostname-less), so the
+            # whole Caddyfile is refused. The scheme keeps this
+            # listener plain HTTP; the port extraction below
+            # still sees 18081.
+            hostName = "http://:18081";
+            extraConfig = "respond \"ok\" 200";
+          };
+          "example.org" = {
+            hostName = "example.org:8443";
+          };
+          "plain.example.org" = {
+            hostName = "plain.example.org";
+          };
+        };
+        services.bunker-mode = {
+          enable = true;
+          lists = [ "blocklist" ];
+          listsUrl = "https://example.invalid/lists";
+          interfaces = [ "eth0" ];
+          directions = [ "input" ];
+          crowdsec.enable = false;
+          caddy.enable = false;
+          scanDetect.enable = true;
+        };
+      }
+    ];
+  }).config;
+  caddyPortInet = caddyPortHost.networking.nftables.tables.bunker-mode-inet.content;
   ifacePortHost = (nixpkgs.lib.nixosSystem {
     inherit pkgs;
     modules = [
@@ -90,7 +133,6 @@ let
           enable = true;
           lists = [ "blocklist" ];
           listsUrl = "https://example.invalid/lists";
-          minisignPublicKey = "RWQMDnMDO4BU0dZ6gBM5rq6/6JSBbAogdLYtIkKQGekmC8A2S5k4g=";
           interfaces = [ "eth0" ];
           directions = [ "input" ];
           allowlist4 = [ "203.0.113.7/32" ];
@@ -120,7 +162,6 @@ let
           enable = true;
           lists = [ "blocklist" ];
           listsUrl = "https://example.invalid/lists";
-          minisignPublicKey = "RWQMDnMDO4BU0dZ6gBM5rq6/6JSBbAogdLYtIkKQGekmC8A2S5k4g=";
           directions = [ "input" ];
           allowlist4 = [ "203.0.113.7/32" ];
           extraCidrs = [ "198.51.100.0/24" ];
@@ -178,6 +219,33 @@ let
     (test "scan window default 48h" (host.services.bunker-mode.scanDetect.window == "48h"))
     (test "exact SYN match" (has "tcp flags & (fin | syn | rst | ack) == syn" inet))
     (test "synproxy ct state gate" (has "ct state invalid,untracked" inet))
+    (test "nd accepts lead synproxy_trip" (has "icmpv6 type { nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept" inet && !lib.hasInfix "nd-neighbor-advert, nd-redirect" inet))
+    (test "dhcpv6 accept leads synproxy_trip" (has "meta nfproto ipv6 meta l4proto udp udp sport 547 udp dport 546 accept" inet && !lib.hasInfix "udp sport 546 accept" inet))
+    (test "synproxy trailing drop is tcp only" (has "ct state invalid,untracked meta l4proto tcp drop" inet && !lib.hasInfix "ct state invalid,untracked drop" inet))
+    (test "nd and dhcpv6 accepts precede trailing drop" (let beforeDrop = lib.head (lib.splitString "ct state invalid,untracked meta l4proto tcp drop" inet); in lib.hasInfix "icmpv6 type { nd-router-solicit" beforeDrop && lib.hasInfix "udp sport 547 udp dport 546 accept" beforeDrop && !lib.hasInfix "udp sport 546 accept" beforeDrop))
+    (test "dhcpv6 reply not dropped by hardening_closed" (let closed = lib.head (lib.splitString "chain hardening_closed" inet); hcBody = lib.head (lib.splitString "\n          }" (lib.last (lib.splitString "chain hardening_closed" inet))); in has "chain hardening_closed" inet && lib.hasInfix "meta nfproto ipv6 meta l4proto udp udp sport 547 udp dport 546 accept" hcBody && !lib.hasInfix "ct state invalid,untracked drop" closed && !lib.hasInfix "udp dport != { 546 }" hcBody && !lib.hasInfix "{ 546 }" hcBody))
+    (test "dhcpv6 accept precedes hardening_closed udp drop" (let hcBody = lib.head (lib.splitString "\n          }" (lib.last (lib.splitString "chain hardening_closed" inet))); acceptIdx = lib.head (lib.filter (i: lib.hasInfix "udp sport 547 udp dport 546 accept" (lib.elemAt (lib.splitString "\n" hcBody) i)) (lib.range 0 ((lib.length (lib.splitString "\n" hcBody)) - 1))); dropIdx = lib.head (lib.filter (i: lib.hasInfix "hardening_closed_udp" (lib.elemAt (lib.splitString "\n" hcBody) i) && lib.hasInfix "drop" (lib.elemAt (lib.splitString "\n" hcBody) i)) (lib.range 0 ((lib.length (lib.splitString "\n" hcBody)) - 1))); in dropIdx > acceptIdx))
+    (test "sshd port 22 in hardening_closed open set" (has "tcp dport != { 22 }" inet))
+    (test "caddy explicit hostName ports in open set" (has "18081" caddyPortInet && has "8443" caddyPortInet && has "tcp dport != { 80, 443, 18081, 8443 }" caddyPortInet))
+    # The scan open set is not the substrate firewall: a served
+    # port must also sit in networking.firewall.allowedTCPPorts
+    # (or a per-interface grant), or nixos-fw drops its SYN at
+    # the input hook after every module chain passes it. This
+    # eval host sets no firewall grant for 18081, so the grant
+    # stays empty; the VM test sets the grant explicitly. The
+    # assertion pins the distinction: knowing the port is open
+    # (above) never implies the firewall passes it.
+    (test "caddy port not auto-granted to substrate firewall" ((caddyPortHost.networking.firewall.allowedTCPPorts or [ ]) == [ ]))
+    # A bare :<port> vhost beside the default-host :443 block
+    # (tls internal) fails Caddy adapt: both blocks are
+    # hostname-less, so both claim the default automation
+    # policy, and the empty policy (nil issuers) conflicts with
+    # the internal issuer. Caddy then refuses the whole config
+    # and caddy.service never starts. The http:// scheme prefix
+    # opts the block out of automation entirely (plain HTTP,
+    # no policy), which is what the VM test's :18081 vhost
+    # needs.
+    (test "caddy plain http vhost scheme-qualified" ((caddyPortHost.services.caddy.virtualHosts."default".hostName or "") == "http://:18081"))
     (test "conntrack loose off" (host.boot.kernel.sysctl."net.netfilter.nf_conntrack_tcp_loose" == 0))
     (test "iface ports in open set" (has "9090" ifacePortHost.networking.nftables.tables.bunker-mode-inet.content && has "9100" ifacePortHost.networking.nftables.tables.bunker-mode-inet.content))
     (test "banPrefix6 64" (host.services.bunker-mode.scanDetect.banPrefix6 == 64))

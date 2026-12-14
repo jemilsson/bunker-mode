@@ -12,7 +12,6 @@ let
     bunker-mode = {
       enable = true;
       listsUrl = "https://example.invalid/lists";
-      minisignPublicKey = "RWTestKeyForEvalOnly00000000000000000000000000000000000";
       allowlist4 = [ "198.51.100.1/32" ];
       allowEmptyAllowlist = true;
       caddy = {
@@ -79,7 +78,6 @@ let
     bunker-mode = {
       enable = true;
       listsUrl = "https://example.invalid/lists";
-      minisignPublicKey = "RWTestKeyForEvalOnlyAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
       allowlist4 = [ "198.51.100.1/32" ];
       allowEmptyAllowlist = true;
       caddy = {
@@ -123,7 +121,6 @@ let
     bunker-mode = {
       enable = true;
       listsUrl = "https://example.invalid/lists";
-      minisignPublicKey = "RWTestKeyForEvalOnlyAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
       allowlist4 = [ "198.51.100.1/32" ];
       allowEmptyAllowlist = true;
       caddy = {

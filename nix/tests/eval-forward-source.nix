@@ -1,5 +1,5 @@
 # Renders the boot ruleset for a host with directions input and
-# forward (the nl1 hypervisor shape: DNAT'd guest traffic must drop
+# forward (for a hypervisor guest: DNAT'd guest traffic must drop
 # listed sources on the forward path, not only listed destinations).
 # Imported by the flake as checks.<system>.forwardSourceCheck, which
 # runs `nft -c -f` on the text in the Nix sandbox and greps the
@@ -22,7 +22,6 @@ let
           enable = true;
           lists = [ "blocklist" "scanners" ];
           listsUrl = "https://example.invalid/lists";
-          minisignPublicKey = "RWQMDnMDO4BU0dZ6gBM5rq6/6JSBbAogdLYtIkKQGekmC8A2S5k4g=";
           # No `interfaces` value: no netdev ingress chains render.
           directions = [ "input" "forward" ];
           allowlist4 = [ "203.0.113.7/32" ];

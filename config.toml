@@ -458,7 +458,7 @@ formats = ["txt", "nginx", "regex"]
 # works for any maintained public banner list) plus an
 # [ssh_lists.*] entry, or use the module's extraSshBanners option.
 # Until an upstream SSH banner input is pinned, ssh-offensive and
-# ssh-broad are not published; see TASKS.md for the proposal.
+# ssh-broad are not published.
 
 # --- External lists ------------------------------------------------------
 # Operator-configured runtime lists. Uncomment and adapt; a failed

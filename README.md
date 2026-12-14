@@ -4,7 +4,7 @@ bunker-mode is one NixOS module, `services.bunker-mode`, that hardens an
 internet-facing host against automated and AI-driven attackers. It drops
 traffic from published blocklist sources with nftables, bans port scanners
 and scanner fingerprints, puts a web application firewall in front of
-Caddy sites, bans SSH password attempts and attack-tool banners, and
+Caddy sites, refuses password login and bans attack-tool banners, and
 records every dynamic ban in a local-only CrowdSec instance. Operators
 can share those bans between their own hosts, and can hand banned
 attackers to an opt-in honeypot instead of dropping them. Nothing leaves
@@ -12,10 +12,14 @@ the host: no CrowdSec cloud enrollment, no console, and no community
 blocklist pull run at any setting.
 
 The lists come from this repository. A daily workflow builds them from
-pinned sources, signs them with minisign, and publishes them to the
-orphan `lists` branch. Each host fetches the lists hourly, verifies the
-signature, checks them with `nft -c`, and loads them. A failed fetch or
-check leaves the last good set loaded and fails the unit loudly.
+pinned sources and publishes them to the orphan `lists` branch. Each
+host fetches the lists hourly over HTTPS, checks them with `nft -c`,
+and loads them. TLS is the trust boundary. A failed fetch or check
+leaves the last good set loaded and fails the unit loudly.
+
+The default `listsUrl` points at the upstream owner's published lists
+(`jemilsson/bunker-mode`). Operators who fork the repository or publish
+their own lists set `listsUrl` to their own URL.
 
 ## Layers
 
@@ -119,13 +123,15 @@ default-host abort for nginx.
 `KbdInteractiveAuthentication false`, sets `PermitRootLogin
 "prohibit-password"`, and requires `AuthenticationMethods "publickey"`.
 Evaluation fails when no user has an authorized key, an
-`AuthorizedKeysCommand`, or keys installed by the separate syna module,
+`AuthorizedKeysCommand`, or keys installed by a separate key-installation module,
 and when another setting turns password login back on. Set
 `ssh.keysOnly = false` only to opt out.
 
-`sshPasswordBan.enable` bans a source on the first password or
-keyboard-interactive attempt for 24h. Failed public-key attempts ban only
-at 5 in 10 minutes, so a user who offers a wrong key first is not banned.
+`sshPasswordBan.enable` keys its password scenarios on `Failed
+password` lines. On OpenSSH 10.6 keys-only sshd a password packet logs
+no such line, so those scenarios cannot fire as configured. Failed
+public-key attempts ban at 5 in 10 minutes for 24h, so a user who
+offers a wrong key first is not banned.
 Allowlisted sources are never banned. `ssh.enable` bans clients whose SSH
 version banner matches the fetched list (default `ssh-offensive`: ZGrab,
 masscan, Nmap banners). It sets sshd `LogLevel` to DEBUG1, which carries
@@ -177,9 +183,8 @@ with the option on, every Coraza block takes the handoff today.
 
 Add this flake as an input and import its module. The module requires
 `networking.nftables.enable = true`. It also refuses to evaluate until
-`listsUrl` and `minisignPublicKey` hold real values (the defaults are
-placeholders) and until `allowlist4` or `allowlist6` names at least one
-management address, unless `allowEmptyAllowlist = true`.
+`allowlist4` or `allowlist6` names at least one management address,
+unless `allowEmptyAllowlist = true`.
 
 ```nix
 # flake.nix of the host configuration
@@ -199,12 +204,11 @@ services.caddy.enable = true;
 services.bunker-mode = {
   enable = true;
   listsUrl = "https://raw.githubusercontent.com/jemilsson/bunker-mode/lists";
-  minisignPublicKey = "RW..."; # the line in minisign.pub
   interfaces = [ "eth0" ];          # fixed NICs that also drop at netdev ingress
   allowlist4 = [ "203.0.113.10/32" ]; # your management addresses; may not be empty
   scanDetect.enable = true;
   crowdsec.enable = true;
-  ssh.keysOnly = true;              # satisfied by a user key or syna keys
+  ssh.keysOnly = true;              # satisfied by a user key or external-module keys
   metrics.enable = true;
   metrics.package = bunker-mode.packages.${config.nixpkgs.hostPlatform.system}.nftables-exporter;
   caddy = {
@@ -231,7 +235,6 @@ networking.firewall.trustedInterfaces = [ "wg0" ];
 services.bunker-mode = {
   enable = true;
   listsUrl = "https://raw.githubusercontent.com/jemilsson/bunker-mode/lists";
-  minisignPublicKey = "RW...";
   allowlist6 = [ "2001:db8::1/128" ];
   scanDetect.enable = true;
   crowdsec.enable = true;
@@ -254,7 +257,6 @@ networking.nftables.enable = true;
 services.bunker-mode = {
   enable = true;
   listsUrl = "https://raw.githubusercontent.com/jemilsson/bunker-mode/lists";
-  minisignPublicKey = "RW...";
   allowlist4 = [ "198.51.100.1/32" ];
   scanDetect.enable = true;
   scanDetect.extraOpenPorts = [ 8443 ]; # listeners the module cannot see
@@ -265,7 +267,7 @@ services.bunker-mode = {
 Verify after deploy:
 
 ```sh
-sudo systemctl status bunker-mode-refresh   # hourly list fetch and verify
+sudo systemctl status bunker-mode-refresh   # hourly list fetch and load
 bunker-mode-why 203.0.113.1                 # sets, lists and CrowdSec decisions for an address
 sudo cscli decisions list                   # local CrowdSec bans
 curl -s 127.0.0.1:9630/metrics              # nftables exporter, when metrics.enable
@@ -276,15 +278,13 @@ sudo bunker-mode-unban 203.0.113.1          # remove a dynamic ban; static list 
 ## Option reference
 
 All options live under `services.bunker-mode`. Defaults are the module
-defaults; `listsUrl` and `minisignPublicKey` carry placeholder defaults
-and evaluation fails until you set real values.
+defaults.
 
 ### Lists and allowlist
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `listsUrl` | placeholder URL | Base URL of the published lists; fetched as `<listsUrl>/<list>.nft`, falling back to `.txt`. |
-| `minisignPublicKey` | placeholder key | minisign public key (`minisign.pub` line) that verifies every fetched list. |
+| `listsUrl` | `https://raw.githubusercontent.com/jemilsson/bunker-mode/lists` | Base URL of the published lists; fetched as `<listsUrl>/<list>.nft`, falling back to `.txt`. HTTPS only (TLS is the trust boundary; redirects must stay on HTTPS); `http://` fails evaluation except a literal loopback host for a local fixture. |
 | `lists` | `[ "blocklist" ]` | Published lists to load, by base name. Add `"blocklist-expanded"` for RDAP-expanded ranges, `"scanners"` for the scanner-only list. |
 | `extraCidrs` | `[ ]` | Your own CIDRs, dropped like the published lists. Never published. |
 | `extraUserAgents` | `[ ]` | Your own User-Agent substrings, merged into `ua-offensive` on this host. |
@@ -352,7 +352,7 @@ and evaluation fails until you set real values.
 | `ssh.keysOnly` | `true` | Key-only login. Fails evaluation with no key source, or if password login is turned back on. |
 | `ssh.enable` | `false` | Ban SSH clients whose banner matches the fetched list. Sets sshd `LogLevel` DEBUG1. Requires `crowdsec.enable`. |
 | `ssh.list` | `"ssh-offensive"` | Published SSH banner list to ban on. |
-| `sshPasswordBan.enable` | `false` | Ban on the first password or keyboard-interactive attempt (24h). Requires keys-only login. |
+| `sshPasswordBan.enable` | `false` | Ban on the first password or keyboard-interactive attempt (24h). Requires keys-only login. On OpenSSH 10.6 keys-only sshd those scenarios cannot fire (see the SSH section); five failed publickeys ban instead. |
 
 ### Web
 
@@ -467,10 +467,10 @@ the bundled Coraza WAF ships (v4.30.0) and is excluded from the bump; the
 because they are per-address queries, not feeds; answers cache in the
 committed `rdap-cache.json`.
 
-The daily build job then runs the builder, signs each published file
-with minisign, and force-pushes the files and signatures to the orphan
-`lists` branch. `entries.json` and `stats.json` stay local or in an
-age-encrypted workflow artifact; they never publish.
+The daily build job then runs the builder and force-pushes the
+published files to the orphan `lists` branch. `entries.json` and
+`stats.json` stay local or in an age-encrypted workflow artifact; they
+never publish.
 
 ### Add your own list
 
@@ -512,20 +512,21 @@ false-positive risk. To consume a list outside the module, load its
 | `honeypotEval` | The opt-in honeypot gate, DNAT map, and fail-closed rendering evaluate. |
 | `firewallEval` | The canned firewall fixture carries the hardening, synproxy, and never-ban needles. |
 | `firewallEvalTest` | Real evaluation assertions in `nix/tests/eval-firewall.nix` run at instantiation time. |
-| `evalEdgeServices` | Edge-services eval tests: SSH keysOnly and its lockout guard, honeypot opt-in and DNAT rendering, Caddy tripwire and handoff rendering, CrowdSec LAPI peers and metrics, the IPv6 `/64` exporter, unban/why packaging, and syna coexistence (stubbed; syna is not a flake input). |
+| `evalEdgeServices` | Edge-services eval tests: SSH keysOnly and its lockout guard, honeypot opt-in and DNAT rendering, Caddy tripwire and handoff rendering, CrowdSec LAPI peers and metrics, the IPv6 `/64` exporter, unban/why packaging, and external key-module coexistence (stubbed; the external module is not a flake input). |
 | `caddyLayer4` | Builds the Coraza plus caddy-l4 Caddy package from the rendered config, asserts the binary carries both plugins, and adapts and validates a rendered layer4 sample offline. |
 | `crsPin` | The module CRS version and the `coreruleset` flake input ref agree. |
 | `offlineBuild` | The builder runs against the real inputs with no network (`--skip rdap`) and produces non-empty `blocklist.txt` and `ua-offensive.txt`. |
 
 `nix build .#vmTest` builds a NixOS VM test on demand. It is a package,
 not a check, so `nix flake check` never builds a VM. The test serves
-signed fixture lists over loopback HTTP and drives live packets through
+fixture lists over loopback HTTP and drives live packets through
 a veth pair. It covers: fixture elements landing in the netdev sets; a
 listed source dropped at ingress; an allowlisted source passing while
 listed, and an unlisted source passing; a normal TCP connect succeeding;
 the CrowdSec bouncer landing a manual decision in the netdev set;
 synproxy scan bans and fingerprint bans; hardening and SYN rate limiting;
-the nftables exporter; keys-only SSH with a first-hit password ban and a
+the nftables exporter; keys-only SSH (a forced password packet stays
+unbanned under OpenSSH 10.6; five failed publickeys ban) with a
 working key login; Caddy tripwire and hostile-UA aborts; CrowdSec and
 bouncer metrics; the IPv6 `/64` ban; the unban/why round trip; and the
 honeypot example node.
@@ -736,6 +737,6 @@ the exporter.
   closed ports, bans the victim for `scanDetect.banTimeout`. The
   `neverBan` lists protect infrastructure sources, and
   `bunker-mode-unban` reverses a ban.
-- The syna module owns key installation; bunker-mode owns the keys-only
-  sshd settings and the ban pipeline. The two compose without either
-  importing the other.
+- A separate key-installation module owns key installation; bunker-mode
+  owns the keys-only sshd settings and the ban pipeline. The two compose
+  without either importing the other.

@@ -114,15 +114,6 @@ jobs:
           ARCH=${{ runner.arch == 'ARM64' && 'aarch64-linux' || 'x86_64-linux' }}
           nix build ".#checks.$ARCH.pytest" ".#checks.$ARCH.ruff" ".#checks.$ARCH.ty" ".#checks.$ARCH.crsPin" ".#checks.$ARCH.offlineBuild"
 
-      - name: Require minisign secret
-        env:
-          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
-        run: |
-          if [ -z "$MINISIGN_SECRET_KEY" ]; then
-            echo "::error::MINISIGN_SECRET_KEY secret is missing; refusing to publish unsigned lists."
-            exit 1
-          fi
-
       - name: Append external list from repo variables
         env:
           EXTERNAL_LIST_URL: ${{ vars.EXTERNAL_LIST_URL }}
@@ -165,27 +156,6 @@ jobs:
           retention-days: 90
           if-no-files-found: ignore
 
-      - name: Sign outputs
-        env:
-          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
-        run: |
-          nix shell nixpkgs#minisign -c sh -c '
-            set -eu
-            printf "%s\n" "$MINISIGN_SECRET_KEY" > /tmp/minisign.key
-            chmod 600 /tmp/minisign.key
-            for f in $PUBLISHED_LISTS; do
-              [ -f "$f" ] || continue
-              minisign -S -s /tmp/minisign.key -m "$f" -x "$f.minisig" -W
-            done
-            for f in $PUBLISHED_LISTS; do
-              if [ -f "$f" ] && [ ! -f "$f.minisig" ]; then
-                echo "::error::published file $f lacks a .minisig signature"
-                exit 1
-              fi
-            done
-            rm -f /tmp/minisign.key
-          '
-
       - name: Publish to orphan lists branch
         run: |
           set -eu
@@ -194,12 +164,7 @@ jobs:
           tmp=$(mktemp -d)
           for f in $PUBLISHED_LISTS; do
             [ -f "$f" ] || continue
-            if [ ! -f "$f.minisig" ]; then
-              echo "::error::published file $f lacks a .minisig signature; refusing to publish"
-              exit 1
-            fi
             cp "$f" "$tmp/"
-            cp "$f.minisig" "$tmp/"
           done
           git checkout --orphan lists
           git rm -rf . >/dev/null 2>&1 || true

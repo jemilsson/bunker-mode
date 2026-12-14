@@ -5,9 +5,9 @@
 # The rules are declarative and part of the configuration; the set
 # elements are fetched at runtime from
 # `services.bunker-mode.listsUrl`, so a list update never needs a
-# rebuild. Every fetched file is minisign-verified against
-# `services.bunker-mode.minisignPublicKey` before use and checked
-# with `nft -c`; on any failure the last good copy in
+# rebuild. Lists are fetched over HTTPS; TLS is the trust
+# boundary. Every fetched file is checked with `nft -c` before
+# use; on any failure the last good copy in
 # /var/lib/bunker-mode stays loaded and the unit fails loudly.
 #
 # For each list L in `lists` the module creates sets `<set>_4` and
@@ -49,12 +49,47 @@
 {
   config,
   lib,
+  options,
   pkgs,
   ...
 }:
 
 let
   cfg = config.services.bunker-mode;
+
+  # nixpkgs crowdsec layout probe. The new layout (nixos-26.11)
+  # declares services.crowdsec.settings.parsers.s02Enrich; the old
+  # layout (nixos-26.05, services.crowdsec.localConfig.*) declares
+  # no settings.parsers at all, and a bridge may declare only
+  # s01Parse next to it. A definition still registers its option
+  # path even under lib.mkIf false, so writing s02Enrich at all
+  # fails eval on the old layout ("option does not exist"); the
+  # attrset passed to services.crowdsec must therefore be built
+  # conditionally. On the old layout the same parser goes to
+  # localConfig.parsers.s02Enrich, which the old module renders
+  # into /etc/crowdsec/parsers/s02-enrich/, the same stage s02
+  # directory the new module renders settings.parsers into. The
+  # `?` check on the options tree never forces a value, so it is
+  # safe on either layout and when CrowdSec itself is absent.
+  hasCrowdsecS02EnrichOption =
+    let
+      csSettings = (options.services.crowdsec or { }).settings;
+      csSettingsType = if csSettings == null then null else csSettings.type;
+      csSettingsSubs =
+        if csSettingsType == null || !(csSettingsType ? getSubOptions) then
+          { }
+        else
+          csSettingsType.getSubOptions [ ];
+      parsersOpt = csSettingsSubs.parsers or null;
+      parsersType = if parsersOpt == null then null else (parsersOpt.type or null);
+      parsersSubs =
+        if parsersType == null || !(parsersType ? getSubOptions) then
+          { }
+        else
+          parsersType.getSubOptions [ ];
+    in
+    parsersSubs ? s02Enrich;
+  caddyNormViaSettings = hasCrowdsecS02EnrichOption;
 
   # nft object and set names cannot contain "-". Map a list name such
   # as "blocklist-expanded" to "blocklist_expanded".
@@ -395,6 +430,11 @@ let
     && (cfg.caddy.layer4.dropUnknownSni != false);
   crowdsecV4Set = "crowdsec_v4";
   crowdsecV6Set = "crowdsec_v6";
+  # Exporter-owned /64 ranges. The bouncer writes single addresses
+  # without interval end markers; in an interval set nft stores those
+  # as open ranges to ffff:..., which swallow later /64 adds. So the
+  # bouncer keeps a plain timeout set and ranges live here.
+  crowdsecV6RangeSet = "crowdsec_v6_range";
   inetTable = "bunker_mode";
   crowdsecV4Table = "bunker_mode_cs4";
   crowdsecV6Table = "bunker_mode_cs6";
@@ -438,30 +478,18 @@ let
       "feb"
     ];
 
-  # keysOnly lockout guard inputs. syna installs its keys into the
-  # standard users.users.<u>.openssh.authorizedKeys.keys surface, so
-  # checking final user keys covers syna keys with no import needed.
-  # The stubbed-syna eval test pins that behaviour.
-  synaUserKeys =
-    if
-      (config ? services.syna) && (config.services.syna ? ssh) && (config.services.syna.ssh ? userKeys)
-    then
-      config.services.syna.ssh.userKeys
-    else
-      { };
+  # keysOnly lockout guard inputs. An external key module installs
+  # its keys into the standard
+  # users.users.<u>.openssh.authorizedKeys.keys surface, so checking
+  # final user keys covers those keys with no import needed. The
+  # stubbed key-module eval test pins that behaviour.
   anyUserKey = lib.any (
     u:
     ((u.openssh.authorizedKeys.keys or [ ]) != [ ])
     || ((u.openssh.authorizedKeys.keyFiles or [ ]) != [ ])
   ) (lib.attrValues (config.users.users or { }));
-  anySynaKeyFile = lib.any (
-    p: lib.hasInfix "syna" (toString p)
-  ) (config.services.openssh.authorizedKeysFiles or [ ]);
   sshKeySourcePresent =
-    anyUserKey
-    || synaUserKeys != { }
-    || anySynaKeyFile
-    || ((config.services.openssh.authorizedKeysCommand or "") != "");
+    anyUserKey || ((config.services.openssh.authorizedKeysCommand or "") != "");
 
 
   # Static list sets and the scanner SYN rules live in one netdev
@@ -1143,6 +1171,8 @@ let
 
           chain synproxy_trip {
             type filter hook input priority -150; policy accept;
+            icmpv6 type { nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
+            meta nfproto ipv6 meta l4proto udp udp sport 547 udp dport 546 accept
             iifname "lo" accept
             ct state established,related accept
             # Canonical synproxy shape (nftables wiki): the SYN is
@@ -1150,7 +1180,26 @@ let
             # the cookie ACK validates, and anything still
             # untracked or invalid drops. The exact-SYN match and
             # the established accept keep outbound replies (tracked
-            # SYN-ACKs) out of both verdicts.
+            # SYN-ACKs) out of both verdicts. The trailing drop is
+            # TCP-only, and two accepts lead the chain, because
+            # conntrack never tracks ICMPv6 neighbor discovery and
+            # DHCPv6 replies arrive untracked: an unqualified
+            # untracked drop here killed ND before the NixOS
+            # firewall input chain (priority 0) could accept it,
+            # and a host with no working neighbor entry loses L2
+            # reachability entirely; the same drop killed RA and
+            # DHCPv6 on networkd hosts. An accept in this base chain ends
+            # only the current base chain, not the whole input hook, so
+            # ND/DHCPv6 continue to later base chains, including
+            # hardening_closed and the NixOS firewall. These accepts
+            # deliberately match the NixOS firewall verdicts (icmpv6 type != {
+            # nd-redirect, 139 } and DHCPv6 server replies accepted):
+            # nd-redirects stay dropped everywhere (this module
+            # sets accept_redirects = 0). DHCPv6 replies need the
+            # same narrow accept in hardening_closed, ahead of its
+            # generic UDP drop: dport 546 is not in the open UDP
+            # set, so the synproxy_trip accept alone does not
+            # carry a reply past that later chain.
             ${
               if openTCPSet == [ ] then ''
                 ct state invalid,untracked meta l4proto tcp tcp flags & (fin | syn | rst | ack) == syn synproxy mss 1460 wscale 9 timestamp sack-perm
@@ -1160,7 +1209,7 @@ let
                 ct state invalid,untracked tcp flags ack tcp dport != { ${openTCPText} } synproxy mss 1460 wscale 9 timestamp sack-perm
               ''
             }
-            ct state invalid,untracked drop
+            ct state invalid,untracked meta l4proto tcp drop
           }
 
           chain scan_detect {
@@ -1291,6 +1340,12 @@ let
             type filter hook input priority 0; policy accept;
             iifname "lo" accept
             ct state established,related accept
+            # DHCPv6 server replies arrive untracked and dport 546
+            # is not in the open UDP set, so this chain needs the
+            # same narrow accept as synproxy_trip ahead of the
+            # generic UDP drop below; the synproxy accept ends
+            # only that base chain.
+            meta nfproto ipv6 meta l4proto udp udp sport 547 udp dport 546 accept
             ${
               if openTCPSet == [ ] then ''
                 meta l4proto tcp ${dropVerdictNamed "bunker_hardening_closed_tcp" "input" "hardening_closed_tcp"}
@@ -1394,6 +1449,11 @@ let
   crowdsecV6TableContent = lib.optionalString (crowdsecEnabled && (lib.elem "input" cfg.directions)) ''
     set ${crowdsecV6Set} {
       type ipv6_addr
+      flags timeout
+    }
+
+    set ${crowdsecV6RangeSet} {
+      type ipv6_addr
       flags interval,timeout
     }
 
@@ -1414,9 +1474,12 @@ let
         lib.optionalString (honeypotEnabled && honeypotForwardCrowdsec6) ''
           ip6 saddr @${crowdsecV6Set} tcp dport { ${honeypotPortsText} } meta mark set ${honeypotMark}
           ip6 saddr @${crowdsecV6Set} tcp dport @hp_gate meta mark set ${honeypotMark} accept
+          ip6 saddr @${crowdsecV6RangeSet} tcp dport { ${honeypotPortsText} } meta mark set ${honeypotMark}
+          ip6 saddr @${crowdsecV6RangeSet} tcp dport @hp_gate meta mark set ${honeypotMark} accept
         ''
       }
       ip6 saddr @${crowdsecV6Set} ${dropVerdictNamed "bunker_crowdsec6" "input" "crowdsec6"}
+      ip6 saddr @${crowdsecV6RangeSet} ${dropVerdictNamed "bunker_crowdsec6" "input" "crowdsec6"}
     }
   '';
 
@@ -1484,15 +1547,45 @@ let
 
   needsUa = cfg.nginx.enable || cfg.caddy.enable || crowdsecEnabled;
 
+  # Fetch protocol pinning for listsUrl. TLS is the trust boundary
+  # since the minisign verification went away, so every remote fetch
+  # must stay on HTTPS, initial URL and every redirect alike:
+  # --proto '=https' rejects a plain-HTTP initial URL and
+  # --proto-redir '=https' rejects an HTTPS-to-HTTP downgrade
+  # redirect. The one exception: a loopback http:// listsUrl, used
+  # only by the hermetic VM/eval fixtures that serve lists from
+  # 127.0.0.1. That exception is rendered only for a literal
+  # loopback host (127.0.0.1, localhost, [::1]) and only ever
+  # permits http to that same host (http,https); evaluation refuses
+  # every other http:// listsUrl (see the listsUrl assertion), so
+  # this never silently permits arbitrary HTTP.
+  listsUrlIsHttps = lib.hasPrefix "https://" cfg.listsUrl;
+  # A prefix test alone is not an authority check:
+  # http://127.0.0.1@example.invalid/ carries a routable real host
+  # after the "@" and would pass one. Match the whole URL against
+  # a literal loopback host with an optional numeric port and an
+  # optional path, so userinfo, a suffix host and a non-numeric
+  # port all fail. ([.] and [[]/[]] avoid regex escapes Nix's
+  # POSIX engine rejects.)
+  listsUrlIsLoopbackHttp =
+    builtins.match
+      "^http://(127[.]0[.]0[.]1|localhost|[[]::1[]])(:[0-9]+)?(/.*)?$"
+      cfg.listsUrl
+    != null;
+  curlProtoArgs =
+    if listsUrlIsLoopbackHttp then "--proto '=http,https' --proto-redir '=http,https'"
+    else "--proto '=https' --proto-redir '=https'";
+
   # Closed-port synproxy uses "not in the open set". The open set is
   # derived from config the module can see: allowedTCPPorts, firewall
   # ranges, OpenSSH (only when openssh is on), nginx vhost listen
-  # ports (only when nginx is on), Caddy ports 80/443 (only when
-  # caddy is on), plus scanDetect.extraOpenPorts. Grants in
-  # services.nginx.virtualHosts.*.listen and
-  # services.caddy.virtualHosts may reference the generic wildcard
-  # only through defaults for http/https; a config that opens more
-  # than that through an unnamed listener sets extraOpenPorts.
+  # ports (only when nginx is on), explicit Caddy hostName ports
+  # plus 80/443 defaults (only when caddy is on), plus
+  # scanDetect.extraOpenPorts. A Caddy hostName without an
+  # explicit port uses the 80/443 defaults; an explicit port such
+  # as ":18081" joins the set, so a served port is never treated
+  # as closed. Ports reached only through unnamed listeners still
+  # need extraOpenPorts.
   #
   # Per-interface firewall grants
   # (networking.firewall.interfaces.<name>) join the same set
@@ -1503,10 +1596,20 @@ let
   # keep per-interface ports out of scanDetect when that matters,
   # or warn with bunker-mode-openport-check, which names any
   # non-loopback listener the set does not cover.
-  openCaddyPorts = [
-    80
-    443
-  ];
+  openCaddyPorts =
+    [ 80 443 ]
+    ++ lib.flatten (
+      map (
+        v:
+          let
+            hn = v.hostName or "";
+            # A site address may end in :<port> (":18081",
+            # "example.org:8443"). A bare hostname has no port.
+            portText = lib.last (lib.splitString ":" hn);
+          in
+          if lib.match "[0-9]+" portText != null then [ (lib.toInt portText) ] else [ ]
+      ) (lib.attrValues config.services.caddy.virtualHosts)
+    );
   ifaceTCPPorts =
     let
       ifaces = config.networking.firewall.interfaces or { };
@@ -1648,22 +1751,91 @@ let
         )
       );
 
+  # Caddy normalization for the local HTTP scenarios. The hub
+  # caddy-logs parser (installed via the crowdsecurity/caddy
+  # collection) puts the status in evt.Meta.http_status and the
+  # path in evt.Meta.http_path, never in evt.Parsed. A Caddy abort
+  # logs status 0 (proven with Caddy 2.11.9), not 444; nginx 444
+  # is the only real 444. A honeypot tripwire proxy is no abort:
+  # reverse_proxy returns a normal status carrying the
+  # X-Bunker-Tripwire response header, so the filter must fire on
+  # the marker headers as well as on status 0. This parser copies
+  # the marker headers into evt.Parsed.status ("444" for an abort
+  # without a marker, "default-host" for the catch-all site,
+  # "tripwire" for a tripwire) and evt.Parsed.uri from
+  # evt.Meta.http_path so every local scenario matches both
+  # servers with one filter. get() on a missing resp_headers key
+  # returns nil (the hub caddy-logs parser relies on the same
+  # shape), so marker-less events stay on the status-0 path.
+  # The scenarios must exclude the marker values from each
+  # other: tripwire requires status "tripwire", http-rejections
+  # accepts "444" or "tripwire" but never "default-host", and
+  # default-host requires its marker.
+  #
+  # Stage placement is load-bearing. The filter reads fields only
+  # caddy-logs sets (Meta.service, Meta.log_type,
+  # Meta.http_status), and caddy-logs runs in s01-parse with
+  # onsuccess next_stage. In s01-parse itself the engine tries
+  # parsers in file order and the first success advances the
+  # stage, so a same-stage norm parser either runs before the
+  # fields exist (filter false) or never runs at all (proven by
+  # cscli explain: caddy-logs green first, norm red). The norm
+  # therefore lives in s02-enrich, after caddy-logs, where every
+  # event still passes before scenario evaluation. The status
+  # expression reads evt.Unmarshaled.caddy.resp_headers directly
+  # in one shot; the earlier chained-statics form assumed each
+  # static sees the write above it, which the VM disproved.
+  caddyNormParser = {
+    name = "bunker-mode/caddy-norm";
+    description = "Normalize Caddy abort logs for the local HTTP scenarios";
+    filter = "evt.Meta.service == 'http' && evt.Meta.log_type == 'http_access-log' && (evt.Meta.http_status == '0' || get(evt.Unmarshaled.caddy.resp_headers, 'X-Bunker-Tripwire') != nil || get(evt.Unmarshaled.caddy.resp_headers, 'X-Bunker-Default-Host') != nil)";
+    onsuccess = "next_stage";
+    statics = [
+      {
+        parsed = "uri";
+        expression = "evt.Meta.http_path";
+      }
+      {
+        parsed = "status";
+        expression = "get(evt.Unmarshaled.caddy.resp_headers, 'X-Bunker-Default-Host') != nil ? 'default-host' : (get(evt.Unmarshaled.caddy.resp_headers, 'X-Bunker-Tripwire') != nil ? 'tripwire' : '444')";
+      }
+    ];
+  };
+
+  # Capacity is threshold - 1: a leaky bucket overflows when a new
+  # event pours into a full bucket, so capacity N bans on event
+  # N+1 (see sshPubkeyScenario). The threshold type enforces >= 2,
+  # because CrowdSec rejects leaky capacity 0 at load ("invalid
+  # capacity 0: must be > 0"), so a first-hit threshold cannot be
+  # expressed with a leaky bucket.
   httpRejectScenario = {
     type = "leaky";
     name = "bunker-mode/http-rejections";
     description = "Ban clients with ${toString cfg.httpRejectBan.threshold} rejected HTTP requests in ${cfg.httpRejectBan.window}";
-    filter = "((evt.Meta.log_type in [\"http_access-log\", \"http_error-log\"]) && evt.Parsed.status == '444') || ((evt.Meta.log_type in [\"http_access-log\", \"http_error-log\"]) && evt.Parsed.status == '403' && RegexpInFile(evt.Parsed.http_user_agent, 'ua-offensive.regex')) || evt.Meta.log_type == 'modsecurity'";
+    filter = "((evt.Meta.log_type in [\"http_access-log\", \"http_error-log\"]) && (evt.Parsed.status == '444' || evt.Parsed.status == 'tripwire')) || ((evt.Meta.log_type in [\"http_access-log\", \"http_error-log\"]) && evt.Meta.http_status == '403' && RegexpInFile(evt.Parsed.http_user_agent, 'ua-offensive.regex')) || evt.Meta.log_type == 'modsecurity'";
     groupby = "evt.Meta.source_ip";
-    capacity = cfg.httpRejectBan.threshold;
+    capacity = cfg.httpRejectBan.threshold - 1;
     leakspeed = cfg.httpRejectBan.window;
   };
 
   # HTTP tripwire paths (R20): matched on the path only,
-  # case-insensitive, before any vhost route. Caddy aborts (444);
-  # the scenario bans on the first hit for 24h.
+  # case-insensitive, before any vhost route. Caddy aborts the
+  # connection (logged as status 0, normalized to a tripwire
+  # marker by caddyNormParser), or proxies to the honeypot with
+  # the marker header when the honeypot is on; the scenario bans
+  # on the first hit for 24h. A star-suffixed path ("/.env.*")
+  # renders as an escaped-prefix regexp, mirroring the prefix
+  # semantics of tripwireUriFilter; exact paths stay anchored.
+  # Arbitrary regex is not accepted: only a trailing star widens.
   tripwireMatcherName = p: "bunker_tripwire_${builtins.hashString "sha256" p}";
+  tripwireMatcherRe =
+    p:
+    if lib.hasSuffix "*" p then
+      "^${lib.escapeRegex (lib.removeSuffix "*" p)}.*$"
+    else
+      "^${lib.escapeRegex p}$";
   tripwireMatchers = lib.concatMapStringsSep "\n" (
-    p: "@${tripwireMatcherName p} path_regexp ^${lib.escapeRegex p}$"
+    p: "@${tripwireMatcherName p} path_regexp ${tripwireMatcherRe p}"
   ) cfg.tripwires.httpPaths;
   tripwireHandles =
     let
@@ -1680,6 +1852,7 @@ let
         }'';
       abortHandle = p: ''
         handle @${tripwireMatcherName p} {
+          header X-Bunker-Tripwire "1"
           abort
         }'';
     in
@@ -1696,23 +1869,29 @@ let
       # the rest match the full URI. Escape-proof by construction.
       exact = lib.filter (p: !lib.hasSuffix "*" p) cfg.tripwires.httpPaths;
       prefixes = lib.map (p: lib.removeSuffix "*" p) (lib.filter (p: lib.hasSuffix "*" p) cfg.tripwires.httpPaths);
+      # Both sources in one check: evt.Meta.http_path is the hub
+      # field on every server; evt.Parsed.uri comes from caddyNormParser
+      # for Caddy aborts and from the nginx grok otherwise. A missing
+      # field evaluates to nil and the comparison stays false.
       exactCheck =
         if exact == [ ] then "false"
-        else "evt.Parsed.uri in [" + lib.concatMapStringsSep ", " (p: "'${p}'") exact + "]";
+        else "(evt.Meta.http_path in [" + lib.concatMapStringsSep ", " (p: "'${p}'") exact + "] || evt.Parsed.uri in [" + lib.concatMapStringsSep ", " (p: "'${p}'") exact + "])";
       prefixCheck =
         if prefixes == [ ] then "false"
-        else lib.concatMapStringsSep " || " (p: "evt.Parsed.uri startsWith '${p}'") prefixes;
+        else lib.concatMapStringsSep " || " (p: "evt.Meta.http_path startsWith '${p}' || evt.Parsed.uri startsWith '${p}'") prefixes;
     in
     "(${exactCheck} || ${prefixCheck})";
 
+  # First hit bans: a trigger bucket overflows on the first
+  # matching event. A leaky bucket with capacity 1 would need a
+  # second hit, and capacity 0 is rejected at load, so trigger is
+  # the only immediate-overflow shape CrowdSec 1.8.2 accepts here.
   httpTripwireScenario = {
-    type = "leaky";
+    type = "trigger";
     name = "bunker-mode/http-tripwire";
     description = "Ban IPs requesting tripwire paths (first hit, 24h)";
-    filter = "(evt.Meta.log_type in [\"http_access-log\", \"http_error-log\"]) && evt.Parsed.status == '444' && (${tripwireUriFilter})";
+    filter = "(evt.Meta.log_type in [\"http_access-log\", \"http_error-log\"]) && (evt.Parsed.status == '444' || evt.Parsed.status == 'tripwire') && (${tripwireUriFilter})";
     groupby = "evt.Meta.source_ip";
-    capacity = 1;
-    leakspeed = "1m";
   };
 
   httpTripwireProfile = {
@@ -1727,21 +1906,24 @@ let
     on_success = "break";
   };
 
-  # Default-host 444s (bare IP, unknown Host or unknown SNI):
+  # Default-host aborts (bare IP, unknown Host or unknown SNI):
   # the catch-all site marks each abort with the
-  # X-Bunker-Default-Host header, so this scenario tells them
-  # apart from tripwire 444s (X-Bunker-Tripwire). Two hits ban:
+  # X-Bunker-Default-Host header, and caddyNormParser copies that
+  # marker into evt.Parsed.status, so this scenario tells them
+  # apart from tripwire aborts (status "tripwire"). Two hits ban:
   # the source completed a handshake, so it cannot be forged,
   # and the second hit absorbs stale DNS after a vhost is
   # removed. On by default whenever both defaultHost444 and
   # CrowdSec are enabled.
+  # Capacity 1: the first hit fills the bucket, the second hit
+  # overflows it, so the ban lands on the second hit.
   httpDefaultHostScenario = {
     type = "leaky";
     name = "bunker-mode/default-host";
     description = "Ban IPs hitting the default host (second hit, 48h)";
-    filter = "(evt.Meta.log_type in [\"http_access-log\", \"http_error-log\"]) && evt.Parsed.status == '444' && evt.Parsed.host == 'default-host'";
+    filter = "(evt.Meta.log_type in [\"http_access-log\", \"http_error-log\"]) && evt.Parsed.status == 'default-host'";
     groupby = "evt.Meta.source_ip";
-    capacity = 2;
+    capacity = 1;
     leakspeed = "48h";
   };
 
@@ -1760,8 +1942,10 @@ let
   # SSH password attempts (R21): first password or
   # keyboard-interactive failure bans for 24h; failed public-key
   # attempts ban only at 5 in 10 minutes.
+  # Trigger bucket: the first matching failure overflows it.
+  # sshPasswordTryScenario inherits this shape.
   sshPasswordScenario = {
-    type = "leaky";
+    type = "trigger";
     name = "bunker-mode/ssh-password";
     description = "Ban password/keyboard-interactive attempts on keys-only sshd (first hit, 24h)";
     # Invalid-user password lines carry no auth_type, so the msg
@@ -1769,8 +1953,6 @@ let
     # invalid user still bans on the first hit.
     filter = "evt.Meta.log_type == 'ssh_failed-auth' && (evt.Parsed.sshd_auth_type in ['password', 'keyboard-interactive'] || evt.Parsed.msg contains 'Failed password for' || evt.Parsed.msg contains 'Failed keyboard-interactive/pam for')";
     groupby = "evt.Meta.source_ip";
-    capacity = 1;
-    leakspeed = "1m";
   };
 
   # Keys-only variant: bans on the lines a password attempt
@@ -1792,13 +1974,16 @@ let
     description = "Ban first password attempt against keys-only sshd (Failed password/invalid user line, 24h)";
   };
 
+  # Capacity is one below the ban count: a leaky bucket overflows
+  # when a new event pours into a full bucket (pkg/leakybucket
+  # README, v1.8.2), so capacity 4 bans on the fifth failure.
   sshPubkeyScenario = {
     type = "leaky";
     name = "bunker-mode/ssh-pubkey-failures";
     description = "Ban repeated failed public-key attempts (5 in 10m)";
     filter = "evt.Meta.log_type == 'ssh_failed-auth' && evt.Parsed.sshd_auth_type == 'publickey'";
     groupby = "evt.Meta.source_ip";
-    capacity = 5;
+    capacity = 4;
     leakspeed = "10m";
   };
 
@@ -1952,28 +2137,9 @@ let
       set -u
 
       base_url=${lib.escapeShellArg cfg.listsUrl}
-      minisign_pub=${lib.escapeShellArg cfg.minisignPublicKey}
       state_dir=${stateDir}
       fail=0
       ${loadLabelsScript}
-
-      # Verify a fetched file against its .minisig sibling.
-      verify_sig() {
-        file=$1
-        pubname=$2
-        if ! curl -fsSL --retry 3 --connect-timeout 15 --max-time 60 \
-            -o "$file.minisig" "$base_url/$pubname.minisig"; then
-          echo "bunker-mode: cannot fetch signature for $pubname" >&2
-          return 1
-        fi
-        if ! ${lib.getExe pkgs.minisign} -V -P "$minisign_pub" -m "$file" -x "$file.minisig" 2>/tmp/bunker-mode-minisign-error.$$; then
-          echo "bunker-mode: signature verification failed for $pubname:" >&2
-          cat /tmp/bunker-mode-minisign-error.$$ >&2
-          rm -f /tmp/bunker-mode-minisign-error.$$
-          return 1
-        fi
-        rm -f /tmp/bunker-mode-minisign-error.$$
-      }
 
       # Extract the elements of one set ("<prefix>_4" or "_6") from a
       # published .nft file. Prints the element list without braces.
@@ -2021,7 +2187,7 @@ let
         # Conditional fetch: send the stored ETag for each URL shape
         # and treat a 304 as "unchanged", keeping the last good copy
         # loaded. The ETag is persisted only after the new copy is
-        # verified and loaded, so a bad publish is refetched, not
+        # validated and loaded, so a bad publish is refetched, not
         # skipped as unchanged.
         etag_nft="$state_dir/etag/$list.nft.etag"
         etag_txt="$state_dir/etag/$list.txt.etag"
@@ -2037,7 +2203,7 @@ let
         if [ -s "$etag_nft" ]; then
           curlargs+=( -H "If-None-Match: $(cat "$etag_nft")" )
         fi
-        code=$(curl -sSL --retry 3 --connect-timeout 15 --max-time 120 \
+        code=$(curl -sSL ${curlProtoArgs} --retry 3 --connect-timeout 15 --max-time 120 \
             -D "$hdr" -o "$tmpnft" -w '%{http_code}' \
             "''${curlargs[@]}" \
             "$base_url/$list.nft") || code=000
@@ -2057,11 +2223,6 @@ let
         fi
 
         if [ "$kind" = nft ]; then
-          if ! verify_sig "$tmpnft" "$list.nft"; then
-            rm -f "$tmpnft" "$tmpnft.minisig"
-            return 1
-          fi
-          rm -f "$tmpnft.minisig"
           # Validate the published file as-is, then keep it as the
           # last good copy.
           if ! nft -c -f "$tmpnft" 2>/tmp/bunker-mode-nft-error.$$; then
@@ -2080,7 +2241,7 @@ let
           if [ -s "$etag_txt" ]; then
             curlargs+=( -H "If-None-Match: $(cat "$etag_txt")" )
           fi
-          code=$(curl -sSL --retry 3 --connect-timeout 15 --max-time 120 \
+          code=$(curl -sSL ${curlProtoArgs} --retry 3 --connect-timeout 15 --max-time 120 \
               -D "$hdr" -o "$tmptxt" -w '%{http_code}' \
               "''${curlargs[@]}" \
               "$base_url/$list.txt") || code=000
@@ -2096,11 +2257,6 @@ let
             rm -f "$tmptxt"
             return 1
           fi
-          if ! verify_sig "$tmptxt" "$list.txt"; then
-            rm -f "$tmptxt" "$tmptxt.minisig"
-            return 1
-          fi
-          rm -f "$tmptxt.minisig"
           # Convert the .txt copy into the same elements form.
           tmpnft=$(mktemp)
           {
@@ -2230,26 +2386,22 @@ let
       '') enabledLists}
 
       ${lib.optionalString cfg.labelsSplit ''
-        # offensive.agency labels: one conditional fetch, verified and
-        # validated like the lists; a failed fetch keeps the loaded
+        # offensive.agency labels: one conditional fetch, validated
+        # like the lists; a failed fetch keeps the loaded
         # label sets and fails the unit. A 404 leaves the persisted
         # copy (if any) in place; with no copy the label sets stay
         # empty and the aggregate drops still apply.
         labels_tmp=$(mktemp)
         labels_hdr=$(mktemp)
-        labels_code=$(curl -sSL --retry 3 --connect-timeout 15 --max-time 120 -D "$labels_hdr" -o "$labels_tmp" -w '%{http_code}' "$base_url/${labelsFile}") || labels_code=000
+        labels_code=$(curl -sSL ${curlProtoArgs} --retry 3 --connect-timeout 15 --max-time 120 -D "$labels_hdr" -o "$labels_tmp" -w '%{http_code}' "$base_url/${labelsFile}") || labels_code=000
         if [ "$labels_code" = 200 ]; then
-          if verify_sig "$labels_tmp" "${labelsFile}"; then
-            if nft -c -f "$labels_tmp" 2>/tmp/bunker-mode-nft-error.$$; then
-              cp "$labels_tmp" "$state_dir/${labelsFile}"
-              labels_etag=$(awk 'BEGIN{IGNORECASE=1} /^etag:/ { sub(/^[^:]*:[[:space:]]*/, ""); sub(/\\r$/, ""); print; exit }' "$labels_hdr" 2>/dev/null || true)
-              if [ -n "$labels_etag" ]; then printf '%s\\n' "$labels_etag" > "$state_dir/etag/${labelsFile}.etag"; fi
-            else
-              echo "bunker-mode: ${labelsFile} failed nft -c -f validation:" >&2
-              cat /tmp/bunker-mode-nft-error.$$ >&2
-              fail=1
-            fi
+          if nft -c -f "$labels_tmp" 2>/tmp/bunker-mode-nft-error.$$; then
+            cp "$labels_tmp" "$state_dir/${labelsFile}"
+            labels_etag=$(awk 'BEGIN{IGNORECASE=1} /^etag:/ { sub(/^[^:]*:[[:space:]]*/, ""); sub(/\\r$/, ""); print; exit }' "$labels_hdr" 2>/dev/null || true)
+            if [ -n "$labels_etag" ]; then printf '%s\\n' "$labels_etag" > "$state_dir/etag/${labelsFile}.etag"; fi
           else
+            echo "bunker-mode: ${labelsFile} failed nft -c -f validation:" >&2
+            cat /tmp/bunker-mode-nft-error.$$ >&2
             fail=1
           fi
         elif [ "$labels_code" != 404 ]; then
@@ -2434,7 +2586,7 @@ let
             # pass into bunker_mode. Passing the family through as
             # the table emitted "flush set netdev bunker_mode ...",
             # which nft rejects, so no seeded set ever loaded.
-            if [ "$tbl" = "netdev" ]; then
+            if [ "$tbl" = "${netdevTable}" ]; then
               echo "flush set netdev ${netdevTable} ''${setprefix}_$fam"
               if [ -n "$elems" ]; then
                 echo "add element netdev ${netdevTable} ''${setprefix}_$fam { $elems }"
@@ -2456,6 +2608,7 @@ let
           rm -f /tmp/bunker-mode-boot-nft-error.$$ "$tx"
         done
         [ -n "$generated" ] && rm -f "$file"
+        return 0
       }
 
       ${lib.concatMapStringsSep "\n" (name: ''
@@ -2548,26 +2701,14 @@ let
     text = ''
       set -u
       base_url=${lib.escapeShellArg cfg.listsUrl}
-      minisign_pub=${lib.escapeShellArg cfg.minisignPublicKey}
       state_dir=${stateDir}
       mkdir -p "$state_dir" "$state_dir/crowdsec-data"
       fail=0
       fetch() {
         tmpf=$(mktemp)
-        if ! curl -fsSL --retry 3 --connect-timeout 15 --max-time 120 -o "$tmpf" "$base_url/$2"; then
+        if ! curl -fsSL ${curlProtoArgs} --retry 3 --connect-timeout 15 --max-time 120 -o "$tmpf" "$base_url/$2"; then
           rm -f "$tmpf"; return 1
         fi
-        if ! curl -fsSL --retry 3 --connect-timeout 15 --max-time 60 -o "$tmpf.minisig" "$base_url/$2.minisig"; then
-          echo "bunker-mode: cannot fetch signature for $2" >&2
-          rm -f "$tmpf"; return 1
-        fi
-        if ! ${lib.getExe pkgs.minisign} -V -P "$minisign_pub" -m "$tmpf" -x "$tmpf.minisig" 2>/tmp/bunker-mode-minisign-error.$$; then
-          echo "bunker-mode: signature verification failed for $2:" >&2
-          cat /tmp/bunker-mode-minisign-error.$$ >&2
-          rm -f /tmp/bunker-mode-minisign-error.$$ "$tmpf" "$tmpf.minisig"
-          return 1
-        fi
-        rm -f /tmp/bunker-mode-minisign-error.$$ "$tmpf.minisig"
         mv "$tmpf" "$1"
       }
       tmp=$(mktemp)
@@ -2580,7 +2721,7 @@ let
       rm -f "$tmp"
       fetch "$state_dir/ua-offensive.txt" ua-offensive.txt || fail=1
       if fetch "$state_dir/crowdsec-data/ua-offensive.regex" ua-offensive.regex; then
-        : # CrowdSec data file refreshed in place
+        : # Copied into CrowdSec's data dir below, after extra merges.
       else
         echo "bunker-mode: cannot fetch ua-offensive.regex" >&2
         fail=1
@@ -2636,6 +2777,16 @@ let
         fi
         '' else ''
         cat ${lib.escapeShellArg "${extraSshFile}"} > "$state_dir/crowdsec-data/${cfg.ssh.list}.regex" || fail=1
+        ''}
+      ''}
+      ${lib.optionalString crowdsecEnabled ''
+        # CrowdSec resolves RegexpInFile(name) against its own data
+        # directory, not the source_url path. Install the merged
+        # data files there before the reload below.
+        mkdir -p /var/lib/crowdsec/data
+        install -m 0644 -o ${config.services.crowdsec.user} -g ${config.services.crowdsec.group} "$state_dir/crowdsec-data/ua-offensive.regex" /var/lib/crowdsec/data/ua-offensive.regex
+        ${lib.optionalString (cfg.ssh.enable || cfg.extraSshBanners != [ ]) ''
+          install -m 0644 -o ${config.services.crowdsec.user} -g ${config.services.crowdsec.group} "$state_dir/crowdsec-data/${cfg.ssh.list}.regex" "/var/lib/crowdsec/data/${cfg.ssh.list}.regex"
         ''}
       ''}
       ${lib.optionalString cfg.caddy.enable ''
@@ -2769,6 +2920,18 @@ let
       };
     };
 
+  bannerBansProfile = {
+    name = "bunker-mode-banner-bans";
+    filters = [ "Alert.GetScenario() in ['bunker-mode/http-bad-user-agent', 'bunker-mode/ssh-banner']" ];
+    decisions = [
+      {
+        type = "ban";
+        duration = cfg.crowdsec.banDuration;
+      }
+    ];
+    on_success = "break";
+  };
+
   # SSH banner scenario: leaky over the fetched patterns file.
   # RegexpInFile over evt.Meta.ssh_client_version with data = the
   # ssh list (one banner pattern per line, unanchored substring
@@ -2819,13 +2982,16 @@ let
   # the window bans it. The barnoux/caddy-coraza hub parser groks
   # the Caddy runtime log into log_type modsecurity events with
   # meta.source_ip; this scenario counts them.
+  # Capacity is threshold - 1 (see httpRejectScenario): the bucket
+  # overflows on the Nth event. The threshold type enforces >= 2,
+  # because CrowdSec rejects leaky capacity 0 at load.
   corazaScenario = {
     type = "leaky";
     name = "bunker-mode/coraza-blocks";
     description = "Ban IPs triggering >= ${toString cfg.caddy.coraza.threshold} Coraza/CRS blocks in ${cfg.caddy.coraza.window}";
     filter = "evt.Meta.log_type == 'modsecurity'";
     groupby = "evt.Meta.source_ip";
-    capacity = cfg.caddy.coraza.threshold;
+    capacity = cfg.caddy.coraza.threshold - 1;
     leakspeed = cfg.caddy.coraza.window;
   };
 
@@ -2836,7 +3002,7 @@ let
   # is neither a passthrough SNI nor a served vhost; this parser
   # groks the remote and server_name fields into Parsed.* and
   # stamps log_type layer4-drop. Two hits ban (48h), mirroring
-  # httpDefaultHostScenario capacity 2 / 48h.
+  # httpDefaultHostScenario capacity 1 / 48h.
   l4DropParser = {
     name = "bunker-mode/caddy-l4-drop";
     description = "Parse caddy-l4 matched lines from the layer4 drop log";
@@ -2862,7 +3028,7 @@ let
     description = "Ban IPs opening TLS connections to no served SNI at layer4 (second hit, 48h)";
     filter = "evt.Meta.log_type == 'layer4-drop'";
     groupby = "evt.Meta.source_ip";
-    capacity = 2;
+    capacity = 1;
     leakspeed = "48h";
   };
 
@@ -2878,9 +3044,13 @@ let
     on_success = "break";
   };
 
+  # crowdsecurity/caddy installs the caddy-logs parser (without
+  # it no Caddy access line parses at all) and pulls in
+  # base-http-scenarios itself; http-cve stays listed explicitly.
   crowdsecCollections =
     [ "crowdsecurity/sshd" ]
     ++ lib.optional cfg.nginx.enable "crowdsecurity/nginx"
+    ++ lib.optional cfg.caddy.enable "crowdsecurity/caddy"
     ++ lib.optional cfg.caddy.enable "crowdsecurity/http-cve"
     ++ lib.optional cfg.caddy.enable "crowdsecurity/base-http-scenarios"
     ++ lib.optional cfg.caddy.coraza.enable "barnoux/caddy-coraza";
@@ -2916,34 +3086,27 @@ let
 
 in
 {
+  imports = [
+    (lib.mkRemovedOptionModule [ "services" "bunker-mode" "minisignPublicKey" ] "Lists are now trusted via HTTPS from listsUrl; no signature verification remains.")
+  ];
+
   options.services.bunker-mode = {
     enable = lib.mkEnableOption "the bunker-mode nftables service";
 
     listsUrl = lib.mkOption {
       type = lib.types.str;
-      default = "https://raw.githubusercontent.com/OWNER/bunker-mode/lists";
+      default = "https://raw.githubusercontent.com/jemilsson/bunker-mode/lists";
       description = ''
         Base URL that serves the published outputs on the `lists`
         branch. Lists are fetched from `<listsUrl>/<list>.nft` at
         runtime (falling back to `<listsUrl>/<list>.txt`), so list
-        updates apply without a rebuild. The placeholder OWNER in
-        the default must be replaced with the real repository
-        owner once the repository exists.
+        updates apply without a rebuild. Lists are fetched over
+        HTTPS only; TLS is the trust boundary, and every redirect
+        must stay on HTTPS. An `http://` listsUrl fails evaluation,
+        except a literal loopback host (`127.0.0.1`, `localhost`,
+        `[::1]`) for a local test fixture.
       '';
-      example = "https://raw.githubusercontent.com/OWNER/bunker-mode/lists";
-    };
-
-    minisignPublicKey = lib.mkOption {
-      type = lib.types.str;
-      default = "RWPLACEHOLDERREPLACEWITHREALKEY00000000000000000000000000";
-      description = ''
-        minisign public key (the RW... line from minisign.pub)
-        used to verify every fetched list file against its
-        `.minisig` sibling before use. Files that fail
-        verification are rejected and the last good copy stays
-        loaded. Replace the placeholder default with the real
-        public key committed in the repository (minisign.pub).
-      '';
+      example = "https://raw.githubusercontent.com/jemilsson/bunker-mode/lists";
     };
 
     lists = lib.mkOption {
@@ -3532,13 +3695,15 @@ in
           "prohibit-password" at mkDefault and
           AuthenticationMethods is "publickey". Evaluation fails
           when no user has authorizedKeys keys or keyFiles, no
-          AuthorizedKeysCommand is set, and no syna-managed keys
-          are present: that lockout guard names the fix and the
-          opt-out (keysOnly = false). syna keys count: syna
-          installs into the standard authorizedKeys surface, so
-          both modules coexist without bunker-mode importing syna.
-          Password attempts on a keys-only sshd are still detected
-          and banned on the first try when sshPasswordBan is on.
+          AuthorizedKeysCommand is set, and no externally managed
+          keys are present: that lockout guard names the fix and
+          the opt-out (keysOnly = false). Keys from an external
+          key module count: such a module installs into the
+          standard authorizedKeys surface, so both modules coexist
+          without bunker-mode importing it.
+          On OpenSSH 10.6, a password packet to a keys-only sshd
+          logs no Failed line, so sshPasswordBan cannot fire on it
+          as configured; five failed publickeys still ban.
         '';
       };
       enable = lib.mkOption {
@@ -3699,9 +3864,14 @@ in
           '';
         };
         threshold = lib.mkOption {
-          type = lib.types.int;
+          type = lib.types.ints.between 2 100;
           default = 5;
-          description = "Coraza blocks from one IP within the window before CrowdSec bans it.";
+          description = ''
+            Coraza blocks from one IP within the window before
+            CrowdSec bans it. Minimum 2: the scenario is a leaky
+            bucket with capacity `threshold - 1`, and CrowdSec
+            rejects capacity 0 at load.
+          '';
         };
         window = lib.mkOption {
           type = lib.types.str;
@@ -3888,7 +4058,7 @@ in
           "/cgi-bin/"
         ];
         description = ''
-          Paths that abort the request with no response (444) on
+          Paths that abort the request with no response on
           any Caddy vhost and ban the source IP on the first hit
           for 24h through the local CrowdSec decision path.
           Matching is on the path only, case-insensitive, before
@@ -3991,7 +4161,11 @@ in
           password or keyboard-interactive attempt for 24h.
           Detection uses the CrowdSec sshd parsing over the
           existing acquisition (`Failed password`, `Invalid user`
-          and keyboard-interactive failures). Failed public-key
+          and keyboard-interactive failures). On OpenSSH 10.6
+          keys-only sshd, a password packet is rejected before
+          any auth method runs and logs no Failed line, so these
+          scenarios cannot fire as configured; they are retained
+          for a future non-keys-only mode. Failed public-key
           attempts ban only at 5 in 10 minutes, so users can offer
           a wrong key first. Allowlisted IPs are never banned.
           Requires keys-only login: enabling with
@@ -4008,22 +4182,28 @@ in
         description = ''
           Ban a client at the IP level after `threshold` rejected
           requests within `window`. Rejected means an HTTP status
-          444, a Caddy bad-User-Agent 403 (from the generated
-          snippet), or a Coraza block. This sets a local CrowdSec
-          leaky scenario (`bunker-mode/http-rejections`, capacity
-          `threshold`, grouped by source IP) on the Caddy access
-          log. The scenario-specific profile bans for `duration`;
-          the allowlist stays exempt through the CrowdSec
-          whitelist. Opt-in: enable it together with
-          `crowdsec.enable` and `caddy.enable`; set false to keep
-          first-match bans only. With `defaultHost444`, Caddy
-          abort responses log status 444 and count here.
+          444 (nginx) or an aborted Caddy connection (logged as
+          status 0 and normalized to the abort marker), or a
+          Coraza block. This sets a local CrowdSec leaky scenario
+          (`bunker-mode/http-rejections`, capacity `threshold - 1`,
+          grouped by source IP) on the Caddy access log. The
+          scenario-specific profile bans for `duration`; the
+          allowlist stays exempt through the CrowdSec whitelist.
+          Opt-in: enable it together with `crowdsec.enable` and
+          `caddy.enable`; set false to keep first-match bans only.
+          With `defaultHost444`, the catch-all aborts do not count
+          here; they feed `bunker-mode/default-host` instead.
         '';
       };
       threshold = lib.mkOption {
-        type = lib.types.ints.between 1 100;
+        type = lib.types.ints.between 2 100;
         default = 3;
-        description = "Rejected requests from one IP within `window` that trigger a ban.";
+        description = ''
+          Rejected requests from one IP within `window` that
+          trigger a ban. Minimum 2: the scenario is a leaky bucket
+          with capacity `threshold - 1`, and CrowdSec rejects
+          capacity 0 at load.
+        '';
       };
       window = lib.mkOption {
         type = lib.types.str;
@@ -4169,6 +4349,24 @@ in
         message = "services.bunker-mode.lists must name at least one list.";
       }
       {
+        # TLS is the trust boundary since the minisign verification
+        # went away. An http:// listsUrl would fetch every list and
+        # UA file in plaintext, and curl would follow a redirect
+        # downgrade just as silently; the fetch scripts pin
+        # --proto/--proto-redir to https as the runtime half of
+        # this rule. The loopback exception exists only for the
+        # hermetic VM/eval fixture that serves lists from
+        # 127.0.0.1; it never extends to a routable host.
+        assertion = listsUrlIsHttps || listsUrlIsLoopbackHttp;
+        message = ''
+          services.bunker-mode.listsUrl must use https:// (TLS is
+          the trust boundary for the published lists; every fetch
+          and redirect stays on HTTPS). Plain http:// is allowed
+          only for a literal loopback host (127.0.0.1, localhost,
+          [::1]) in a local test fixture. Got: ${cfg.listsUrl}
+        '';
+      }
+      {
         assertion = cfg.directions != [ ];
         message = "services.bunker-mode.directions must name at least one direction.";
       }
@@ -4194,22 +4392,6 @@ in
           monitoring) in allowlist4/allowlist6, or set
           services.bunker-mode.allowEmptyAllowlist = true to accept
           that a listed range can lock you out.
-        '';
-      }
-      {
-        assertion = !(lib.hasInfix "PLACEHOLDER" cfg.minisignPublicKey);
-        message = ''
-          services.bunker-mode.minisignPublicKey is still the placeholder
-          default. Set it to the real minisign public key (the RW... line
-          from minisign.pub); every fetched list is verified against it.
-        '';
-      }
-      {
-        assertion = !(lib.hasInfix "OWNER" cfg.listsUrl);
-        message = ''
-          services.bunker-mode.listsUrl still contains the placeholder
-          OWNER. Set it to the real repository base URL (for example
-          https://raw.githubusercontent.com/<owner>/bunker-mode/lists).
         '';
       }
       {
@@ -4429,11 +4611,11 @@ in
           services.bunker-mode.ssh.keysOnly is on and services.openssh
           is enabled, but no public key source exists: no user has
           openssh.authorizedKeys.keys or keyFiles, no
-          AuthorizedKeysCommand is set, and no syna-managed keys
-          were found. That would lock out every login. Fix it by
-          giving a user a key (users.users.<name>.openssh.authorizedKeys.keys,
-          or services.syna.ssh.userKeys), or opt out with
-          services.bunker-mode.ssh.keysOnly = false.
+          AuthorizedKeysCommand is set, and no externally managed
+          keys were found. That would lock out every login. Fix it
+          by giving a user a key
+          (users.users.<name>.openssh.authorizedKeys.keys), or opt
+          out with services.bunker-mode.ssh.keysOnly = false.
         '';
       }
       {
@@ -4591,6 +4773,26 @@ in
       (lib.mkIf (cfg.ssh.enable || cfg.extraSshBanners != [ ]) {
         LogLevel = "DEBUG1";
       })
+      # OpenSSH 10.6 enables per-source penalties by default:
+      # five rapid failed authentications accrue 5s each, pass
+      # the 15s activation minimum, and refuse the source before
+      # authentication (observed in the VM run: penalty of
+      # 19.228s after the fourth failure, fifth attempt reset in
+      # 0.04s with no Failed line). That starves the CrowdSec
+      # ssh-pubkey-failures scenario (5 in 10m): only
+      # four events ever reach the parser, so the bucket never
+      # overflows and no 24h decision exists. Raising the
+      # activation minimum to the 10m scenario window with the
+      # default 5s per-failure penalty lets repeated failures
+      # reach the parser first; CrowdSec then owns the ban. Gate
+      # on crowdsecEnabled too: the pubkey scenario renders only
+      # inside services.crowdsec (mkIf crowdsecEnabled), so with
+      # CrowdSec off there is no parser to starve and no reason
+      # to weaken the stock penalty. The value stays overridable
+      # at mkDefault priority.
+      (lib.mkIf (crowdsecEnabled && cfg.sshPasswordBan.enable && config.services.openssh.enable) {
+        PerSourcePenalties = lib.mkDefault "authfail:5s min:10m";
+      })
     ];
 
     # Local-only CrowdSec. Hub collections install at activation
@@ -4599,81 +4801,107 @@ in
     # Custom parsers/scenarios land under /etc/crowdsec via the
     # module tmpfiles mechanism; data files are fetched hourly by
     # bunker-mode-ua-fetch and read by path (RegexpInFile).
-    services.crowdsec = lib.mkIf crowdsecEnabled {
-      enable = true;
-      # LAPI role wiring (R22): a server host listens on its
-      # private interface; agent hosts point at it. CrowdSec in
-      # agent mode still runs a local engine whose decisions push
-      # locally; the shared LAPI is the fleet source of truth.
-      settings.config.api.server.listen_uri =
-        lib.mkIf (cfg.crowdsecLapi.role != "agent")
-          (lib.mkDefault "${cfg.crowdsecLapi.lapi.listen}:${toString cfg.crowdsecLapi.lapi.port}");
-      settings.config.api.client.credentials_path =
-        lib.mkIf (cfg.crowdsecLapi.lapi.machineCredentials != null)
-          cfg.crowdsecLapi.lapi.machineCredentials;
-      hub.collections = crowdsecCollections;
-      settings.acquisitions = crowdsecAcquisitions;
-      settings.parsers.s01Parse =
-        lib.optional (cfg.ssh.enable || cfg.extraSshBanners != [ ]) sshBannerParser
-        ++ lib.optional layer4DropEffective l4DropParser;
-      settings.postOverflows.s01Whitelist =
-        lib.optionals (cfg.allowlist4 != [ ] || cfg.allowlist6 != [ ] || neverBan4 != [ ] || neverBan6 != [ ]) [ crowdsecWhitelist ];
-      settings.scenarios =
-        (lib.optional (cfg.ssh.enable || cfg.extraSshBanners != [ ]) sshBannerScenario)
-        ++ (lib.optional (cfg.sshPasswordBan.enable) sshPasswordScenario)
-        ++ (lib.optional (cfg.sshPasswordBan.enable) sshPasswordTryScenario)
-        ++ (lib.optional (cfg.sshPasswordBan.enable) sshPubkeyScenario)
-        ++ (lib.optional ((cfg.nginx.banOnMatch || cfg.caddy.enable) && !effectiveHttpRejectBan) badUaScenario)
-        ++ (lib.optional effectiveHttpRejectBan httpRejectScenario)
-        ++ (lib.optional (cfg.tripwires.httpPaths != [ ] && (cfg.caddy.enable || cfg.nginx.enable)) httpTripwireScenario)
-        ++ (lib.optional (cfg.defaultHost444 && cfg.caddy.enable) httpDefaultHostScenario)
-        ++ (lib.optional cfg.caddy.coraza.enable corazaScenario)
-        ++ (lib.optional layer4DropEffective l4DropScenario);
-      settings.profiles =
-        lib.optional effectiveHttpRejectBan httpRejectProfile
-        ++ lib.optional cfg.sshPasswordBan.enable sshPasswordProfile
-        ++ lib.optional (cfg.tripwires.httpPaths != [ ] && (cfg.caddy.enable || cfg.nginx.enable)) httpTripwireProfile
-        ++ lib.optional (cfg.defaultHost444 && cfg.caddy.enable) httpDefaultHostProfile
-        ++ lib.optional layer4DropEffective l4DropProfile
-        ++ [
-        {
-          name = "default_ip_remediation";
-          filters = [ "Alert.Remediation == true && Alert.GetScope() == 'Ip'" ];
-          decisions = [
-            {
-              type = "ban";
-              duration = cfg.crowdsec.banDuration;
-            }
-          ];
-          on_success = "break";
-        }
-        {
-          name = "default_range_remediation";
-          filters = [ "Alert.Remediation == true && Alert.GetScope() == 'Range'" ];
-          decisions = [
-            {
-              type = "ban";
-              duration = cfg.crowdsec.banDuration;
-            }
-          ];
-          on_success = "break";
-        }
-      ];
-      settings.config.prometheus = {
-        enabled = true;
-        level = "full";
-        listen_addr = "127.0.0.1";
-        listen_port = 6060;
-      };
-      settings.config.api.server.online_client.credentials_path = lib.mkForce null;
-      settings.console.enrollKeyFile = lib.mkForce null;
-      settings.console.configuration = {
-        share_manual_decisions = false;
-        share_custom = false;
-        share_tainted = false;
-        share_context = false;
-      };
-    };
+    # The services.crowdsec attrset is built conditionally: on
+    # the old crowdsec layout settings.parsers.s02Enrich does not
+    # exist, and any definition of it fails eval even under
+    # lib.mkIf false, so that leaf is present only when the
+    # option exists (new layout). On the old layout the same
+    # parser goes to localConfig.parsers.s02Enrich instead; both
+    # modules render it into /etc/crowdsec/parsers/s02-enrich/.
+    # caddyNormParser must run after the hub caddy-logs parser
+    # (s01-parse, next_stage on success) has set the Meta fields
+    # its filter reads, so it belongs in s02-enrich on both
+    # layouts; see the stage-placement note on caddyNormParser
+    # and the layout probe at the top of this module.
+    services.crowdsec = lib.mkIf crowdsecEnabled (
+      lib.recursiveUpdate
+      {
+        enable = true;
+        # LAPI role wiring (R22): a server host listens on its
+        # private interface; agent hosts point at it. CrowdSec in
+        # agent mode still runs a local engine whose decisions push
+        # locally; the shared LAPI is the fleet source of truth.
+        settings.config.api.server.listen_uri =
+          lib.mkIf (cfg.crowdsecLapi.role != "agent")
+            (lib.mkDefault "${cfg.crowdsecLapi.lapi.listen}:${toString cfg.crowdsecLapi.lapi.port}");
+        settings.config.api.client.credentials_path =
+          lib.mkIf (cfg.crowdsecLapi.lapi.machineCredentials != null)
+            cfg.crowdsecLapi.lapi.machineCredentials;
+        hub.collections = crowdsecCollections;
+        settings.acquisitions = crowdsecAcquisitions;
+        settings.parsers.s01Parse =
+          lib.optional (cfg.ssh.enable || cfg.extraSshBanners != [ ]) sshBannerParser
+          ++ lib.optional layer4DropEffective l4DropParser;
+        settings.postOverflows.s01Whitelist =
+          lib.optionals (cfg.allowlist4 != [ ] || cfg.allowlist6 != [ ] || neverBan4 != [ ] || neverBan6 != [ ]) [ crowdsecWhitelist ];
+        settings.scenarios =
+          (lib.optional (cfg.ssh.enable || cfg.extraSshBanners != [ ]) sshBannerScenario)
+          ++ (lib.optional (cfg.sshPasswordBan.enable) sshPasswordScenario)
+          ++ (lib.optional (cfg.sshPasswordBan.enable) sshPasswordTryScenario)
+          ++ (lib.optional (cfg.sshPasswordBan.enable) sshPubkeyScenario)
+          ++ (lib.optional ((cfg.nginx.banOnMatch || cfg.caddy.enable) && !effectiveHttpRejectBan) badUaScenario)
+          ++ (lib.optional effectiveHttpRejectBan httpRejectScenario)
+          ++ (lib.optional (cfg.tripwires.httpPaths != [ ] && (cfg.caddy.enable || cfg.nginx.enable)) httpTripwireScenario)
+          ++ (lib.optional (cfg.defaultHost444 && cfg.caddy.enable) httpDefaultHostScenario)
+          ++ (lib.optional cfg.caddy.coraza.enable corazaScenario)
+          ++ (lib.optional layer4DropEffective l4DropScenario);
+        settings.profiles =
+          lib.optional effectiveHttpRejectBan httpRejectProfile
+          ++ lib.optional cfg.sshPasswordBan.enable sshPasswordProfile
+          ++ lib.optional ((cfg.ssh.enable || cfg.extraSshBanners != [ ]) || ((cfg.nginx.banOnMatch || cfg.caddy.enable) && !effectiveHttpRejectBan)) bannerBansProfile
+          ++ lib.optional (cfg.tripwires.httpPaths != [ ] && (cfg.caddy.enable || cfg.nginx.enable)) httpTripwireProfile
+          ++ lib.optional (cfg.defaultHost444 && cfg.caddy.enable) httpDefaultHostProfile
+          ++ lib.optional layer4DropEffective l4DropProfile
+          ++ [
+          {
+            name = "default_ip_remediation";
+            filters = [ "Alert.Remediation == true && Alert.GetScope() == 'Ip'" ];
+            decisions = [
+              {
+                type = "ban";
+                duration = cfg.crowdsec.banDuration;
+              }
+            ];
+            on_success = "break";
+          }
+          {
+            name = "default_range_remediation";
+            filters = [ "Alert.Remediation == true && Alert.GetScope() == 'Range'" ];
+            decisions = [
+              {
+                type = "ban";
+                duration = cfg.crowdsec.banDuration;
+              }
+            ];
+            on_success = "break";
+          }
+        ];
+        settings.config.prometheus = {
+          enabled = true;
+          level = "full";
+          listen_addr = "127.0.0.1";
+          listen_port = 6060;
+        };
+        settings.config.api.server.online_client.credentials_path = lib.mkForce null;
+        settings.console.enrollKeyFile = lib.mkForce null;
+        settings.console.configuration = {
+          share_manual_decisions = false;
+          share_custom = false;
+          share_tainted = false;
+          share_context = false;
+        };
+      }
+      (
+        (lib.optionalAttrs caddyNormViaSettings {
+          settings.parsers.s02Enrich =
+            lib.optional cfg.caddy.enable caddyNormParser;
+        })
+        // (lib.optionalAttrs (!caddyNormViaSettings) {
+          localConfig.parsers.s02Enrich =
+            lib.optional cfg.caddy.enable caddyNormParser;
+        })
+      )
+    );
 
     # Firewall bouncer in set-only mode against the dedicated
     # inet tables. createRulesets = false: this module declares
@@ -4888,7 +5116,7 @@ in
     # exporter materializes one: it polls Ip ban decisions, maps
     # each v6 address to its scanDetect.banPrefix6 CIDR, skips a
     # CIDR that would cover neverBan, a LAPI peer, or an allowlist
-    # entry, and adds the CIDR to crowdsec_v6 (interval set, inet table). The
+    # entry, and adds the CIDR to crowdsec_v6_range (interval set, inet table). The
     # bouncer still adds the single source address itself.
     systemd.timers.bunker-mode-crowdsec6-export = lib.mkIf crowdsecEnabled {
       description = "Materialize IPv6 /64 bans in crowdsec_v6";
@@ -4914,12 +5142,12 @@ in
             touch "$state"
             prefix=${toString cfg.scanDetect.banPrefix6}
             neverban=$(printf '%s\n' ${lib.escapeShellArgs (neverBan6 ++ cfg.crowdsecLapi.peers ++ cfg.allowlist6)})
-            cscli decisions list -s Ip -t ban --all -o raw 2>/dev/null \
-              |awk '{print $NF}' \
-              |grep -E '^[0-9a-fA-F:]+$' \
+            cscli decisions list -t ban --all -o raw 2>/dev/null \
+              |awk -F, '$3 ~ /^Ip:/ { sub(/^Ip:/, "", $3); print $3 "," $9 }' \
+              |grep -E '^[0-9a-fA-F:]+,[^,]*$' \
               |grep ':' \
               |sort -u > /tmp/cs6-current.txt || true
-            while read -r ip || [ -n "$ip" ]; do
+            while IFS=, read -r ip remaining || [ -n "$ip" ]; do
               [ -n "$ip" ] || continue
               cidr=$(python3 -c 'import ipaddress,sys; print(ipaddress.ip_network(sys.argv[1]+"/"+sys.argv[2], strict=False))' "$ip" "$prefix" 2>/dev/null) || continue
               # Skip a CIDR that covers a never-ban address.
@@ -4940,18 +5168,18 @@ except Exception: sys.exit(1)' "$cidr" "$nb" && skip=1 ;;
                 esac
               done
               [ -n "$skip" ] && continue
-              remaining=$(cscli decisions list -i "$ip" --all -o raw 2>/dev/null | awk '{print $NF}' | head -1)
               ttl=86400
               if [ -n "$remaining" ]; then
-                ttl=$(python3 -c 'import sys
+                ttl=$(python3 -c 'import re,sys
 s=sys.argv[1]
-try:
-    v=float(s.rstrip("s"))
-    print(max(60,int(v)))
-except Exception:
+parts=re.findall(r"(\d+)([hms])", s)
+if parts and "".join(n+u for n,u in parts) == s:
+    v=sum(int(n)*{"h":3600,"m":60,"s":1}[u] for n,u in parts)
+    print(max(60,v))
+else:
     print(86400)' "$remaining")
               fi
-              nft add element inet ${crowdsecV6Table} ${crowdsecV6Set} "{ $cidr timeout ''${ttl}s }" 2>/dev/null || true
+              nft add element inet ${crowdsecV6Table} ${crowdsecV6RangeSet} "{ $cidr timeout ''${ttl}s }" 2>/dev/null || true
               grep -qxF "$cidr" "$state" || echo "$cidr" >> "$state"
             done < /tmp/cs6-current.txt
           ''
@@ -5061,7 +5289,7 @@ except Exception:
           echo "== Removing dynamic bans for $addr"
           if cscli decisions delete -i "$addr" >/dev/null 2>&1; then echo "crowdsec: deleted Ip decision for $addr"; removed=1; fi
           if [ -n "$cidr" ] && cscli decisions delete --range "$cidr" >/dev/null 2>&1; then echo "crowdsec: deleted range decision for $cidr"; removed=1; fi
-          for spec in "inet ${crowdsecV4Table} ${crowdsecV4Set}" "inet bunker_mode scan_ban4" "inet bunker_mode scan_ban6" "inet ${crowdsecV6Table} ${crowdsecV6Set}" ${lib.concatMapStringsSep " " (fp: "\"inet bunker_mode scan_fp_${fp.tool}_ban4\" \"inet bunker_mode scan_fp_${fp.tool}_ban6\"") scanFingerprintsClear}; do
+          for spec in "inet ${crowdsecV4Table} ${crowdsecV4Set}" "inet bunker_mode scan_ban4" "inet bunker_mode scan_ban6" "inet ${crowdsecV6Table} ${crowdsecV6Set}" "inet ${crowdsecV6Table} ${crowdsecV6RangeSet}" ${lib.concatMapStringsSep " " (fp: "\"inet bunker_mode scan_fp_${fp.tool}_ban4\" \"inet bunker_mode scan_fp_${fp.tool}_ban6\"") scanFingerprintsClear}; do
             # Intentional word splitting: spec is "fam table set".
             # shellcheck disable=SC2086
             set -- $spec; fam=$1; tbl=$2; sname=$3

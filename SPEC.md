@@ -1,12 +1,12 @@
 # bunker-mode specification
 
-bunker-mode builds IP, User-Agent and SSH client-version blocklists on a schedule. It publishes signed lists for two consumers: an nftables firewall at the network device boundary, and web servers that match User-Agent strings. It also ships a NixOS module that loads the lists and drops listed traffic.
+bunker-mode builds IP, User-Agent and SSH client-version blocklists on a schedule. It publishes lists for two consumers: an nftables firewall at the network device boundary, and web servers that match User-Agent strings. It also ships a NixOS module that loads the lists and drops listed traffic.
 
 This document records the requirements as built. Each requirement carries a testable acceptance criterion. The implementation lives in `blocklist.py`, configuration in `config.toml`, publishing in `.github/workflows/blocklist.yml`, and host enforcement in `nix/nixos-module.nix`.
 
 ## Scope and outputs
 
-The builder produces three IP lists rather than one. `blocklist` holds every entry from every shipped source, scanners included. `blocklist-expanded` holds the same entries plus RDAP group expansion under cloud guards. `scanners` holds the mass-scanner feed only, with no expansion. The builder also produces one User-Agent list, `ua-offensive`, holding hostile tool patterns only. It ships no SSH list: no upstream SSH banner input is pinned, so `ssh-offensive` and `ssh-broad` stay unpublished until one is (see TASKS.md). Operators configure an `ssh_feed` source plus an `[ssh_lists.*]` entry, or use the module `extraSshBanners` option.
+The builder produces three IP lists rather than one. `blocklist` holds every entry from every shipped source, scanners included. `blocklist-expanded` holds the same entries plus RDAP group expansion under cloud guards. `scanners` holds the mass-scanner feed only, with no expansion. The builder also produces one User-Agent list, `ua-offensive`, holding hostile tool patterns only. It ships no SSH list: no upstream SSH banner input is pinned, so `ssh-offensive` and `ssh-broad` stay unpublished until one is pinned. Operators configure an `ssh_feed` source plus an `[ssh_lists.*]` entry, or use the module `extraSshBanners` option.
 
 Each list renders in the formats its configuration names. IP lists render as plain text and as nftables set files. User-Agent lists render as text, nginx map fragments, and a single regular expression. SSH lists render as text only.
 
@@ -88,9 +88,9 @@ Removed. The Shodan source, its pacing, its state files and its raw archive were
 
 ### R10. Minimal public output
 
-The public surface is the signed list files and nothing else.
+The public surface is the list files and nothing else.
 
-- R10.1 Only list files and their signatures publish. Entries, stats and caches stay local or in the workflow artifact. Acceptance: the publish step copies only `PUBLISHED_LISTS` plus `.minisig` files (`.github/workflows/blocklist.yml`); generated files are gitignored on the main branch.
+- R10.1 Only list files publish. Entries, stats and caches stay local or in the workflow artifact. Acceptance: the publish step copies only `PUBLISHED_LISTS` files (`.github/workflows/blocklist.yml`); generated files are gitignored on the main branch.
 - R10.2 Published entries carry no source, classification, timestamp or comment. Order is sorted and mixes sources. Acceptance: the writers in `main()` emit bare lines; `test_main_end_to_end` asserts the sorted `/24`-floored shape.
 - R10.3 Published IPv4 prefixes are `/24` or wider. Acceptance: `widen_ipv4` in `blocklist.py`, asserted in `test_main_end_to_end`.
 - R10.4 The lists branch commit message is generic. Acceptance: the workflow commits `Update lists` (`.github/workflows/blocklist.yml`).
@@ -99,8 +99,8 @@ The public surface is the signed list files and nothing else.
 
 ### R11. Signing and publishing
 
-- R11.1 Every published file carries a minisign signature created in the workflow from a secret key; a run without the secret fails before building. Acceptance: the secret check and sign step in `.github/workflows/blocklist.yml`.
-- R11.2 A published file without a signature refuses to publish. Acceptance: both signature checks in `.github/workflows/blocklist.yml`.
+- R11.1 Removed. User ruling 2026-12-14: lists trusted via HTTPS and the repo's push access.
+- R11.2 Removed with R11.1. User ruling 2026-12-14: lists trusted via HTTPS and the repo's push access.
 - R11.3 Lists publish to an orphan `lists` branch history-free, force-pushed only when the tree changed. Acceptance: the publish step in `.github/workflows/blocklist.yml`.
 - R11.4 The workflow runs the test, lint, type, CRS-pin and offline-build checks before building, and refuses to publish on a red check. Acceptance: `test_workflow_encrypts_artifact_and_no_keyed_sources` plus the checks step in `.github/workflows/blocklist.yml`.
 - R11.5 Removed. The raw Shodan archive and its workflow cache went with the Shodan source (R5).
@@ -110,16 +110,16 @@ The public surface is the signed list files and nothing else.
 
 - R12.1 Static lists drop at netdev ingress, ahead of conntrack, per interface. Acceptance: `netdevTableContent` at `nix/nixos-module.nix:79`; the on-demand VM test in `nix/nixos-vm-test.nix` proves element placement.
 - R12.2 Output and forward traffic drops on the destination sets in the inet table. Acceptance: `inetTableContent` at `nix/nixos-module.nix:171`.
-- R12.3 The hourly update fetches each list and its signature, verifies the signature against the configured public key, validates with `nft -c`, and refuses a list empty in both families. List fetches send `If-None-Match` with the stored ETag when one exists and treat HTTP 304 as unchanged, keeping the last good copy. Acceptance: `verify_sig` in the update script, the empty check, and the VM test section 1 (second refresh returns 304 and leaves the sets unchanged).
+- R12.3 The hourly update fetches each list over HTTPS from `listsUrl`, validates with `nft -c`, and refuses a list empty in both families. TLS is the trust boundary; no signature verification remains. List fetches send `If-None-Match` with the stored ETag when one exists and treat HTTP 304 as unchanged, keeping the last good copy. Acceptance: the fetch and check logic in the update script, the empty check, and the VM test section 1 (second refresh returns 304 and leaves the sets unchanged).
 - R12.4 Loads apply in one atomic transaction across both families; the last good copy persists under `/var/lib/bunker-mode` and loads at boot before the network-online target. Acceptance: the update and boot scripts in `nix/nixos-module.nix`.
 - R12.5 The allowlist exempts inbound source traffic only. It is evaluated first at ingress; outbound and forwarded destinations drop regardless. Evaluation refuses to proceed with both allowlists empty unless explicitly overridden. Acceptance: the allowlist rules at `nix/nixos-module.nix:81` and the assertion at `nix/nixos-module.nix:1242`.
-- R12.6 Placeholder configuration refuses to evaluate. The default lists URL and public key are placeholders, and assertions block them. Acceptance: `nix/nixos-module.nix:1252` and `:1260`.
+- R12.6 Removed. The default `listsUrl` is the real repository URL (`https://raw.githubusercontent.com/jemilsson/bunker-mode/lists`); no placeholder assertions remain. User ruling 2026-12-14: the `minisignPublicKey` placeholder assertion went with the option.
 
 ### R13. Local-only CrowdSec
 
 CrowdSec runs locally on the host. It pulls no community blocklists and shares no signals.
 
-- R13.1 The bouncer owns its sets in the module netdev table in set-only mode. Acceptance: the bouncer wiring at `nix/nixos-module.nix:1418`.
+- R13.1 The bouncer owns its sets (`crowdsec_v4` in `bunker_mode_cs4`, `crowdsec_v6` in `bunker_mode_cs6`) in dedicated inet tables in set-only mode, consulted by the inet prerouting chain after the trusted and allowlist accepts. Acceptance: the bouncer wiring and table definitions in `nix/nixos-module.nix`, and the VM test asserting decisions land in `inet bunker_mode_cs4` (`nix/nixos-vm-test.nix`).
 - R13.2 CAPI and console enrollment stay off, and all signal sharing stays off. Acceptance: the `mkForce null` settings at `nix/nixos-module.nix:1397` and the local-only assertion at `nix/nixos-module.nix:1313`.
 - R13.3 Local scenarios cover SSH banners, bad User-Agents and Coraza block counts. Acceptance: `sshBannerParser` at `nix/nixos-module.nix:756` and the scenario definitions that follow it.
 - R13.5 Local LAPI roles share bans across own hosts only. A server host listens on a private interface; agent hosts point at it. No CAPI, console enrollment or community blocklist pull. The LAPI peer addresses are exposed as `crowdsecLapi.peers` so the allowlist and whitelist cover them. Acceptance: the private-listen assertions and `evalEdgeServices`.
@@ -131,8 +131,8 @@ CrowdSec runs locally on the host. It pulls no community blocklists and shares n
 ### R14. Secrets stay out of the Nix store
 
 - R14.1 The only token enters through the process environment or a gitignored local `.env` loaded by name (`PRIVATE_READ_TOKEN`); values never print. Acceptance: `load_env_file`, `test_env_file_only_private_token`.
-- R14.2 The NixOS module takes no secret options. List URLs and the minisign public key are public values; fetched lists are public and signature-verified. Acceptance: the module option set in `nix/nixos-module.nix` carries no secret-typed option.
-- R14.3 The signing secret enters only the workflow runner as a secret, written to a `chmod 600` temporary file and removed in the same step. Acceptance: `.github/workflows/blocklist.yml:69`.
+- R14.2 The NixOS module takes no secret options. List URLs are public values; fetched lists are public and trusted via HTTPS (TLS), with no signature verification. Acceptance: the module option set in `nix/nixos-module.nix` carries no secret-typed option.
+- R14.3 Removed. User ruling 2026-12-14: no signing secret exists; the publish workflow runs without any signing secret.
 
 ### R15. Code health
 
@@ -157,7 +157,7 @@ A client whose requests are rejected repeatedly is banned at the IP level throug
 
 - R17.1 A client rejected `threshold` times (default 3) within `window` (default 60s) is banned for `duration` (default 1h). Rejected means an nginx 444, a Caddy `abort` or `respond 444` from the User-Agent blocklist rules, a Caddy bad-User-Agent 403, or a Coraza block. Acceptance: the local scenario `bunker-mode/http-rejections` (leaky bucket, capacity 3, grouped by source IP).
 - R17.2 The scenario is local only and ships with the module. Decisions go to the bouncer nft sets. The allowlist is exempt through the CrowdSec whitelist. Acceptance: the scenario definition and the whitelist in `nix/nixos-module.nix`.
-- R17.3 In the VM test, a client sending a blocklisted User-Agent 3 times is banned at the IP level and 2 times is not banned. Acceptance: the VM test section 8. If CrowdSec scenario evaluation cannot run in the VM, the closest automated proxy is `cscli explain` plus a hub-style test feed against the shipped scenario, named as a proxy in TASKS.md.
+- R17.3 In the VM test, a client sending a blocklisted User-Agent 3 times is banned at the IP level and 2 times is not banned. Acceptance: the VM test section 8. If CrowdSec scenario evaluation cannot run in the VM, the closest automated proxy is `cscli explain` plus a hub-style test feed against the shipped scenario.
 
 ### R18. Default-host 444
 
@@ -207,14 +207,14 @@ A request to a tripwire path on any Caddy vhost aborts with no response (444) an
 
 ### R23. SSH password attempts
 
-With keys-only login, any password or keyboard-interactive attempt bans the source IP on the first try for 24h, detected through the CrowdSec sshd log parsing over the existing acquisition (`Failed password`, `Invalid user`, keyboard-interactive failures). Failed public-key attempts ban only at 5 in 10 minutes. Allowlisted IPs are never banned. Enabling while `PasswordAuthentication` or `KbdInteractiveAuthentication` is true fails evaluation. These bans are an R21 honeypot source: the banned IP's next connection to port 22 forwards to the honeypot. The handover happens on reconnect only; there is no SSH proxy.
+With keys-only login, a password or keyboard-interactive attempt leaves no Failed line on OpenSSH 10.6, so no first-hit ban can fire from it. The `bunker-mode/ssh-password` and `ssh-password-try` scenarios match Failed lines only where sshd actually checks a password (a non-keys-only mode, or an older OpenSSH that logged them pre-auth); as configured under keys-only they are unreachable. Five failed public-key attempts in 10 minutes ban for 24h through `bunker-mode/ssh-pubkey-failures`. Allowlisted IPs are never banned. Enabling while `PasswordAuthentication` or `KbdInteractiveAuthentication` is true fails evaluation. A pubkey-failure ban is an R21 honeypot source: the banned IP's next connection to port 22 forwards to the honeypot. The handover happens on reconnect only; there is no SSH proxy.
 
-- R23.1 A client that sends a password or keyboard-interactive request gets the IP banned on the first try, and its next connection to :22 drops (or reaches the honeypot stub with honeypot mode on). A wrong key never triggers this ban. Acceptance: the VM test section 7 (paramiko `auth_password` sends the packet; a single wrong key leaves no ban decision).
+- R23.1 A forced password packet to a keys-only sshd completes key exchange, gets USERAUTH_FAILURE, logs no Failed line, and creates no decision. Five wrong keys from one source ban it on the fifth failure, and its next connection to :22 drops (or reaches the honeypot stub with honeypot mode on). Acceptance: the VM test section 7 (Paramiko `auth_password` with `fallback=False` for the password case; five wrong-key attempts for the ban case).
 - R23.2 A key login from a client succeeds. Acceptance: the VM test section 7.
 - R23.3 A single wrong-key offer followed by the right key does not ban. Acceptance: the VM test section 7.
 - R23.4 The honeypot uses its own SSH host key, never a copy of the real one: a compromised honeypot holding the real key could impersonate the server. The module cannot enforce this; it is an operator rule. Acceptance: this requirement, DESIGN.md, and the README operator note.
-- R23.5 With `ssh.keysOnly` (default true), a client that sends a password packet logs `Failed password for invalid user <user> <ip> ...` (VM-proven); a valid user logs no Failed line, only the preauth close, so first-hit bans fire on the invalid-user case and on the `Failed password` line generally. Stock OpenSSH clients never send a password packet to a keys-only server (they follow the offered methods), so the VM test sends one with paramiko `auth_password`. The preauth-close line (`Connection closed by authenticating user ... [preauth]`) must never ban on its own: a failed publickey attempt logs the identical close line (VM-proven wrong-key run), and a wrong key must never get a ban. The `bunker-mode/ssh-password-try` scenario therefore matches only the Failed-password and invalid-user lines, never the close line and never `method none`. Hub parsers must load for any SSH scenario to fire; the VM test copies the vendored hub parsers as local parsers because offline index registration alone does not make the loader pick them up. Acceptance: the VM test section 7.
-- R23.6 `ssh.keysOnly` sets `PasswordAuthentication=false` and `KbdInteractiveAuthentication=false` at plain priority (a conflicting true fails evaluation), `PermitRootLogin "prohibit-password"` at `mkDefault`, and `AuthenticationMethods publickey`. A lockout guard refuses evaluation when no user has an authorized key or key file and no `AuthorizedKeysCommand` or syna key lookup is set; the message names the fix and the opt-out. Acceptance: `evalEdgeServices` (lockout refusal, conflict refusal, rendered sshd settings) and the VM test section 7 (key login works).
+- R23.5 With `ssh.keysOnly` (default true) on OpenSSH 10.6, `authmethod_lookup` returns NULL for a password packet (`PasswordAuthentication no` and `AuthenticationMethods publickey` both disable it), so `userauth_passwd` never runs and sshd logs no `Failed password` line for a valid or invalid user; only the preauth close appears. Stock OpenSSH clients never send a password packet to a keys-only server (they follow the offered methods), so the VM test forces one with Paramiko `auth_password` (`fallback=False`) and catches the resulting `BadAuthenticationType`. The preauth-close line (`Connection closed by authenticating user ... [preauth]`) must never ban on its own: a failed publickey attempt logs the identical close line, and one wrong key must never ban. The `bunker-mode/ssh-password` and `ssh-password-try` scenarios therefore match only Failed-password lines, never the close line and never `method none`; under keys-only on OpenSSH 10.6 they cannot fire, and banning the close line would wrongly ban a single wrong key. Hub parsers must load for any SSH scenario to fire; the VM test copies the vendored hub parsers as local parsers because offline index registration alone does not make the loader pick them up. Acceptance: the VM test section 7.
+- R23.6 `ssh.keysOnly` sets `PasswordAuthentication=false` and `KbdInteractiveAuthentication=false` at plain priority (a conflicting true fails evaluation), `PermitRootLogin "prohibit-password"` at `mkDefault`, and `AuthenticationMethods publickey`. A lockout guard refuses evaluation when no user has an authorized key or key file and no `AuthorizedKeysCommand` or external key-module lookup is set; the message names the fix and the opt-out. Acceptance: `evalEdgeServices` (lockout refusal, conflict refusal, rendered sshd settings) and the VM test section 7 (key login works).
 
 ### R24. Hostile User-Agent handling
 

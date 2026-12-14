@@ -6,12 +6,11 @@
 # Each case evaluates a small NixOS configuration with
 # lib.evalModules and asserts on the rendered config. Refusal
 # cases assert that evaluation fails with the expected message.
-# The syna case stubs syna's sshd options: syna is not a flake
-# input here, so the stub declares services.syna.ssh.userKeys and
-# installs keys into users.users.<u>.openssh.authorizedKeys.keys
-# exactly as syna's ssh module does. That proves bunker-mode
-# sshd settings and syna keys survive together without importing
-# syna.
+# The external key-module case stubs an external module (not a
+# flake input here) that installs keys into
+# users.users.<u>.openssh.authorizedKeys.keys. That proves
+# bunker-mode sshd settings and external keys survive together
+# without importing the external module.
 {
   nixpkgs,
   nixpkgsPath,
@@ -34,7 +33,6 @@ let
     services.bunker-mode = {
       enable = true;
       listsUrl = "https://example.invalid/lists";
-      minisignPublicKey = "RWTestKeyForEvalOnly00000000000000000000000000000000000";
       allowlist4 = [ "198.51.100.1/32" ];
       allowEmptyAllowlist = true;
     };
@@ -148,6 +146,200 @@ let
     && keyCfg.services.openssh.settings.KbdInteractiveAuthentication == false
     && keyCfg.services.openssh.settings.PermitRootLogin == "prohibit-password"
     && keyCfg.services.openssh.settings.AuthenticationMethods == "publickey";
+
+  # Case 4b: with sshPasswordBan on, the module raises the
+  # OpenSSH per-source penalty activation minimum to the 10m
+  # scenario window, so five rapid failed publickeys reach the
+  # CrowdSec parser instead of the fifth being refused pre-auth
+  # after four failures accrue past the stock 15s minimum. The
+  # value stays overridable at mkDefault priority.
+  penaltyCfg = mustPass "ssh-penalty-minimum" {
+    services.openssh.enable = true;
+    services.bunker-mode = {
+      crowdsec.enable = true;
+      sshPasswordBan.enable = true;
+    };
+    users.users.alice = {
+      isNormalUser = true;
+      openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeKeyForEvalOnly alice@example.invalid" ];
+    };
+  };
+  penaltyOk =
+    penaltyCfg.services.openssh.settings.PerSourcePenalties == "authfail:5s min:10m";
+
+  penaltyOverrideCfg = mustPass "ssh-penalty-override" {
+    services.openssh.enable = true;
+    services.bunker-mode = {
+      crowdsec.enable = true;
+      sshPasswordBan.enable = true;
+    };
+    services.openssh.settings.PerSourcePenalties = "authfail:2s min:60s";
+    users.users.alice = {
+      isNormalUser = true;
+      openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeKeyForEvalOnly alice@example.invalid" ];
+    };
+  };
+  penaltyOverrideOk =
+    penaltyOverrideCfg.services.openssh.settings.PerSourcePenalties == "authfail:2s min:60s";
+
+  # Case 4c: without CrowdSec the penalty default must not fire:
+  # the pubkey scenario renders only inside the crowdsecEnabled
+  # block, so there is no parser to starve. OpenSSH stock
+  # penalty behaviour stays.
+  penaltyNoCsCfg = mustPass "ssh-penalty-no-crowdsec" {
+    services.openssh.enable = true;
+    services.bunker-mode = {
+      crowdsec.enable = false;
+      sshPasswordBan.enable = true;
+    };
+    users.users.alice = {
+      isNormalUser = true;
+      openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeKeyForEvalOnly alice@example.invalid" ];
+    };
+  };
+  penaltyNoCsOk =
+    !(penaltyNoCsCfg.services.openssh.settings ? PerSourcePenalties);
+
+  # Case 4d: ssh-pubkey-failures capacity is one below its "5 in
+  # 10m" ban count. A leaky bucket overflows when a new event pours
+  # into a full bucket, so capacity 5 would ban on the sixth
+  # failure and five failures would never ban.
+  pubkeyScenarioOk =
+    let
+      s = penaltyCfg.services.crowdsec.settings or { };
+      sc = lib.findFirst
+        (x: (x.name or "") == "bunker-mode/ssh-pubkey-failures")
+        null
+        (s.scenarios or [ ]);
+    in
+    sc != null && (sc.capacity or null) == 4 && (sc.leakspeed or "") == "10m";
+
+  # Case 4e: leaky capacity is threshold - 1 for the threshold
+  # scenarios, so the ban lands on the Nth event, not the (N+1)th.
+  # Defaults: httpRejectBan threshold 3 gives capacity 2; Coraza
+  # threshold 5 gives capacity 4. Threshold 2 gives capacity 1.
+  # Threshold 1 is refused by the option type (ints.between 2 100):
+  # CrowdSec 1.8.2 rejects leaky capacity 0 at load ("invalid
+  # capacity 0: must be > 0"), so the rendered scenario must never
+  # carry capacity 0.
+  thresholdScenarioCapacity =
+    scenarios: name:
+    let
+      sc = lib.findFirst (x: (x.name or "") == name) null scenarios;
+    in
+    if sc == null then null else sc.capacity or null;
+
+  ttDefaultCfg = mustPass "threshold-scenarios-default" {
+    services.caddy.enable = true;
+    services.bunker-mode = {
+      crowdsec.enable = true;
+      caddy.enable = true;
+      caddy.vhosts = [ "example.invalid" ];
+      caddy.coraza.enable = true;
+      httpRejectBan.enable = true;
+    };
+  };
+  ttDefaultScenarios =
+    (ttDefaultCfg.services.crowdsec.settings or { }).scenarios or [ ];
+  thresholdDefaultsOk =
+    thresholdScenarioCapacity ttDefaultScenarios "bunker-mode/http-rejections" == 2
+    && thresholdScenarioCapacity ttDefaultScenarios "bunker-mode/coraza-blocks" == 4;
+
+  ttTwoCfg = mustPass "threshold-scenarios-two" {
+    services.caddy.enable = true;
+    services.bunker-mode = {
+      crowdsec.enable = true;
+      caddy.enable = true;
+      caddy.vhosts = [ "example.invalid" ];
+      caddy.coraza = {
+        enable = true;
+        threshold = 2;
+      };
+      httpRejectBan = {
+        enable = true;
+        threshold = 2;
+      };
+    };
+  };
+  ttTwoScenarios = (ttTwoCfg.services.crowdsec.settings or { }).scenarios or [ ];
+  thresholdTwoOk =
+    thresholdScenarioCapacity ttTwoScenarios "bunker-mode/http-rejections" == 1
+    && thresholdScenarioCapacity ttTwoScenarios "bunker-mode/coraza-blocks" == 1;
+
+  # Threshold 1 fails evaluation. The ints.between check fires only
+  # when the leaf is forced; evalResult forces just the outer
+  # config attrset, so mustFail never sees it. Force the specific
+  # leaf inside tryEval instead, and assert with a boolean result.
+  thresholdRefused =
+    name: extra: select:
+    let
+      r = builtins.tryEval (select (eval extra).config);
+    in
+    if r.success then
+      throw "eval-edge-services/${name}: expected evaluation failure, but threshold evaluated to ${toString r.value}"
+    else
+      true;
+
+  ttHttpRejectOneRefused = thresholdRefused "threshold-http-reject-one" {
+    services.caddy.enable = true;
+    services.bunker-mode = {
+      crowdsec.enable = true;
+      caddy.enable = true;
+      caddy.vhosts = [ "example.invalid" ];
+      httpRejectBan = {
+        enable = true;
+        threshold = 1;
+      };
+    };
+  } (c: c.services.bunker-mode.httpRejectBan.threshold);
+  ttCorazaOneRefused = thresholdRefused "threshold-coraza-one" {
+    services.caddy.enable = true;
+    services.bunker-mode = {
+      crowdsec.enable = true;
+      caddy.enable = true;
+      caddy.vhosts = [ "example.invalid" ];
+      caddy.coraza = {
+        enable = true;
+        threshold = 1;
+      };
+    };
+  } (c: c.services.bunker-mode.caddy.coraza.threshold);
+
+  # First-hit scenarios use trigger buckets (immediate overflow on
+  # the first matching event); the second-hit default-host
+  # scenario is leaky capacity 1. ttDefaultCfg carries the
+  # tripwire and default-host scenarios.
+  scenarioByName =
+    scenarios: name:
+    lib.findFirst (x: (x.name or "") == name) null scenarios;
+  firstHitScenariosOk =
+    let
+      trip = scenarioByName ttDefaultScenarios "bunker-mode/http-tripwire";
+      pw = scenarioByName sshBanOkScenarios "bunker-mode/ssh-password";
+      pwTry = scenarioByName sshBanOkScenarios "bunker-mode/ssh-password-try";
+    in
+    trip != null
+    && (trip.type or "") == "trigger"
+    && !(trip ? capacity)
+    && !(trip ? leakspeed)
+    && pw != null
+    && (pw.type or "") == "trigger"
+    && !(pw ? capacity)
+    && !(pw ? leakspeed)
+    && pwTry != null
+    && (pwTry.type or "") == "trigger"
+    && !(pwTry ? capacity)
+    && !(pwTry ? leakspeed);
+  sshBanOkScenarios =
+    (sshBanOk.services.crowdsec.settings or { }).scenarios or [ ];
+  defaultHostSecondHitOk =
+    let
+      dh = scenarioByName ttDefaultScenarios "bunker-mode/default-host";
+    in
+    dh != null
+    && (dh.type or "") == "leaky"
+    && (dh.capacity or null) == 1
+    && (dh.leakspeed or "") == "48h";
 
   # Case 5: sshPasswordBan refuses password auth, passes keysOnly.
   sshBanRefused = mustFail "ssh-ban-password" {
@@ -318,6 +510,14 @@ let
     && lib.hasInfix "handle @" caddyExtra
     && lib.hasInfix "abort" caddyExtra
     && !lib.hasInfix "reverse_proxy" caddyExtra;
+  # Exact paths render anchored; a star-suffixed default ("/.env.*")
+  # renders as an escaped-prefix regexp and never as a literal
+  # escaped star (which could only match the literal path "/.env.*").
+  caddyMatcherOk =
+    lib.hasInfix "path_regexp ^/\\.env$" caddyExtra
+    && lib.hasInfix "path_regexp ^/\\.env\\..*$" caddyExtra
+    && !lib.hasInfix ".*\\*$" caddyExtra
+    && lib.hasInfix "X-Bunker-Tripwire \"1\"" caddyExtra;
 
   caddyHpCfg = mustPass "caddy-honeypot" {
     services.caddy.enable = true;
@@ -335,7 +535,40 @@ let
   caddyHpOk =
     lib.hasInfix "reverse_proxy 192.0.2.50:80" caddyHpExtra
     && lib.hasInfix "X-Forwarded-For" caddyHpExtra
+    && lib.hasInfix "path_regexp ^/\\.env\\..*$" caddyHpExtra
+    && lib.hasInfix "X-Bunker-Tripwire \"1\"" caddyHpExtra
+    && !lib.hasInfix "abort" caddyHpExtra
     && lib.hasInfix "order handle_errors first" (caddyHpCfg.services.caddy.globalConfig or "");
+
+  # Honeypot plus CrowdSec: the proxied tripwire answer carries a
+  # normal status, so the caddy-norm filter must fire on the
+  # response marker alone, not only on status 0. A filter that
+  # fired only on status 0 would leave http-tripwire blind here.
+  caddyHpCsCfg = mustPass "caddy-honeypot-crowdsec-norm" {
+    services.caddy.enable = true;
+    services.bunker-mode = {
+      crowdsec.enable = true;
+      caddy.enable = true;
+      caddy.vhosts = [ "example.invalid" ];
+      honeypot = {
+        enable = true;
+        address = "192.0.2.50";
+      };
+    };
+  };
+  caddyHpNormOk =
+    let
+      s = caddyHpCsCfg.services.crowdsec.settings or { };
+      norm = lib.findFirst (p: (p.name or "") == "bunker-mode/caddy-norm") null (s.parsers.s02Enrich or [ ]);
+      hpExtra = (caddyHpCsCfg.services.caddy.virtualHosts."example.invalid").extraConfig or "";
+    in
+    norm != null
+    && lib.hasInfix "evt.Meta.http_status == '0'" (norm.filter or "")
+    && lib.hasInfix "get(evt.Unmarshaled.caddy.resp_headers, 'X-Bunker-Tripwire') != nil" (norm.filter or "")
+    && lib.hasInfix "get(evt.Unmarshaled.caddy.resp_headers, 'X-Bunker-Default-Host') != nil" (norm.filter or "")
+    && lib.hasInfix "X-Bunker-Tripwire \"1\"" hpExtra
+    && lib.hasInfix "reverse_proxy 192.0.2.50:80" hpExtra
+    && lib.hasInfix "path_regexp ^/\\.env\\..*$" hpExtra;
 
   corazaHpCfg = mustPass "caddy-coraza-honeypot" {
     services.caddy.enable = true;
@@ -474,39 +707,27 @@ let
   layer4OffOk =
     !lib.hasInfix "listener_wrappers" (caddyCfg.services.caddy.globalConfig or "");
 
-  # Case 12: syna coexistence with stubbed syna options. The stub
-  # mirrors syna's module surface: services.syna.ssh.userKeys and
-  # users.users.<u>.openssh.authorizedKeys.keys. Both the stub
-  # keys and the bunker-mode sshd settings must survive, and the
-  # lockout guard must pass on syna keys alone.
-  synaStubModule = {
-    options.services.syna.ssh.userKeys = lib.mkOption {
-      type = lib.types.attrsOf (lib.types.listOf (lib.types.submodule {
-        options.key = lib.mkOption { type = lib.types.str; };
-      }));
-      default = { };
-    };
-    config = {
-      services.syna.ssh.userKeys.alice = [
-        {
-          key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISynaStubKeyForEvalOnly alice@example.invalid";
-        }
-      ];
-      users.users.alice.openssh.authorizedKeys.keys = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISynaStubKeyForEvalOnly alice@example.invalid"
-      ];
-    };
+  # Case 12: external key-module coexistence. The stub stands in
+  # for an external module that is not a flake input here; it
+  # installs keys into the standard authorizedKeys surface, as
+  # such a module does. Both the stub keys and the bunker-mode
+  # sshd settings must survive, and the lockout guard must pass
+  # on external keys alone.
+  externalKeyStubModule = {
+    config.users.users.alice.openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExternalStubKeyForEvalOnly alice@example.invalid"
+    ];
   };
 
-  synaCfg = mustPass "syna-stub" {
-    imports = [ synaStubModule ];
+  externalKeyCfg = mustPass "external-key-stub" {
+    imports = [ externalKeyStubModule ];
     services.openssh.enable = true;
   };
-  synaOk =
-    synaCfg.services.openssh.settings.PasswordAuthentication == false
-    && synaCfg.services.openssh.settings.AuthenticationMethods == "publickey"
-    && lib.any (k: lib.hasInfix "SynaStubKey" k) (
-      synaCfg.users.users.alice.openssh.authorizedKeys.keys or [ ]
+  externalKeyOk =
+    externalKeyCfg.services.openssh.settings.PasswordAuthentication == false
+    && externalKeyCfg.services.openssh.settings.AuthenticationMethods == "publickey"
+    && lib.any (k: lib.hasInfix "ExternalStubKey" k) (
+      externalKeyCfg.users.users.alice.openssh.authorizedKeys.keys or [ ]
     );
 
   # Case 12b: layer4 drop wiring reaches CrowdSec (acquisition,
@@ -530,6 +751,7 @@ let
     in
     lib.any (a: lib.hasInfix "l4-drop" (builtins.toJSON (a.filenames or [ ]))) acquisitions
     && lib.elem "bunker-mode/layer4-unknown-sni" scenarioNames
+    && (let sc = scenarioByName (s.scenarios or [ ]) "bunker-mode/layer4-unknown-sni"; in sc != null && (sc.type or "") == "leaky" && (sc.capacity or null) == 1 && (sc.leakspeed or "") == "48h")
     && lib.elem "bunker-mode-layer4-drop" profileNames
     && lib.elem "bunker-mode/caddy-l4-drop" parserNames
     && lib.any (
@@ -553,22 +775,178 @@ let
     in
     r.config.services.endlessh-go.enable == true
       && r.config.services.endlessh-go.port == 22
+      && r.config.networking.nftables.enable == true
+      && (r.config.networking.nftables.tables or { } ? honeypot-egress)
       && lib.elem 22 (r.config.networking.firewall.allowedTCPPorts or [ ]);
+
+  # Case 14: Caddy HTTP log coverage reaches CrowdSec. The
+  # crowdsecurity/caddy collection installs the caddy-logs parser;
+  # caddyNormParser copies abort markers into evt.Parsed.status;
+  # the local scenarios match the hub Meta fields and the
+  # normalized status values, never a bare Caddy 444.
+  caddyCsCfg = mustPass "caddy-crowdsec-parse" {
+    services.caddy.enable = true;
+    services.bunker-mode = {
+      crowdsec.enable = true;
+      caddy.enable = true;
+      caddy.vhosts = [ "example.invalid" ];
+      httpRejectBan.enable = true;
+    };
+  };
+  caddyCsOk =
+    let
+      s = caddyCsCfg.services.crowdsec.settings or { };
+      collections = (caddyCsCfg.services.crowdsec.hub or { }).collections or [ ];
+      parsers = s.parsers.s02Enrich or [ ];
+      s01Parsers = s.parsers.s01Parse or [ ];
+      norm = lib.findFirst (p: (p.name or "") == "bunker-mode/caddy-norm") null parsers;
+      scenarios = lib.listToAttrs (map (sc: lib.nameValuePair (sc.name or "") sc) (s.scenarios or [ ]));
+      normText = builtins.toJSON (if norm == null then { } else norm);
+      extra = (caddyCsCfg.services.caddy.virtualHosts."example.invalid").extraConfig or "";
+    in
+    lib.elem "crowdsecurity/caddy" collections
+    && !lib.any (p: (p.name or "") == "bunker-mode/caddy-norm") s01Parsers
+    && norm != null
+    && lib.hasInfix "evt.Meta.http_status == '0'" (norm.filter or "")
+    && lib.hasInfix "get(evt.Unmarshaled.caddy.resp_headers, 'X-Bunker-Tripwire') != nil" (norm.filter or "")
+    && lib.hasInfix "get(evt.Unmarshaled.caddy.resp_headers, 'X-Bunker-Default-Host') != nil" (norm.filter or "")
+    && lib.hasInfix "X-Bunker-Default-Host" normText
+    && lib.hasInfix "X-Bunker-Tripwire" normText
+    && lib.hasInfix "\"parsed\":\"uri\"" (normText)
+    && lib.hasInfix "evt.Parsed.status == 'default-host'" ((scenarios."bunker-mode/default-host" or { }).filter or "")
+    && lib.hasInfix "evt.Meta.http_path" ((scenarios."bunker-mode/http-tripwire" or { }).filter or "")
+    && lib.hasInfix "evt.Parsed.status == 'tripwire'" ((scenarios."bunker-mode/http-tripwire" or { }).filter or "")
+    && lib.hasInfix "evt.Meta.http_status == '403'" ((scenarios."bunker-mode/http-rejections" or { }).filter or "")
+    && lib.hasInfix "X-Bunker-Tripwire" extra
+    && lib.hasInfix "path_regexp ^/\\.env$" extra
+    && lib.hasInfix "path_regexp ^/\\.env\\..*$" extra
+    && !lib.hasInfix "\\*$" extra;
+
+  caddyCsOff = mustPass "caddy-norm-off" {
+    services.caddy.enable = true;
+    services.bunker-mode = {
+      crowdsec.enable = true;
+      caddy.enable = false;
+    };
+  };
+  caddyNormOffOk =
+    let
+      offParsers = (caddyCsOff.services.crowdsec.settings or { }).parsers or { };
+    in
+    !lib.any (p: (p.name or "") == "bunker-mode/caddy-norm") (offParsers.s01Parse or [ ])
+    && !lib.any (p: (p.name or "") == "bunker-mode/caddy-norm") (offParsers.s02Enrich or [ ])
+    && !lib.elem "crowdsecurity/caddy" ((caddyCsOff.services.crowdsec.hub or { }).collections or [ ]);
+
+  # Case 15: listsUrl must stay on HTTPS. TLS is the trust boundary
+  # since the minisign verification went away, so a plaintext
+  # http:// listsUrl is refused on any routable host, and a fetch to
+  # a downgrade redirect is refused at runtime by the curl
+  # --proto-redir pin. The one permitted exception is a literal
+  # loopback host, used only by the hermetic fixture. The rendered
+  # update and UA scripts carry the matching protocol pin:
+  # '=https' for the default, '=http,https' only for loopback.
+  # The refusal is the module's `assertions` entry. NixOS only
+  # enforces assertions when the toplevel type is forced (see
+  # nixos/modules/system/activation/top-level.nix), which this
+  # evalModules harness never does for the config it inspects, so
+  # the case reads the rendered assertion directly: the http
+  # configs carry a failing assertion naming the rule, the https
+  # and loopback configs carry none.
+  hasFailingAssertion = cfg: needle:
+    lib.any (a: !(a.assertion or true) && lib.hasInfix needle (a.message or "")) (cfg.assertions or [ ]);
+  noFailingAssertion = cfg: needle:
+    !lib.any (a: !(a.assertion or true) && lib.hasInfix needle (a.message or "")) (cfg.assertions or [ ]);
+
+  listsHttpCfg = mustPass "listsurl-plain-http" {
+    services.bunker-mode.listsUrl = lib.mkForce "http://example.invalid/lists";
+  };
+  listsHttpLanCfg = mustPass "listsurl-plain-http-lan" {
+    services.bunker-mode.listsUrl = lib.mkForce "http://192.168.1.10/lists";
+  };
+  listsHttpRefusedOk = hasFailingAssertion listsHttpCfg "listsUrl must use https://";
+  listsHttpLanRefusedOk = hasFailingAssertion listsHttpLanCfg "listsUrl must use https://";
+
+  listsLoopbackCfg = mustPass "listsurl-loopback" {
+    services.bunker-mode.listsUrl = lib.mkForce "http://127.0.0.1:8137/plain";
+  };
+  listsLoopbackOk =
+    listsLoopbackCfg.services.bunker-mode.listsUrl == "http://127.0.0.1:8137/plain"
+    && noFailingAssertion listsLoopbackCfg "listsUrl must use https://"
+    && noFailingAssertion defaultCfg.c "listsUrl must use https://";
+
+  # A prefix test is not an authority check: a loopback-looking
+  # userinfo prefix followed by "@" puts a routable real host after
+  # the "@", and suffix and non-numeric-port forms ride the same
+  # prefix. Every http:// form below must fail the same assertion.
+  listsLoopbackTrickUrls = [
+    "http://127.0.0.1@example.invalid/lists"
+    "http://127.0.0.1:8137@example.invalid/lists"
+    "http://localhost@example.invalid/lists"
+    "http://localhost:80@example.invalid/lists"
+    "http://[::1]@example.invalid/lists"
+    "http://[::1]:80@example.invalid/lists"
+    "http://user@127.0.0.1/lists"
+    "http://127.0.0.1.example.invalid/lists"
+    "http://localhost.example.invalid/lists"
+    "http://127.0.0.1:abc/lists"
+    "http://localhost:abc/lists"
+    "http://[::1]:abc/lists"
+    "http://127.0.0.1:/lists"
+  ];
+  listsLoopbackTrickOk = lib.all (
+    u:
+      hasFailingAssertion
+        (mustPass "listsurl-loopback-trick" {
+          services.bunker-mode.listsUrl = lib.mkForce u;
+        })
+        "listsUrl must use https://"
+  ) listsLoopbackTrickUrls;
+
+  # The documented loopback forms stay permitted: literal host,
+  # optional numeric port, optional path.
+  listsLoopbackFormOk = lib.all (
+    u:
+      noFailingAssertion
+        (mustPass "listsurl-loopback-form" {
+          services.bunker-mode.listsUrl = lib.mkForce u;
+        })
+        "listsUrl must use https://"
+  ) [
+    "http://127.0.0.1"
+    "http://127.0.0.1/lists"
+    "http://localhost"
+    "http://localhost/lists"
+    "http://localhost:8080/lists"
+    "http://[::1]"
+    "http://[::1]/lists"
+    "http://[::1]:8080/lists"
+  ];
+
+  # Protocol-pin rendering is proven by the honeypot eval check,
+  # which greps the built refresh scripts at build time (the same
+  # pattern it uses for the reverse_proxy target). This eval cannot
+  # read a store path that only exists after a build, so it pins
+  # only the eval-visible half here: the assertion above.
+  protoPinOk = listsHttpRefusedOk;
 
   results = {
     default = defaultCfg.ok;
+    caddyCs = caddyCsOk && caddyNormOffOk;
     sshd = sshdOk;
+    sshPenalty = penaltyOk && penaltyOverrideOk && penaltyNoCsOk;
+    sshPubkeyScenario = pubkeyScenarioOk;
+    thresholdScenarios = thresholdDefaultsOk && thresholdTwoOk && ttHttpRejectOneRefused && ttCorazaOneRefused && firstHitScenariosOk && defaultHostSecondHitOk;
     sshBan = sshBanOk.services.openssh.settings.PasswordAuthentication == false;
     honeypot = hpOk && hp6Ok;
     tripwire = tripwireOk;
     lapi = lapiOkPeers && lapiLocalPortOk;
     stats = csStatsOk && bouncerStatsOk && cs6TimerOk && cs6SetOk;
     packages = pkgsOk;
-    caddy = caddyAbortOk && caddyHpOk && corazaOk;
+    caddy = caddyAbortOk && caddyMatcherOk && caddyHpOk && caddyHpNormOk && corazaOk;
     corazaLevels = corazaLevelsOk && corazaDefaultsOk;
     corazaLevelsRefused = true;
     layer4 = layer4Ok && layer4NoDropOk && layer4OffOk && layer4CsOk;
-    syna = synaOk;
+    externalKey = externalKeyOk;
     honeypotExample = hpExampleOk;
     lockoutRefused = true;
     conflictRefused = true;
@@ -576,6 +954,8 @@ let
     hpRefused = true;
     lapiRefused = true;
     tripwireRefused = true;
+    listsUrlHttps = listsHttpRefusedOk && listsHttpLanRefusedOk && listsLoopbackOk && listsLoopbackTrickOk && listsLoopbackFormOk;
+    listsUrlProtoPin = protoPinOk;
   };
 in
 if lib.any (v: !v) (lib.attrValues results) then

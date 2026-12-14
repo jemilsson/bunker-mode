@@ -54,7 +54,6 @@ let
         services.bunker-mode = {
           enable = true;
           listsUrl = "https://example.invalid/lists";
-          minisignPublicKey = "RWTestKeyForConsumerEvalOnly000000000000000000000000";
           allowlist4 = [ "198.51.100.1/32" ];
           crowdsec.enable = !crowdsecOff;
           caddy = lib.mkIf (!crowdsecOff) {
