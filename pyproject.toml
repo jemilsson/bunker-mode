@@ -10,3 +10,20 @@ addopts = "-q -p no:cacheprovider --timeout=60"
 
 [tool.ruff]
 target-version = "py312"
+
+# mutmut 3.8.1 (nixpkgs mutmut-3.8.1, run by the flake `mutation` check).
+# Only first-party production code is mutated; tests are selected by
+# pytest_add_cli_args_test_selection and copied by mutmut itself.
+# use_git_change_detection stays off: the check runs in a hermetic
+# sandbox with no .git, so behavior must not depend on a pinned-base
+# comparison (public master a83b2d5) or any mutable remote state.
+# pytest_add_cli_args clears addopts so mutmut's bundled pytest (no
+# pytest-timeout plugin) never sees --timeout.
+[tool.mutmut]
+source_paths = ["blocklist.py"]
+only_mutate = ["blocklist.py"]
+pytest_add_cli_args = ["-p", "no:cacheprovider", "-o", "addopts="]
+pytest_add_cli_args_test_selection = ["tests"]
+use_git_change_detection = false
+mutate_only_covered_lines = true
+also_copy = ["config.toml", "flake.nix", ".github", "sources"]

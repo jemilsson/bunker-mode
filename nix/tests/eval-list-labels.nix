@@ -48,7 +48,6 @@ let
           enable = true;
           lists = [ "blocklist" ];
           listsUrl = "https://example.invalid/lists";
-          minisignPublicKey = "RWQMDnMDO4BU0dZ6gBM5rq6/6JSBbAogdLYtIkKQGekmC8A2S5k4g=";
           interfaces = [ "eth0" ];
           directions = [ "input" ];
           allowlist4 = [ "203.0.113.7/32" ];

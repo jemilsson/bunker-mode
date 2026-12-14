@@ -15,16 +15,11 @@ shodan-state.json
 offensive-agency-state.json
 blocklist*.txt
 blocklist*.nft
-blocklist*.nft.minisig
 scanners*.txt
 scanners*.nft
-scanners*.minisig
 ua-*.txt
 ua-*.nginx
 ua-*.regex
-ua-*.minisig
 ssh-*.txt
-ssh-*.minisig
-*.minisig
 # Snapshot inputs under sources/ are committed data, never generated output.
 !sources/ua-*.txt

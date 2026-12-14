@@ -306,7 +306,7 @@
           let
             pkgs = nixpkgs.legacyPackages.${system};
             pkgsUnstable = nixpkgs-unstable.legacyPackages.${system};
-            py = pkgs.python3.withPackages (ps: [ ps.pytest ps.pytest-timeout ]);
+            py = pkgs.python3.withPackages (ps: [ ps.pytest ps.pytest-timeout ps.pytest-cov ]);
             lib = nixpkgs.lib;
           in
           {
@@ -352,6 +352,10 @@
                 PYEOF
                 touch $out
               '';
+            # Existing suite, extended with a hard coverage floor on
+            # first-party blocklist.py (pytest-cov 7.1.0 from nixpkgs).
+            # Measured 2026-12-14: 1958/2544 statements, 76.97%.
+            # Floor set 2pp below measured; raise it as coverage grows.
             pytest = pkgs.runCommand "bunker-mode-pytest"
               {
                 nativeBuildInputs = [ py ];
@@ -361,8 +365,56 @@
                 cp -r $src/. ./
                 chmod -R u+w .
                 export PYTHONPATH=$PWD
-                python3 -m pytest tests -q -p no:cacheprovider --timeout=60
+                python3 -m pytest tests -q -p no:cacheprovider --timeout=60 \
+                  --cov=blocklist --cov-report=term-missing --cov-fail-under=74
                 touch $out
+              '';
+            # Diff-scoped mutation gate (mutmut 3.8.1 from nixpkgs).
+            # blocklist.py is unchanged vs public master a83b2d5
+            # (git diff a83b2d5 -- blocklist.py is empty), and mutmut
+            # 3.8.1 has no changed-lines mode, so the whole first-party
+            # module is mutated. Surviving mutants fail the check.
+            # Hermetic: no network, fresh temp dir, no .git, so no
+            # baseline comparison depends on a mutable remote.
+            mutation = pkgs.runCommand "bunker-mode-mutation"
+              {
+                nativeBuildInputs = [ py pkgs.mutmut ];
+                src = lib.cleanSource ./.;
+              }
+              ''
+                cp -r $src/. ./
+                chmod -R u+w .
+                export PYTHONPATH=$PWD
+                export HOME=$TMPDIR
+                mutmut run --max-children 2
+                python3 - <<'PYEOF'
+                import json, pathlib, sys
+                meta = json.loads(pathlib.Path("mutants/blocklist.py.meta").read_text())
+                surv = [k for k, v in meta["exit_code_by_key"].items() if v == 0]
+                total = len(meta["exit_code_by_key"])
+                killed = sum(1 for v in meta["exit_code_by_key"].values() if v in (1, 3))
+                print(f"mutation: {total} mutants, {killed} killed, {len(surv)} survived")
+                for name in sorted(surv):
+                    print(f"  SURVIVED {name}")
+                if surv:
+                    print("mutation survived mutants (test gaps): see names above", file=sys.stderr)
+                    sys.exit(1)
+                PYEOF
+                touch $out
+              '';
+            # Advisory duplicate-code scan (similarity-py 0.5.0).
+            # No --fail-on-duplicates: matches are reported, never
+            # fail. blocklist.py has no diff vs a83b2d5, so the
+            # first-party source itself is the baseline.
+            similarity = pkgs.runCommand "bunker-mode-similarity"
+              {
+                nativeBuildInputs = [ pkgs.similarity ];
+                src = lib.cleanSource ./.;
+              }
+              ''
+                cp -r $src/. ./
+                similarity-py --threshold 0.9 --min-tokens 50 blocklist.py
+                echo "similarity advisory scan done (non-failing by design)" > $out
               '';
             ruff = pkgs.runCommand "bunker-mode-ruff"
               {
@@ -559,8 +611,8 @@
             # keysOnly and its lockout guard, honeypot opt-in and
             # DNAT rendering, Caddy tripwire/handoff rendering,
             # CrowdSec LAPI peers and metrics, the v6 /64 exporter,
-            # unban/why packaging, and syna coexistence with
-            # stubbed syna options (syna is not a flake input).
+            # unban/why packaging, and external key-module
+            # coexistence with stubbed options (not a flake input).
             # Builds the Coraza plus caddy-l4 Caddy package from
             # the module's rendered config, asserts the binary
             # carries both plugins, and adapts and validates a

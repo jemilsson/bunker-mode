@@ -30,7 +30,6 @@ let
       services.bunker-mode = {
         enable = true;
         listsUrl = "http://127.0.0.1:8137/plain";
-        minisignPublicKey = "RWtestkeyvalue";
         interfaces = [ "lo" ];
         allowlist4 = [ "192.0.2.7/32" ];
         scanDetect.enable = true;
@@ -84,6 +83,8 @@ let
   # hits undefined options, and the ExecStart store path alone
   # carries no script text).
   uaScript = valid.systemd.services.bunker-mode-ua-refresh.serviceConfig.ExecStart or "";
+  # The list-refresh ExecStart, for the protocol-pin grep below.
+  updateScript = valid.systemd.services.bunker-mode-refresh.serviceConfig.ExecStart or "";
 
   # Fix 5: both bad configs must fail with the named messages,
   # and the valid config must fail neither.
@@ -137,7 +138,7 @@ let
     fix5 = fix5ok;
   };
 in
-pkgs.runCommand "bunker-mode-honeypot-eval" { uaScript = "${uaScript}"; } ''
+pkgs.runCommand "bunker-mode-honeypot-eval" { uaScript = "${uaScript}"; updateScript = "${updateScript}"; } ''
   set -eu
   bad=0
   if ! grep -qF 'reverse_proxy 10.0.0.17:80' "$uaScript"; then
@@ -146,6 +147,17 @@ pkgs.runCommand "bunker-mode-honeypot-eval" { uaScript = "${uaScript}"; } ''
   else
     echo "honeypot eval check ok: fix3 (refresh script targets httpPort 80)"
   fi
+  # Protocol pin: this fixture sets a loopback http listsUrl, so
+  # both fetch scripts carry the loopback exception pin, never the
+  # bare https pin and never an unpinned curl.
+  for script in "$uaScript" "$updateScript"; do
+    if ! grep -qF -- "--proto '=http,https'" "$script" || ! grep -qF -- "--proto-redir '=http,https'" "$script"; then
+      echo "honeypot eval check FAILED: protocol pin (fetch script lacks loopback --proto/--proto-redir)"
+      bad=1
+    else
+      echo "honeypot eval check ok: protocol pin (loopback --proto/--proto-redir present)"
+    fi
+  done
   ${lib.concatMapStringsSep "\n" (name: ''
     if [ "${lib.boolToString results.${name}}" != true ]; then
       echo "honeypot eval check FAILED: ${name}"

@@ -60,6 +60,8 @@ in
 
     # Egress lockdown: only replies to inbound connections (and an
     # optional log shipping destination) may leave this host.
+    # Tables load only with networking.nftables.enable = true.
+    networking.nftables.enable = true;
     networking.nftables.tables.honeypot-egress = {
       family = "inet";
       content = ''
