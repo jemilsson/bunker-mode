@@ -1,0 +1,213 @@
+name: bunker-mode
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bunker-mode-sources
+  cancel-in-progress: false
+
+env:
+  PUBLISHED_LISTS: "blocklist.txt blocklist.nft blocklist-expanded.txt blocklist-expanded.nft scanners.txt scanners.nft ua-offensive.txt ua-offensive.nginx ua-offensive.regex"
+
+jobs:
+  update-sources:
+    name: Update sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Refresh offensive.agency agent snapshot
+        run: |
+          set -eu
+          nix develop -c python3 -c "
+          import sys
+          sys.path.insert(0, '.')
+          import blocklist as bl
+          from pathlib import Path
+          Path('oa-agents.json').write_text(bl.fetch_oa_agents_snapshot(), encoding='utf-8')
+          "
+          git diff --quiet -- oa-agents.json oa-etags.json && \
+            echo "OA_CHANGED=0" >> "$GITHUB_ENV" || \
+            echo "OA_CHANGED=1" >> "$GITHUB_ENV"
+
+      - name: Refresh plain-HTTP source snapshots
+        run: |
+          set -eu
+          nix develop -c python3 -c "
+          import sys
+          sys.path.insert(0, '.')
+          import blocklist as bl
+          bl.fetch_source_snapshots()
+          "
+          git diff --quiet -- sources/ && \
+            echo "SNAP_CHANGED=0" >> "$GITHUB_ENV" || \
+            echo "SNAP_CHANGED=1" >> "$GITHUB_ENV"
+
+      - name: Bump pinned github inputs except coreruleset
+        run: |
+          set -eu
+          # Inputs pin a commit rev in flake.nix, so `nix flake update`
+          # cannot move them. Rewrite each rev to the upstream HEAD,
+          # then refresh the lock.
+          for repo in stamparm/ipsum stamparm/maltrail drb-ra/C2IntelFeeds \
+            mthcht/awesome-lists matomo-org/device-detector \
+            fail2ban/fail2ban monperrus/crawler-user-agents; do
+            rev=$(git ls-remote "https://github.com/$repo" HEAD | cut -f1)
+            test -n "$rev"
+            sed -i -E "s#(github:$repo/)[0-9a-f]{40}#\1$rev#" flake.nix
+          done
+          nix flake lock
+          if git diff --quiet -- flake.lock flake.nix; then
+            echo "LOCK_CHANGED=0" >> "$GITHUB_ENV"
+          else
+            echo "LOCK_CHANGED=1" >> "$GITHUB_ENV"
+          fi
+          if [ "${OA_CHANGED:-0}" = "1" ] || [ "${SNAP_CHANGED:-0}" = "1" ] || [ "${LOCK_CHANGED:-0}" = "1" ]; then
+            echo "CHANGED=1" >> "$GITHUB_ENV"
+          else
+            echo "CHANGED=0" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run checks on bumped inputs
+        if: env.CHANGED == '1'
+        run: |
+          ARCH=${{ runner.arch == 'ARM64' && 'aarch64-linux' || 'x86_64-linux' }}
+          nix build ".#checks.$ARCH.pytest" ".#checks.$ARCH.ruff" ".#checks.$ARCH.ty" ".#checks.$ARCH.crsPin" ".#checks.$ARCH.offlineBuild" ".#checks.$ARCH.consumerEval"
+
+      - name: Run offline build on bumped inputs
+        if: env.CHANGED == '1'
+        run: |
+          nix run . -- --skip rdap > build.log 2>&1 || { tail -n 40 build.log; exit 1; }
+          test -s blocklist.txt
+          test -s ua-offensive.txt
+
+      - name: Commit lock bump to master
+        if: env.CHANGED == '1'
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add flake.nix flake.lock oa-agents.json oa-etags.json sources/
+          git commit -m "Update sources"
+          git push origin HEAD:master
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    needs: update-sources
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Run checks
+        run: |
+          ARCH=${{ runner.arch == 'ARM64' && 'aarch64-linux' || 'x86_64-linux' }}
+          nix build ".#checks.$ARCH.pytest" ".#checks.$ARCH.ruff" ".#checks.$ARCH.ty" ".#checks.$ARCH.crsPin" ".#checks.$ARCH.offlineBuild"
+
+      - name: Require minisign secret
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: |
+          if [ -z "$MINISIGN_SECRET_KEY" ]; then
+            echo "::error::MINISIGN_SECRET_KEY secret is missing; refusing to publish unsigned lists."
+            exit 1
+          fi
+
+      - name: Append external list from repo variables
+        env:
+          EXTERNAL_LIST_URL: ${{ vars.EXTERNAL_LIST_URL }}
+        run: |
+          if [ -n "$EXTERNAL_LIST_URL" ]; then
+            cat >> config.toml <<EOF
+
+          [external.operator]
+          url = "$EXTERNAL_LIST_URL"
+          token_env = "PRIVATE_READ_TOKEN"
+          classification = "external"
+          attribution = "operator external list ($EXTERNAL_LIST_URL), no licence stated"
+          EOF
+          fi
+
+      - name: Run build
+        env:
+          PRIVATE_READ_TOKEN: ${{ secrets.PRIVATE_READ_TOKEN }}
+        run: nix run . > build.log 2>&1 || { tail -n 20 build.log; exit 1; }
+
+      - name: Encrypt build state artifact
+        if: always()
+        env:
+          STATS_AGE_RECIPIENT: ${{ vars.STATS_AGE_RECIPIENT }}
+        run: |
+          if [ -z "$STATS_AGE_RECIPIENT" ]; then
+            echo "STATS_AGE_RECIPIENT is unset; skipping artifact upload (never upload plaintext)."
+            exit 0
+          fi
+          mkdir -p artifact-private
+          tar -cf - stats.json entries.json ua-entries.json ssh-entries.json rdap-cache.json rdap-bootstrap.json 2>/dev/null | nix shell nixpkgs#age -c age -r "$STATS_AGE_RECIPIENT" -o artifact-private/build-state.tar.age
+          echo "ARTIFACT_READY=1" >> "$GITHUB_ENV"
+
+      - name: Upload build state artifact
+        if: always() && env.ARTIFACT_READY == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-state-${{ github.run_id }}
+          path: artifact-private/build-state.tar.age
+          retention-days: 90
+          if-no-files-found: ignore
+
+      - name: Sign outputs
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: |
+          nix shell nixpkgs#minisign -c sh -c '
+            set -eu
+            printf "%s\n" "$MINISIGN_SECRET_KEY" > /tmp/minisign.key
+            chmod 600 /tmp/minisign.key
+            for f in $PUBLISHED_LISTS; do
+              [ -f "$f" ] || continue
+              minisign -S -s /tmp/minisign.key -m "$f" -x "$f.minisig" -W
+            done
+            for f in $PUBLISHED_LISTS; do
+              if [ -f "$f" ] && [ ! -f "$f.minisig" ]; then
+                echo "::error::published file $f lacks a .minisig signature"
+                exit 1
+              fi
+            done
+            rm -f /tmp/minisign.key
+          '
+
+      - name: Publish to orphan lists branch
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tmp=$(mktemp -d)
+          for f in $PUBLISHED_LISTS; do
+            [ -f "$f" ] || continue
+            if [ ! -f "$f.minisig" ]; then
+              echo "::error::published file $f lacks a .minisig signature; refusing to publish"
+              exit 1
+            fi
+            cp "$f" "$tmp/"
+            cp "$f.minisig" "$tmp/"
+          done
+          git checkout --orphan lists
+          git rm -rf . >/dev/null 2>&1 || true
+          cp "$tmp"/* . 2>/dev/null || true
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Update lists"
+            git push --force origin lists
+          fi

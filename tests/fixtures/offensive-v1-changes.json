@@ -1,0 +1,60 @@
+{
+ "meta": {
+  "active_since": "2026-12-06",
+  "attribution": "Data by ONYPHE (https://www.onyphe.io), published by offensive.agency. Free to use, please credit both.",
+  "gone": 589,
+  "new": 798,
+  "ref_day": "2026-12-12",
+  "since": "2026-12-10"
+ },
+ "data": {
+  "new": [
+   {
+    "agents": {
+     "artex": "confirmed"
+    },
+    "asn": "AS215365",
+    "country": "NL",
+    "first_seen": "2026-12-11",
+    "ip": "94.249.189.134",
+    "kind": "hosting",
+    "last_seen": "2026-12-12"
+   },
+   {
+    "agents": {
+     "artex": "confirmed"
+    },
+    "asn": "AS215365",
+    "country": "NL",
+    "first_seen": "2026-12-11",
+    "ip": "94.249.178.237",
+    "kind": "hosting",
+    "last_seen": "2026-12-12"
+   }
+  ],
+  "gone": [
+   {
+    "agents": {
+     "artex": "confirmed"
+    },
+    "asn": "AS63023",
+    "country": "US",
+    "first_seen": "2026-12-05",
+    "ip": "98.159.103.127",
+    "kind": "hosting",
+    "last_seen": "2026-12-05"
+   },
+   {
+    "agents": {
+     "artex": "confirmed"
+    },
+    "asn": "AS63023",
+    "country": "US",
+    "first_seen": "2026-12-05",
+    "ip": "98.159.103.124",
+    "kind": "hosting",
+    "last_seen": "2026-12-05"
+   }
+  ]
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "meta": {
+  "active_since": "2026-12-06",
+  "attribution": "Data by ONYPHE (https://www.onyphe.io), published by offensive.agency. Free to use, please credit both.",
+  "count": 2,
+  "limit": 2,
+  "next": "/api/v1/hosts?scope=all&limit=2&agent=artex&level=confirmed&offset=2",
+  "offset": 0,
+  "ref_day": "2026-12-12",
+  "total": 10970
+ },
+ "data": [
+  {
+   "ip": "98.86.232.117",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-12",
+   "active": true,
+   "agents": [
+    {
+     "families": [
+      "favicon",
+      "onyphe",
+      "title"
+     ],
+     "level": "confirmed",
+     "name": "ARTEX",
+     "ports": [
+      443
+     ],
+     "slug": "artex"
+    },
+    {
+     "families": [
+      "favicon",
+      "title"
+     ],
+     "level": "confirmed",
+     "name": "PentAGI",
+     "ports": [
+      80
+     ],
+     "slug": "pentagi"
+    }
+   ],
+   "clusters": [],
+   "cohosting": {
+    "c2": [],
+    "classes": []
+   },
+   "domains": [],
+   "network": {
+    "asn": "AS14618",
+    "country": "US",
+    "kind": "hosting",
+    "org": "Amazon.com, Inc.",
+    "rdns": [
+     "ec2-98-86-232-117.compute-1.amazonaws.com"
+    ]
+   },
+   "sources": [
+    "ctiscan"
+   ]
+  },
+  {
+   "ip": "95.81.77.90",
+   "first_seen": "2026-12-04",
+   "last_seen": "2026-12-12",
+   "active": true,
+   "agents": [
+    {
+     "families": [
+      "onyphe",
+      "title"
+     ],
+     "level": "confirmed",
+     "name": "ARTEX",
+     "ports": [
+      80
+     ],
+     "slug": "artex"
+    }
+   ],
+   "clusters": [],
+   "cohosting": {
+    "c2": [],
+    "classes": []
+   },
+   "domains": [],
+   "network": {
+    "asn": "AS214602",
+    "country": "FI",
+    "kind": "hosting",
+    "org": "AI DATACENTER LIMITED",
+    "rdns": [
+     "33098.ntx.world",
+     "5.2aim.ru"
+    ]
+   },
+   "sources": [
+    "ctiscan",
+    "external"
+   ]
+  }
+ ]
+}

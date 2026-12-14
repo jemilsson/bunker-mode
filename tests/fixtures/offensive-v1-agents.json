@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "attribution": "Data by ONYPHE (https://www.onyphe.io), published by offensive.agency. Free to use, please credit both."
+  },
+  "data": [
+    {
+      "slug": "test-agent",
+      "name": "Test Agent",
+      "profile": {
+        "traces": {
+          "user_agents": [
+            "HermesAgent/1.0",
+            "HexStrike-HTTP-Framework/1.0 (Advanced Security Testing)",
+            "Mozilla/5.0 (compatible; TestAgent/1.0)",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            "python-requests/<version>, curl/<version>, gobuster/<version>",
+            "TestAgent/<version>",
+            "TestAgent-Scanner/2.1",
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "slug": "bare-agent",
+      "name": "Bare Agent",
+      "user_agents": ["BareToken/1.0", "HermesAgent/1.0"]
+    }
+  ]
+}

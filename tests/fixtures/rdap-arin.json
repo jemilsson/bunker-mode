@@ -1,0 +1,22 @@
+{
+  "handle": "NET-50-3-88-0-1",
+  "name": "NET205-LEASE",
+  "type": "ALLOCATION",
+  "ipVersion": "v4",
+  "cidr0_cidrs": [
+    {
+      "v4prefix": "50.3.88.0",
+      "length": 23
+    }
+  ],
+  "entities": [
+    {
+      "roles": [
+        "registrant"
+      ],
+      "handle": "AC-5396",
+      "fn": "Arisk Communications inc.",
+      "org": null
+    }
+  ]
+}

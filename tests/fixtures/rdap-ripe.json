@@ -1,0 +1,56 @@
+{
+  "handle": "185.161.187.0 - 185.161.187.255",
+  "name": "SC-AMARUTU-20160801",
+  "type": "ALLOCATED PA",
+  "country": "JP",
+  "ipVersion": "v4",
+  "cidr0_cidrs": [
+    {
+      "v4prefix": "185.161.187.0",
+      "length": 24
+    }
+  ],
+  "entities": [
+    {
+      "roles": [
+        "registrant"
+      ],
+      "handle": "ORG-ATL58-RIPE",
+      "fn": "Amarutu Technology Ltd",
+      "org": null
+    },
+    {
+      "roles": [
+        "registrant"
+      ],
+      "handle": "RIPE-NCC-HM-MNT",
+      "fn": "RIPE-NCC-HM-MNT",
+      "org": "ORG-NCC1-RIPE"
+    },
+    {
+      "roles": [
+        "administrative",
+        "technical"
+      ],
+      "handle": "RL11970-RIPE",
+      "fn": "Ronald Linco",
+      "org": null
+    },
+    {
+      "roles": [
+        "registrant"
+      ],
+      "handle": "sc-amarutu-1-mnt",
+      "fn": "sc-amarutu-1-mnt",
+      "org": null
+    },
+    {
+      "roles": [
+        "abuse"
+      ],
+      "handle": "AR39335-RIPE",
+      "fn": "Abuse-C Role",
+      "org": null
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+ "meta": {
+  "active_since": "2026-12-06",
+  "attribution": "Data by ONYPHE (https://www.onyphe.io), published by offensive.agency. Free to use, please credit both.",
+  "count": 1,
+  "limit": 2,
+  "offset": 2,
+  "ref_day": "2026-12-12",
+  "total": 10970
+ },
+ "data": [
+  {
+   "ip": "91.224.92.82",
+   "first_seen": "2026-10-23",
+   "last_seen": "2026-12-12",
+   "active": true,
+   "agents": [
+    {
+     "families": [
+      "favicon",
+      "onyphe",
+      "title"
+     ],
+     "level": "confirmed",
+     "name": "ARTEX",
+     "ports": [
+      8787
+     ],
+     "slug": "artex"
+    },
+    {
+     "families": [
+      "cert",
+      "favicon",
+      "onyphe",
+      "page"
+     ],
+     "level": "confirmed",
+     "name": "CyberStrikeAI",
+     "ports": [
+      8080
+     ],
+     "slug": "cyberstrikeai"
+    },
+    {
+     "families": [
+      "operator"
+     ],
+     "level": "probable",
+     "name": "HexStrike AI",
+     "ports": [
+      8080
+     ],
+     "slug": "hexstrike"
+    }
+   ],
+   "clusters": [],
+   "cohosting": {
+    "c2": [],
+    "classes": []
+   },
+   "domains": [],
+   "network": {
+    "asn": "AS209605",
+    "country": "LT",
+    "kind": "hosting",
+    "org": "UAB Host Baltic",
+    "rdns": []
+   },
+   "sources": [
+    "ctiscan",
+    "external"
+   ]
+  }
+ ]
+}
