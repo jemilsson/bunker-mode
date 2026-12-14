@@ -1,0 +1,7 @@
+# Never block these, whatever any source says. One CIDR per line.
+# Built-in special ranges (RFC1918, loopback, link-local, documentation,
+# multicast and similar) are removed by blocklist.py itself; list your
+# own networks here. An entry overlapping any line here is dropped.
+10.0.0.0/8        # RFC1918 private (also built in)
+172.16.0.0/12     # RFC1918 private (also built in)
+192.168.0.0/16    # RFC1918 private (also built in)

@@ -1,0 +1,16 @@
+# Generic HTTP client User-Agents, never blocked by the ua-offensive list.
+# curl, wget, python-requests/urllib, Go-http-client, okhttp, axios,
+# libwww-perl and Java clients are used by legitimate automation, health
+# checks and APIs. Blocking them would break normal traffic for little
+# gain, so ua-offensive excludes these substrings (case-insensitive)
+# even when a feed lists them. This file only gates ua-offensive.
+curl
+wget
+python-requests
+python-urllib
+Go-http-client
+okhttp
+axios
+libwww
+java/
+node-fetch

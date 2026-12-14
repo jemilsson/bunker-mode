@@ -1,0 +1,12 @@
+[project]
+name = "bunker-mode"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider --timeout=60"
+
+[tool.ruff]
+target-version = "py312"

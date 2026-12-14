@@ -1,0 +1,8 @@
+{"ip":"203.0.113.11","agents":[{"slug":"artex","level":"confirmed"}],"clusters":[],"network":{"kind":"hosting"}}
+{"ip":"203.0.113.12","agents":[{"slug":"artex","level":"confirmed"}],"clusters":[],"network":{"kind":"hosting"}}
+{"ip":"203.0.113.13","agents":[{"slug":"artex","level":"confirmed"}],"clusters":["pojun"],"network":{"kind":"hosting"}}
+{"ip":"203.0.113.14","agents":[{"slug":"pentagi","level":"probable"}],"clusters":[],"network":{"kind":"hosting"}}
+{"ip":"203.0.113.15","agents":[{"slug":"pentagi","level":"probable"}],"clusters":[],"network":{"kind":"hosting"}}
+{"ip":"203.0.113.16","agents":[{"slug":"tiny","level":"probable"}],"clusters":[],"network":{"kind":"hosting"}}
+{"ip":"2001:db8:1::1","agents":[{"slug":"artex","level":"confirmed"}],"clusters":[],"network":{"kind":"hosting"}}
+{"ip":"2001:db8:1::2","agents":[{"slug":"pentagi","level":"probable"}],"clusters":["pojun"],"network":{"kind":"hosting"}}

@@ -1,0 +1,474 @@
+# Blocklist configuration. blocklist.py validates this file on load and
+# fails loudly on unknown keys, unknown source types, or bad references.
+#
+# Every public keyless feed is a flake input, refreshed daily by the
+# "Update sources" workflow job. A feed names its input with
+# `input = "<flake-input-name>"`; the builder reads the store path
+# from BUNKER_MODE_INPUT_<NAME> and never fetches the URL itself.
+# Validation rejects a feed with both `url` and `input`, and a keyless
+# feed with neither. The only sources that still fetch at run time are
+# [external.*] (token-gated, operator configured); RDAP lookups stay
+# run time because they are per-address queries, not feeds.
+#
+# Source types:
+#   type "feed"       input (or path in the input) + format
+#                     ("text" | "jsonl-cidr" | "jsonl" | "dshield" |
+#                     "ipsum" | "csv-ip" | "csv-ip-col" | "viriback" |
+#                     "oa_json" for offensive.agency ndjson)
+#   type "ua_feed"    input + format ("csv" | "crs" | "crowspec" |
+#                     "device" | "fail2ban" | "tokens" | "crawler" |
+#                     "oa_agents" for offensive.agency agent traces)
+#   type "ua_seed"    inline patterns (product-token seeds for public
+#                     pentest tool defaults)
+#   type "c2tracker"  input + pinned ref, one data/<tool> file per
+#                     entry, classification from the file name
+#   type "ssh_feed"   input + format ("csv" | "tokens")
+#
+# Lists select entries by include/exclude sources (source name,
+# source type, or "*"), include/exclude classifications, and
+# min_sources (entry must be seen by at least N distinct sources).
+# Setting expand_min_hosts opts a list into RDAP registration-group
+# expansion (>= expand_min_hosts listed IPs in the group block it
+# whole; group larger than expand_max_prefix falls back to the
+# implicit /24 or /48; a group belonging to a known major
+# cloud/CDN provider, or overlapping a published cloud range, is
+# never expanded). formats chooses txt/nft outputs; nft_set names
+# the nftables sets (<name>_4 / <name>_6).
+#
+# [ua_lists.*] applies the same filters to User-Agent patterns; an
+# "allowlist" file only gates its own list. ua-offensive also drops
+# generic client libraries (curl, wget, python-requests and
+# friends), patterns with no specificity, and patterns that would
+# match legitimate crawlers (the crawler guard feed).
+#
+# [external.<name>] entries are operator-configured runtime lists:
+# url (required), token_env (name of the env var holding a bearer
+# token, never the value), classification, max_entries, and an
+# optional type (agent, c2, compromised, scanner, hijacked, mixed;
+# default mixed) for the drop-counter label. A failed
+# fetch fails the run. None ship enabled in the public config; the
+# CI job appends one from repository variables when configured.
+#
+# Every source, external entries included, carries a required
+# attribution string naming who to credit, the licence or terms, and
+# a URL. Validation fails a source with no attribution, so a new
+# source cannot ship uncredited. Each published list file header
+# repeats the attribution of every source that contributed to it.
+#
+# Terms: abuse.ch Feodo data is CC0. Spamhaus DROP is free of charge
+# under https://www.spamhaus.org/drop/terms/ . See DESIGN.md for the
+# per-source evidence table (maintenance, licence, false-positive
+# rates).
+
+[settings]
+retention_days = 90
+# Absolute ceiling per published list. Raised from 10000 because the
+# offensive.agency all-levels union alone measures 15852 prefixes
+# against the previous published blocklist (see DESIGN.md); the
+# gate and the caps below still bound every source.
+max_prefixes = 40000
+# Official crawler ranges (Google, Bing, Apple) are fetched each run
+# and merged into the allowlist, so expansion never blocks them.
+crawler_allowlist = true
+# RDAP registration lookups bootstrap from the IANA registry
+# (data.iana.org/rdap, cached in rdap-bootstrap.json) and query each
+# RIR directly. Answers are cached in rdap-cache.json, keyed by
+# registration range with a fetched date. Reuse records younger than
+# rdap_cache_days; fetch live only while the per-run rdap_budget and
+# rdap_max_seconds wall-clock cap last, the rest use the implicit
+# /24 (IPv4) or /48 (IPv6) group and later runs fill the cache.
+rdap_cache_days = 30
+rdap_budget = 600
+rdap_max_seconds = 600
+
+# --- IP feeds (flake inputs) -------------------------------------------
+# Feodo recommended list: confirmed C2 infrastructure, CC0.
+[sources.feodo-recommended]
+type = "feed"
+input = "feodo"
+format = "text"
+classification = "c2"
+attribution = "abuse.ch Feodo Tracker, CC0; https://feodotracker.abuse.ch/blocklist/"
+
+# Spamhaus DROP: hijacked netblocks, straight from the JSONL feed.
+[sources.spamhaus-drop-v4]
+type = "feed"
+input = "spamhaus-drop-v4"
+format = "jsonl-cidr"
+classification = "hijack"
+attribution = "Spamhaus DROP, free of charge under https://www.spamhaus.org/drop/terms/ (commercial licence needed)"
+
+[sources.spamhaus-drop-v6]
+type = "feed"
+input = "spamhaus-drop-v6"
+format = "jsonl-cidr"
+classification = "hijack"
+attribution = "Spamhaus DROP, free of charge under https://www.spamhaus.org/drop/terms/ (commercial licence needed)"
+
+# DShield publishes the top-20 attacking /24s over three days; column 3
+# is the /24. Every source passes the false-positive gate before it
+# reaches a list (see DESIGN.md); a source over the threshold is
+# excluded from that run's publish with a warning, and the run does
+# not fail.
+[sources.dshield]
+type = "feed"
+input = "dshield"
+format = "dshield"
+classification = "dshield"
+attribution = "DShield.org (SANS), CC BY-NC-SA 2.5; https://feeds.dshield.org/block.txt"
+
+# CINS ci-badguys is one bare IPv4 per line.
+[sources.cins]
+type = "feed"
+input = "cins"
+format = "text"
+classification = "cins-badguys"
+attribution = "CINS (cinsscore.com), no licence stated; https://cinsscore.com/list/ci-badguys.txt"
+
+# FireHOL level1 is CIDRs and includes bogons; the allowlist and
+# special-range filter in blocklist.py strip every private, loopback,
+# documentation and other never-block entry before publishing.
+[sources.firehol-level1]
+type = "feed"
+input = "firehol-level1"
+format = "text"
+classification = "firehol-level1"
+attribution = "FireHOL, no licence stated; https://iplists.firehol.org/files/firehol_level1.netset"
+
+# IPsum keeps only IPs that appear on at least min_count source
+# lists; level 1 membership alone is noise, hence min_count = 3.
+[sources.ipsum]
+type = "feed"
+input = "ipsum"
+path = "ipsum.txt"
+format = "ipsum"
+classification = "ipsum"
+min_count = 3
+attribution = "stamparm/ipsum, Unlicense; https://github.com/stamparm/ipsum"
+
+# Maltrail mass_scanner: internet-wide scanners. The scanners list
+# and both main lists carry it (see [lists.scanners]); the
+# false-positive gate decides per run whether it publishes.
+[sources.maltrail-scanners]
+type = "feed"
+input = "maltrail"
+path = "data/mass_scanner.txt"
+format = "text"
+classification = "mass-scanner"
+attribution = "Maltrail developers (stamparm/maltrail), MIT; https://github.com/stamparm/maltrail"
+
+# C2IntelFeeds (drb-ra/C2IntelFeeds): daily commits; IPC2s list is
+# "#ip,ioc" rows, class c2.
+[sources.c2intel]
+type = "feed"
+input = "c2intel"
+path = "feeds/IPC2s.csv"
+format = "csv-ip"
+classification = "c2"
+attribution = "drb-ra/C2IntelFeeds, CC BY-NC-SA 4.0; https://github.com/drb-ra/C2IntelFeeds"
+
+# ThreatView.io: high-confidence IP feed (bare IPs) and Cobalt Strike
+# feed (CSV, column 1 may be a domain; IP rows only). Class c2.
+[sources.threatview-ip]
+type = "feed"
+input = "threatview-ip"
+format = "text"
+classification = "c2"
+attribution = "ThreatView.io, no licence stated; https://threatview.io/Downloads/IP-High-Confidence-Feed.txt"
+
+[sources.threatview-cobaltstrike]
+type = "feed"
+input = "threatview-cobaltstrike"
+format = "csv-ip-col"
+classification = "c2"
+attribution = "ThreatView.io, no licence stated; https://threatview.io/Downloads/CS-C2-IP-Feed.txt"
+
+# Emerging Threats compromised IPs (bare IPs), public blockrules URL.
+[sources.et-compromised]
+type = "feed"
+input = "et-compromised"
+format = "text"
+classification = "et-compromised"
+attribution = "Emerging Threats (Proofpoint), no licence stated; https://rules.emergingthreats.net/blockrules/compromised-ips.txt"
+
+# ViriBack C2 tracker CSV (Family,URL,IP,FirstSeen), class c2. Rows on
+# shared Cloudflare ranges are skipped in the parser.
+[sources.viriback]
+type = "feed"
+input = "viriback"
+format = "viriback"
+classification = "c2"
+attribution = "ViriBack C2 Tracker, no licence stated; https://tracker.viriback.com/"
+
+# montysecurity/C2-Tracker is archived and its data/ files were
+# removed from HEAD; the last weekly update still serves them, so
+# the input pins that commit (4b64dadb23bd4fbf508d4bc1843d1c4dd6c85,
+# 2026-04-06). One text file per tool under data/, classification
+# from the file name (for example "Cobalt Strike C2 IPs.txt" ->
+# "cobalt-strike"). Skipped trackers: the dual-use tools whose IPs
+# are mostly legitimate pentest instances rather than malicious C2:
+# BurpSuite, GoPhish, MobSF and XMRig Monero Cryptominer, plus
+# data/all.txt (the union would double count).
+[sources.c2tracker]
+type = "c2tracker"
+input = "c2tracker"
+ref = "4b64dadb23bd4fbf508d4bc1843d1c4dd6c85fe7"
+attribution = "montysecurity/C2-Tracker, no licence stated; https://github.com/montysecurity/C2-Tracker"
+exclude_files = [
+  "data/BurpSuite IPs.txt",
+  "data/GoPhish IPs.txt",
+  "data/MobSF IPs.txt",
+  "data/XMRig Monero Cryptominer IPs.txt",
+]
+
+# offensive.agency full hosts feed (one JSON object per line, no key,
+# no pagination), refreshed daily as a flake input. agents = []
+# means all agents. levels omitted means all levels the API exposes
+# (currently "confirmed" and "probable"); set levels = ["confirmed"]
+# to narrow it. An unknown level name in config or in the feed fails
+# the run. CDN hosts never enter the IP lists; their domains land in
+# entries.json only. Per-entry classification is "slug:level" pairs.
+# On the 2026-12-12 pull, all levels added 8408 prefixes over the
+# then-published blocklist and 8481 widened /24s in total, against
+# 7166 for confirmed only (see DESIGN.md).
+# Every gated-in IP feed also emits list-labels.nft with one set and
+# counter per (list, type, tool, cluster) combo under the shared
+# scheme bunker_list__<list>__<type>__<tool>__<cluster>_4/_6; the
+# module drops in specificity order (tool+cluster, tool, specific
+# type, mixed) so each packet counts once. A source sets its label
+# type with label_type (agent, c2, compromised, scanner, hijacked,
+# mixed); the defaults are offensive-agency agent, feodo/viriback/
+# threatview-cobaltstrike c2 (family = tool, cobaltstrike fixed),
+# et-compromised compromised, dshield/cins scanner, spamhaus DROP
+# hijacked, firehol-level1/threatview-ip mixed, anything else mixed.
+# split = true (default) opts a source into the labeled output; a
+# feed-derived tool or combo under min_label_size (default 50, in
+# distinct addresses before widening) folds into the other buckets,
+# while a tool the list itself sets (cobaltstrike, feodo families)
+# never folds. See stats.json list_labels.
+[sources.offensive-agency]
+type = "feed"
+input = "offensive-agency"
+format = "oa_json"
+agents = []
+attribution = "data by ONYPHE (https://www.onyphe.io), published by offensive.agency, CC BY 4.0; https://offensive.agency/api/v1/feeds/hosts.ndjson?scope=all"
+
+# --- User-Agent feeds (flake inputs) ------------------------------------
+# mthcht/awesome-lists suspicious UA CSV. ua-offensive takes the
+# hostile classifications only (see [ua_lists.ua-offensive]).
+[sources.ua-awesome]
+type = "ua_feed"
+input = "ua-awesome"
+path = "Lists/suspicious_http_user_agents_list.csv"
+format = "csv"
+attribution = "@mthcht (mthcht/awesome-lists), MIT; https://github.com/mthcht/awesome-lists"
+
+# OWASP CRS scanners-user-agents.data. The coreruleset input is
+# pinned to v4.30.0, the release the bundled Coraza WAF ships, and
+# is excluded from the daily update; a check fails if the two
+# versions ever diverge.
+[sources.ua-crs]
+type = "ua_feed"
+input = "coreruleset"
+path = "rules/scanners-user-agents.data"
+format = "crs"
+attribution = "OWASP CRS (coreruleset/coreruleset), Apache-2.0; https://github.com/coreruleset/coreruleset"
+
+# Matomo device-detector bots.yml, scanner categories only
+# (Security Checker, Security search bot).
+[sources.ua-device]
+type = "ua_feed"
+input = "ua-device"
+path = "regexes/bots.yml"
+format = "device"
+attribution = "Matomo device-detector (matomo-org), LGPL-3.0; https://github.com/matomo-org/device-detector"
+
+# CrowdSec hub bad-user-agent regex file, rendered as plain tokens
+# and passed through the same generic-client, specificity and
+# crawler guards as every other pattern.
+[sources.ua-crowdsec]
+type = "ua_feed"
+input = "ua-crowdsec"
+format = "crowspec"
+attribution = "CrowdSec hub bad_user_agents (derived from mitchellkrogza/nginx-ultimate-bad-bot-blocker and ThreatDefence/agentic-attack-detections, MIT), no licence stated for the hub file; https://hub-data.crowdsec.net/web/bad_user_agents.regex.txt"
+
+# fail2ban apache-badbots filter. Its alternation mixes email
+# harvesters with scanner tokens; the hostile-only filter in
+# ua-offensive (generic-client gate, specificity rule, crawler
+# guard) is what keeps the harvester half out of the list.
+[sources.ua-fail2ban]
+type = "ua_feed"
+input = "ua-fail2ban"
+path = "config/filter.d/apache-badbots.conf"
+format = "fail2ban"
+classification = "bad-bot"
+attribution = "fail2ban (fail2ban/fail2ban), GPL-2.0; https://github.com/fail2ban/fail2ban"
+
+# There is no in-repo UA file list. All feed coverage comes from the
+# upstream feeds above plus the ua-pentest product-token seed below;
+# operators add hostile patterns of their
+# own through the module `extraUserAgents` option. A regression test
+# pins the coverage of the ARTEX family (artex*), AntiFox
+# (antifox-), ScopeWeaver (scopeweaver-enrich/) and norma/0.4, so an
+# upstream drop is noticed here.
+
+# offensive.agency per-agent UA traces. The hosts feed carries no UA
+# field; UAs live per agent at GET /api/v1/agents/<slug> under
+# data.profile.traces.user_agents. The builder never fetches the API
+# (keyless feeds are flake inputs read from the store, per the header
+# notes above), and one flake file input cannot hold 147 URLs, so the
+# daily workflow commits a snapshot (oa-agents.json, pinned here as a
+# path input like fp-corpus) refreshed with ETag revalidation. The
+# parser keeps only bare product tokens: trace values that are prose
+# descriptions, placeholder versions, or generic browser strings drop
+# out, and the ua-offensive generic/specificity/crawler gates apply
+# on top. agents = [] means every slug the listing exposes.
+[sources.ua-offensive-agency]
+type = "ua_feed"
+input = "ua-offensive-agency"
+format = "oa_agents"
+agents = []
+attribution = "data by ONYPHE (https://www.onyphe.io), published by offensive.agency, CC BY 4.0; https://offensive.agency/api/v1/agents"
+
+# Legitimate-crawler guard only. Never a list source: patterns
+# matching it drop out of ua-offensive (see DESIGN.md for the exact
+# rule and why scanner-tagged guard entries are excluded).
+[sources.ua-crawler-guard]
+type = "ua_feed"
+input = "ua-crawler-guard"
+path = "crawler-user-agents.json"
+format = "crawler"
+attribution = "Martin Monperrus (monperrus/crawler-user-agents), MIT; https://github.com/monperrus/crawler-user-agents"
+
+# Product-token seeds for public pentest tool defaults and agent
+# tool tokens. Matching is by product token (no version pin), so any
+# version matches. Stock scanner defaults listed here only where the
+# feeds above do not already carry them under a scanner
+# classification: gobuster/, Fuzz Faster U Fool, sqlmap/, WPScan v,
+# (spa-api-recon) and the Nuclei and feroxbuster tokens already
+# arrive via the UA feeds, so they are not seeded here (the nuclei
+# and feroxbuster seeds below predate that arrival and stay).
+# Source for every entry: the named project's public default.
+[sources.ua-pentest]
+type = "ua_seed"
+tool = "Pentest tool"
+classification = "vulnerability scanner"
+attribution = "token defaults of the named upstream projects: projectdiscovery (nuclei, httpx), epinna (gobuster), ffuf project (Fuzz Faster U Fool), maurosoria (dirsearch), zmap (zgrab), 0x4m4 (HexStrike), artex/antifox/scopeweaver/artifex families; each project under its own licence; https://github.com/projectdiscovery/httpx"
+patterns = [
+  "HexStrike-HTTP-Framework/",
+  "scopeweaver-enrich/",
+  "nuclei",
+  "Fuzz Faster U Fool",
+  "feroxbuster",
+  "dirsearch",
+  "zgrab",
+  "httpx - Open-source project",
+  "artex-enrich/",
+  "ARTEX-Assessment/",
+  "antifox-enrich/",
+  "antifox/",
+  "artifex-enrich/",
+  "artifex-sandbox-egress",
+  "YCode-recon/",
+  "FORANG-DirScan",
+]
+
+# --- Lists ---------------------------------------------------------------
+# The plain blocklist publishes every included entry exactly as
+# collected. maltrail-scanners is included here as well as in
+# [lists.scanners]: that is the less-code option, one feed load
+# instead of a second default-on list, and the scanners list stays
+# available for operators who want scanner-only enforcement.
+[lists.blocklist]
+include_sources = ["*"]
+formats = ["txt", "nft"]
+nft_set = "blocklist"
+
+# Setting expand_min_hosts opts this list into netname-group
+# expansion: every bare host IP from every included source is
+# grouped by its most specific RDAP address registration. Entries
+# already published as CIDRs (Spamhaus DROP, DShield /24s, FireHOL)
+# stay as-is and do not count as hosts. A group belonging to a
+# known major cloud/CDN provider (config no_expand_orgs, or the
+# built-in provider list), or overlapping a published cloud range,
+# is never expanded; only its listed /24s publish. A group larger
+# than expand_max_prefix falls back to /24s the same way.
+[lists.blocklist-expanded]
+include_sources = ["*"]
+expand_min_hosts = 2
+expand_max_prefix = "0.0.0.0/22"
+formats = ["txt", "nft"]
+nft_set = "blocklist_expanded"
+
+# maltrail mass scanners. Published separately for operators who
+# want scanner-only enforcement, and included in both main lists by
+# default; the NixOS module enforces blocklist-expanded and
+# scanners by default, and operators opt out by editing
+# services.bunker-mode.lists (see README.md). The false-positive
+# gate measures this feed per run like every other source.
+[lists.scanners]
+include_sources = ["maltrail-scanners"]
+formats = ["txt", "nft"]
+nft_set = "scanners"
+
+# Example only, disabled by keeping it out of the shipped lists: a
+# C2-only view would be
+# [lists.c2-only]
+# include_classifications = ["cobalt-strike", "sliver"]
+# min_sources = 1
+
+# User-Agent lists. ua-offensive is the single hostile list: the
+# awesome-lists hostile classifications (vulnerability scanner,
+# exploitation tool, exploitation, exploit, reconnaissance,
+# discovery, credential access, malware), CRS scanners data,
+# device-detector scanner categories, the CrowdSec hub file,
+# fail2ban apache-badbots, the offensive.agency agent traces and
+# the in-repo builtin tokens, minus
+# generic clients, minus non-specific bare words, minus anything
+# matching the crawler guard. Excluded on purpose: the
+# "bots & vulnerability scanner" CSV class (665 rows, mostly SEO
+# and marketing bots; the scanner tokens in it, CensysInspect and
+# masscan among them, arrive via CRS and device-detector), the
+# "compliance" class, and c2/phishing/rmm and other non-UA-tool
+# classes. Output formats: "txt" one pattern per line, "nginx" a
+# map $http_user_agent include, "regex" an escaped case-insensitive
+# alternation file.
+[ua_lists.ua-offensive]
+include_sources = ["ua-awesome", "ua-crs", "ua-device", "ua-crowdsec", "ua-fail2ban", "ua-offensive-agency", "ua-pentest"]
+include_classifications = [
+  "vulnerability scanner",
+  "exploitation tool",
+  "exploitation",
+  "exploit",
+  "reconnaissance",
+  "discovery",
+  "credential access",
+  "malware",
+  "security checker",
+  "security search bot",
+  "bad-bot",
+]
+allowlist = "ua_allowlist.txt"
+formats = ["txt", "nginx", "regex"]
+
+# SSH client-version lists. The shipped config carries none: the
+# upstream CSV carries no SSH client banners, and the former seed
+# lists were removed with the other seeds. Operators who want an
+# SSH banner list configure a [sources.*] ssh_feed (format "tokens"
+# works for any maintained public banner list) plus an
+# [ssh_lists.*] entry, or use the module's extraSshBanners option.
+# Until an upstream SSH banner input is pinned, ssh-offensive and
+# ssh-broad are not published; see TASKS.md for the proposal.
+
+# --- External lists ------------------------------------------------------
+# Operator-configured runtime lists. Uncomment and adapt; a failed
+# fetch fails the run. The token value never appears in this file:
+# token_env names the environment variable that holds it.
+#
+# [external.example]
+# url = "https://example.invalid/list.txt"
+# token_env = "EXAMPLE_LIST_TOKEN"
+# classification = "external"
+# type = "mixed"
+# attribution = "Example operator, no licence stated; https://example.invalid/"
+# max_entries = 50000

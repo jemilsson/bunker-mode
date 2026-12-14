@@ -1,0 +1,5 @@
+{
+  "counters": ["bunker_zmap_legacy", "bunker_hardening_null", "bunker_syn_rate4", "bunker_tripwire4"],
+  "never_ban4": ["127.0.0.0/8"],
+  "synproxy": "hook input priority -150"
+}

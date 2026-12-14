@@ -1,0 +1,32 @@
+{
+  "handle": "103.217.252.0 - 103.217.252.255",
+  "name": "YouStable",
+  "type": "ASSIGNED NON-PORTABLE",
+  "country": "NL",
+  "ipVersion": "v4",
+  "cidr0_cidrs": [
+    {
+      "v4prefix": "103.217.252.0",
+      "length": 24
+    }
+  ],
+  "entities": [
+    {
+      "roles": [
+        "abuse"
+      ],
+      "handle": "IRT-HUS-AP",
+      "fn": "IRT-HUS-AP",
+      "org": null
+    },
+    {
+      "roles": [
+        "administrative",
+        "technical"
+      ],
+      "handle": "QTPL2-AP",
+      "fn": "Qloudin Technologies Pvt Ltd administrator",
+      "org": null
+    }
+  ]
+}

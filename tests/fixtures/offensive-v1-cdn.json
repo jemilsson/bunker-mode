@@ -1,0 +1,44 @@
+{
+ "ip": "172.67.223.212",
+ "first_seen": "2026-12-12",
+ "last_seen": "2026-12-12",
+ "active": true,
+ "agents": [
+  {
+   "families": [
+    "favicon",
+    "onyphe",
+    "title"
+   ],
+   "level": "confirmed",
+   "name": "ARTEX",
+   "ports": [
+    443
+   ],
+   "slug": "artex"
+  }
+ ],
+ "clusters": [],
+ "cohosting": {
+  "c2": [],
+  "classes": []
+ },
+ "domains": [
+  {
+   "agents": {
+    "artex": "confirmed"
+   },
+   "name": "artex.mylinuxbsd.com"
+  }
+ ],
+ "network": {
+  "asn": "AS13335",
+  "country": "US",
+  "kind": "cdn",
+  "org": "Cloudflare, Inc.",
+  "rdns": []
+ },
+ "sources": [
+  "ctiurl"
+ ]
+}

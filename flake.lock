@@ -1,0 +1,497 @@
+{
+  "nodes": {
+    "applebot-ranges": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/applebot-ranges.json",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/applebot-ranges.json",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "aws-ranges": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/aws-ranges.json",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/aws-ranges.json",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "bingbot-ranges": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/bingbot-ranges.json",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/bingbot-ranges.json",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "c2intel": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797110209,
+        "narHash": "sha256-s/sPC9pH40Gmj9Mop+QW8hZDdvXhuYu+jPCl9ABgx9s=",
+        "owner": "drb-ra",
+        "repo": "C2IntelFeeds",
+        "rev": "f7493c01c5e81a66d67e54acdc181275fc76a101",
+        "type": "github"
+      },
+      "original": {
+        "owner": "drb-ra",
+        "repo": "C2IntelFeeds",
+        "rev": "f7493c01c5e81a66d67e54acdc181275fc76a101",
+        "type": "github"
+      }
+    },
+    "c2tracker": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1775482073,
+        "narHash": "sha256-ZwLm2fy/5tJ0sL249x76uz8VW/GxaK8y/9CvpTYdksY=",
+        "owner": "montysecurity",
+        "repo": "C2-Tracker",
+        "rev": "4b64dadb23bd4fbf508d4bc1843d1c4dd6c85fe7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "montysecurity",
+        "repo": "C2-Tracker",
+        "rev": "4b64dadb23bd4fbf508d4bc1843d1c4dd6c85fe7",
+        "type": "github"
+      }
+    },
+    "cins": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/cins.txt",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/cins.txt",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "cloudflare-v4": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/cloudflare-v4.txt",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/cloudflare-v4.txt",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "cloudflare-v6": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/cloudflare-v6.txt",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/cloudflare-v6.txt",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "coreruleset": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1790975560,
+        "narHash": "sha256-fwy6LwwccZ7wrcmXZdWkkwmprfd7PhikQToO4mdEfFE=",
+        "owner": "coreruleset",
+        "repo": "coreruleset",
+        "rev": "e03a4f6dabc7a30ebd8c52c97d28a154f590a48f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "coreruleset",
+        "ref": "v4.30.0",
+        "repo": "coreruleset",
+        "type": "github"
+      }
+    },
+    "dshield": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/dshield.txt",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/dshield.txt",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "et-compromised": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/et-compromised.txt",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/et-compromised.txt",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "feodo": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/feodo.txt",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/feodo.txt",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "firehol-level1": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/firehol-level1.netset",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/firehol-level1.netset",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "fp-corpus": {
+      "flake": false,
+      "locked": {
+        "path": "./fp-corpus.txt",
+        "type": "path"
+      },
+      "original": {
+        "path": "./fp-corpus.txt",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "gcp-ranges": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/gcp-ranges.json",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/gcp-ranges.json",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "googlebot-ranges": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/googlebot-ranges.json",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/googlebot-ranges.json",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "ipsum": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797041032,
+        "narHash": "sha256-gBavYXZZgRjKoVNLgEXwN2BklhoEjACIBzwnwhmYprI=",
+        "owner": "stamparm",
+        "repo": "ipsum",
+        "rev": "36f743b2614f52b2d7ac561c71283d45ddcc20e9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "stamparm",
+        "repo": "ipsum",
+        "rev": "36f743b2614f52b2d7ac561c71283d45ddcc20e9",
+        "type": "github"
+      }
+    },
+    "maltrail": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797008195,
+        "narHash": "sha256-sJlSG27XnJFAtoLSCJNDaKnZVXG/zi8f1xF7+QooFfg=",
+        "owner": "stamparm",
+        "repo": "maltrail",
+        "rev": "2305e8601696ef7f1663f951fd23a1322d7da633",
+        "type": "github"
+      },
+      "original": {
+        "owner": "stamparm",
+        "repo": "maltrail",
+        "rev": "2305e8601696ef7f1663f951fd23a1322d7da633",
+        "type": "github"
+      }
+    },
+    "nftables-exporter": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1757426872,
+        "narHash": "sha256-t0fC7Gso8+k3jLP3YbpZk2rCQgTXfJ/S/SFr2+Kiz7k=",
+        "owner": "metal-stack",
+        "repo": "nftables-exporter",
+        "rev": "a138821e84fe45927c1e572cb070123c63bfceab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "metal-stack",
+        "repo": "nftables-exporter",
+        "rev": "a138821e84fe45927c1e572cb070123c63bfceab",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1797017673,
+        "narHash": "sha256-iymC29jMV29VhmTBraYRszDg0RDEN/sXHIOt4IYfLHE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "66c57d8321982360dbdfea29dc7815778ae28b97",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.11",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-unstable": {
+      "locked": {
+        "lastModified": 1796878850,
+        "narHash": "sha256-TlmpqH6o1ciXoNPdBIHY8RT2AiH9EOpE5wBr7PCz4eI=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "aa994752b26810444f71141fd14eb427c0748824",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "offensive-agency": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/offensive-agency.ndjson",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/offensive-agency.ndjson",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "root": {
+      "inputs": {
+        "applebot-ranges": "applebot-ranges",
+        "aws-ranges": "aws-ranges",
+        "bingbot-ranges": "bingbot-ranges",
+        "c2intel": "c2intel",
+        "c2tracker": "c2tracker",
+        "cins": "cins",
+        "cloudflare-v4": "cloudflare-v4",
+        "cloudflare-v6": "cloudflare-v6",
+        "coreruleset": "coreruleset",
+        "dshield": "dshield",
+        "et-compromised": "et-compromised",
+        "feodo": "feodo",
+        "firehol-level1": "firehol-level1",
+        "fp-corpus": "fp-corpus",
+        "gcp-ranges": "gcp-ranges",
+        "googlebot-ranges": "googlebot-ranges",
+        "ipsum": "ipsum",
+        "maltrail": "maltrail",
+        "nftables-exporter": "nftables-exporter",
+        "nixpkgs": "nixpkgs",
+        "nixpkgs-unstable": "nixpkgs-unstable",
+        "offensive-agency": "offensive-agency",
+        "spamhaus-drop-v4": "spamhaus-drop-v4",
+        "spamhaus-drop-v6": "spamhaus-drop-v6",
+        "threatview-cobaltstrike": "threatview-cobaltstrike",
+        "threatview-ip": "threatview-ip",
+        "ua-awesome": "ua-awesome",
+        "ua-crawler-guard": "ua-crawler-guard",
+        "ua-crowdsec": "ua-crowdsec",
+        "ua-device": "ua-device",
+        "ua-fail2ban": "ua-fail2ban",
+        "ua-offensive-agency": "ua-offensive-agency",
+        "viriback": "viriback"
+      }
+    },
+    "spamhaus-drop-v4": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/spamhaus-drop-v4.json",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/spamhaus-drop-v4.json",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "spamhaus-drop-v6": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/spamhaus-drop-v6.json",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/spamhaus-drop-v6.json",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "threatview-cobaltstrike": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/threatview-cobaltstrike.txt",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/threatview-cobaltstrike.txt",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "threatview-ip": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/threatview-ip.txt",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/threatview-ip.txt",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "ua-awesome": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797113026,
+        "narHash": "sha256-dQIDNak1OG1iNz8SFsYpFjRlDzeTO6zfowC3uHdEvNU=",
+        "owner": "mthcht",
+        "repo": "awesome-lists",
+        "rev": "d72f6eacbaad47823b77e64975f3a8908dcf15db",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mthcht",
+        "repo": "awesome-lists",
+        "rev": "d72f6eacbaad47823b77e64975f3a8908dcf15db",
+        "type": "github"
+      }
+    },
+    "ua-crawler-guard": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796559915,
+        "narHash": "sha256-yN81HW2jVvnksSLyyYYtkpGutquDSN7vw43M0/9KZu0=",
+        "owner": "monperrus",
+        "repo": "crawler-user-agents",
+        "rev": "9bb63c8927da01eea29e3ee0c75f9289e7dfaaad",
+        "type": "github"
+      },
+      "original": {
+        "owner": "monperrus",
+        "repo": "crawler-user-agents",
+        "rev": "9bb63c8927da01eea29e3ee0c75f9289e7dfaaad",
+        "type": "github"
+      }
+    },
+    "ua-crowdsec": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/ua-crowdsec.txt",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/ua-crowdsec.txt",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "ua-device": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796638474,
+        "narHash": "sha256-gT5lDslM11pL3Q4lGWaiGITN3w1UJJ3lo5AjIl9tJ0A=",
+        "owner": "matomo-org",
+        "repo": "device-detector",
+        "rev": "7553c89bc9bed626cae97f0fe7e6f6d4fdbef22c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "matomo-org",
+        "repo": "device-detector",
+        "rev": "7553c89bc9bed626cae97f0fe7e6f6d4fdbef22c",
+        "type": "github"
+      }
+    },
+    "ua-fail2ban": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796996445,
+        "narHash": "sha256-gKxuUhnUo31PzDf326xTsmSXzoCAnaVTU7fYS2NsFLA=",
+        "owner": "fail2ban",
+        "repo": "fail2ban",
+        "rev": "52f800629262136ac514db66d978c88ff8ff9656",
+        "type": "github"
+      },
+      "original": {
+        "owner": "fail2ban",
+        "repo": "fail2ban",
+        "rev": "52f800629262136ac514db66d978c88ff8ff9656",
+        "type": "github"
+      }
+    },
+    "ua-offensive-agency": {
+      "flake": false,
+      "locked": {
+        "path": "./oa-agents.json",
+        "type": "path"
+      },
+      "original": {
+        "path": "./oa-agents.json",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "viriback": {
+      "flake": false,
+      "locked": {
+        "path": "./sources/viriback.csv",
+        "type": "path"
+      },
+      "original": {
+        "path": "./sources/viriback.csv",
+        "type": "path"
+      },
+      "parent": []
+    }
+  },
+  "root": "root",
+  "version": 7
+}
