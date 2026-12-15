@@ -88,4 +88,4 @@
 {"cidr":"2a14:8000::/29","sblid":"SBL690641","rir":"arin"}
 {"cidr":"2a14:c380:11::/48","sblid":"SBL688279","rir":"ripencc"}
 {"cidr":"2a14:c380:12::/48","sblid":"SBL688015","rir":"ripencc"}
-{"type":"metadata","timestamp":1796828204,"size":5676,"records":90,"copyright":"(c) 2026 The Spamhaus Project SLU","terms":"https://www.spamhaus.org/drop/terms/"}
+{"type":"metadata","timestamp":1797373604,"size":5676,"records":90,"copyright":"(c) 2026 The Spamhaus Project SLU","terms":"https://www.spamhaus.org/drop/terms/"}
