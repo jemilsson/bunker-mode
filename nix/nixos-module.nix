@@ -4986,7 +4986,15 @@ in
         ExecStart = toString (
           pkgs.writeShellScript "bunker-mode-scan-export" ''
             set -u
-            export PATH=${pkgs.crowdsec}/bin:${pkgs.nftables}/bin:${pkgs.python3}/bin:${pkgs.gnugrep}/bin:${pkgs.gawk}/bin:${pkgs.coreutils}/bin:$PATH
+            # /run/current-system/sw/bin first: the NixOS crowdsec
+            # module installs a cscli wrapper there that passes
+            # -c=<store crowdsec.yaml> (the module writes no
+            # /etc/crowdsec/config.yaml, so raw cscli fails). Raw
+            # ${pkgs.crowdsec}/bin stays a fallback for contexts
+            # without a system profile. Limit: this depends on the
+            # system profile; upgrade path is a nixpkgs-exposed
+            # cscli wrapper if one ever appears.
+            export PATH=/run/current-system/sw/bin:${pkgs.nftables}/bin:${pkgs.python3}/bin:${pkgs.gnugrep}/bin:${pkgs.gawk}/bin:${pkgs.coreutils}/bin:${pkgs.crowdsec}/bin:$PATH
             state_dir=/var/lib/bunker-mode
             state="$state_dir/scan-exported.txt"
             mkdir -p "$state_dir"
@@ -5136,7 +5144,15 @@ in
         Type = "oneshot";
         ExecStart = toString (
           pkgs.writeShellScript "bunker-mode-crowdsec6-export" ''
-            export PATH=${pkgs.crowdsec}/bin:${pkgs.nftables}/bin:${pkgs.python3}/bin:${pkgs.gawk}/bin:${pkgs.gnugrep}/bin:${pkgs.coreutils}/bin:$PATH
+            # /run/current-system/sw/bin first: the NixOS crowdsec
+            # module installs a cscli wrapper there that passes
+            # -c=<store crowdsec.yaml> (the module writes no
+            # /etc/crowdsec/config.yaml, so raw cscli fails). Raw
+            # ${pkgs.crowdsec}/bin stays a fallback for contexts
+            # without a system profile. Limit: this depends on the
+            # system profile; upgrade path is a nixpkgs-exposed
+            # cscli wrapper if one ever appears.
+            export PATH=/run/current-system/sw/bin:${pkgs.nftables}/bin:${pkgs.python3}/bin:${pkgs.gawk}/bin:${pkgs.gnugrep}/bin:${pkgs.coreutils}/bin:${pkgs.crowdsec}/bin:$PATH
             state=/var/lib/bunker-mode/cs6-exported.txt
             mkdir -p "$(dirname "$state")"
             touch "$state"
@@ -5238,7 +5254,19 @@ else:
       openPortScript
       (pkgs.writeShellApplication {
         name = "bunker-mode-why";
-        runtimeInputs = [ pkgs.nftables pkgs.crowdsec pkgs.gnugrep pkgs.gawk pkgs.python3 ];
+        # No raw pkgs.crowdsec runtime input: cscli must resolve to
+        # the NixOS crowdsec module wrapper in
+        # /run/current-system/sw/bin, which passes -c=<store
+        # crowdsec.yaml>. Raw cscli reads /etc/crowdsec/config.yaml,
+        # which the module does not write. Limit: depends on the
+        # system profile; upgrade path is a nixpkgs-exposed wrapper.
+        runtimeInputs = [
+          "/run/current-system/sw/bin"
+          pkgs.nftables
+          pkgs.gnugrep
+          pkgs.gawk
+          pkgs.python3
+        ];
         text = ''
           addr=''${1:?usage: bunker-mode-why <ip>}
           echo "== Address: $addr"
@@ -5268,7 +5296,19 @@ else:
       })
       (pkgs.writeShellApplication {
         name = "bunker-mode-unban";
-        runtimeInputs = [ pkgs.nftables pkgs.crowdsec pkgs.gnugrep pkgs.gawk pkgs.python3 ];
+        # No raw pkgs.crowdsec runtime input: cscli must resolve to
+        # the NixOS crowdsec module wrapper in
+        # /run/current-system/sw/bin, which passes -c=<store
+        # crowdsec.yaml>. Raw cscli reads /etc/crowdsec/config.yaml,
+        # which the module does not write. Limit: depends on the
+        # system profile; upgrade path is a nixpkgs-exposed wrapper.
+        runtimeInputs = [
+          "/run/current-system/sw/bin"
+          pkgs.nftables
+          pkgs.gnugrep
+          pkgs.gawk
+          pkgs.python3
+        ];
         text = ''
           addr=''${1:?usage: bunker-mode-unban <ip>}
           is_v6=0; case "$addr" in *:*) is_v6=1;; esac
