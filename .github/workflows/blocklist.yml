@@ -61,7 +61,7 @@ jobs:
           for repo in stamparm/ipsum stamparm/maltrail drb-ra/C2IntelFeeds \
             mthcht/awesome-lists matomo-org/device-detector \
             fail2ban/fail2ban monperrus/crawler-user-agents; do
-            rev=$(git ls-remote "https://github.com/$repo" HEAD | cut -f1)
+            rev=$(git ls-remote "https://github.com/$repo" HEAD | awk '$2 == "HEAD" { print $1 }')
             test -n "$rev"
             sed -i -E "s#(github:$repo/)[0-9a-f]{40}#\1$rev#" flake.nix
           done
