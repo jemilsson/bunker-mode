@@ -360,10 +360,10 @@
     ],
     "weak_families": []
    },
-   "hosts_active": 5294,
-   "hosts_confirmed": 4598,
-   "hosts_new": 2451,
-   "hosts_total": 14137,
+   "hosts_active": 5011,
+   "hosts_confirmed": 4288,
+   "hosts_new": 2267,
+   "hosts_total": 14617,
    "links": {
     "hosts": "/api/v1/hosts?agent=artex",
     "html": "/agent/artex",
@@ -695,7 +695,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      102,
@@ -740,7 +741,7 @@
      425,
      980,
      1166,
-     861,
+     862,
      958,
      940,
      778,
@@ -751,9 +752,10 @@
      1197,
      1130,
      712,
-     840,
-     1038,
-     1051
+     841,
+     1040,
+     1468,
+     793
     ]
    },
    "slug": "artex",
@@ -761,111 +763,111 @@
    "top": {
     "countries": [
      {
-      "count": 1082,
+      "count": 1113,
       "value": "US"
      },
      {
-      "count": 913,
+      "count": 870,
       "value": "HK"
      },
      {
-      "count": 722,
+      "count": 693,
       "value": "CN"
      },
      {
-      "count": 341,
+      "count": 335,
       "value": "NL"
      },
      {
-      "count": 338,
+      "count": 293,
       "value": "JP"
      },
      {
-      "count": 277,
+      "count": 290,
       "value": "SG"
      },
      {
-      "count": 262,
+      "count": 237,
       "value": "DE"
      },
      {
-      "count": 227,
+      "count": 221,
       "value": "KR"
      },
      {
-      "count": 210,
-      "value": "CA"
+      "count": 171,
+      "value": "FR"
      },
      {
-      "count": 167,
-      "value": "FR"
+      "count": 99,
+      "value": "ID"
      }
     ],
     "orgs": [
      {
-      "count": 749,
-      "value": "Tencent Building, Kejizhongyi Avenue"
-     },
-     {
-      "count": 330,
+      "count": 477,
       "value": "Alibaba (US) Technology Co., Ltd."
      },
      {
-      "count": 239,
+      "count": 391,
+      "value": "Tencent Building, Kejizhongyi Avenue"
+     },
+     {
+      "count": 238,
       "value": "Shenzhen Tencent Computer Systems Company Limited"
      },
      {
-      "count": 202,
+      "count": 201,
       "value": "Hangzhou Alibaba Advertising Co.,Ltd."
      },
      {
-      "count": 163,
-      "value": "Netminders Server Hosting"
-     },
-     {
-      "count": 149,
-      "value": "cognetcloud INC"
-     },
-     {
-      "count": 146,
+      "count": 179,
       "value": "RedSwitches"
      },
      {
-      "count": 136,
+      "count": 144,
+      "value": "cognetcloud INC"
+     },
+     {
+      "count": 141,
       "value": "CTG Server Limited"
      },
      {
-      "count": 111,
-      "value": "Cloudflare, Inc."
+      "count": 138,
+      "value": "Turing Group Limited"
      },
      {
-      "count": 97,
-      "value": "Amazon.com, Inc."
+      "count": 112,
+      "value": "HDTIDC LIMITED"
+     },
+     {
+      "count": 100,
+      "value": "Cloudflare, Inc."
      }
     ],
     "ports": [
      {
-      "count": 2551,
+      "count": 2444,
       "value": 8787
      },
      {
-      "count": 1655,
+      "count": 1424,
       "value": 443
      },
      {
-      "count": 1400,
+      "count": 961,
       "value": 80
      },
      {
-      "count": 144,
-      "value": 2096
-     },
-     {
-      "count": 137,
+      "count": 224,
       "value": 8443
      },
      {
-      "count": 56,
+      "count": 176,
+      "value": 2096
+     },
+     {
+      "count": 51,
       "value": 8080
      },
      {
@@ -877,12 +879,12 @@
       "value": 9443
      },
      {
-      "count": 25,
+      "count": 27,
       "value": 9527
      },
      {
-      "count": 24,
-      "value": 18080
+      "count": 26,
+      "value": 5678
      }
     ]
    },
@@ -939,10 +941,10 @@
     ],
     "weak_families": []
    },
-   "hosts_active": 816,
-   "hosts_confirmed": 765,
-   "hosts_new": 199,
-   "hosts_total": 2391,
+   "hosts_active": 670,
+   "hosts_confirmed": 627,
+   "hosts_new": 125,
+   "hosts_total": 2407,
    "links": {
     "hosts": "/api/v1/hosts?agent=cyberstrikeai",
     "html": "/agent/cyberstrikeai",
@@ -1105,7 +1107,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      90,
@@ -1163,7 +1166,8 @@
      278,
      166,
      150,
-     146
+     185,
+     91
     ]
    },
    "slug": "cyberstrikeai",
@@ -1171,27 +1175,23 @@
    "top": {
     "countries": [
      {
-      "count": 228,
+      "count": 227,
       "value": "HK"
      },
      {
-      "count": 215,
+      "count": 204,
       "value": "CN"
      },
      {
-      "count": 132,
-      "value": "LT"
-     },
-     {
-      "count": 108,
+      "count": 102,
       "value": "US"
      },
      {
-      "count": 38,
+      "count": 37,
       "value": "SG"
      },
      {
-      "count": 29,
+      "count": 31,
       "value": "JP"
      },
      {
@@ -1199,12 +1199,16 @@
       "value": "KR"
      },
      {
+      "count": 7,
+      "value": "LT"
+     },
+     {
       "count": 6,
       "value": "FR"
      },
      {
       "count": 5,
-      "value": "DE"
+      "value": "ID"
      },
      {
       "count": 5,
@@ -1213,23 +1217,19 @@
     ],
     "orgs": [
      {
-      "count": 131,
-      "value": "UAB Host Baltic"
-     },
-     {
-      "count": 85,
-      "value": "Shenzhen Tencent Computer Systems Company Limited"
-     },
-     {
-      "count": 76,
+      "count": 78,
       "value": "CTG Server Limited"
      },
      {
-      "count": 55,
+      "count": 78,
+      "value": "Shenzhen Tencent Computer Systems Company Limited"
+     },
+     {
+      "count": 53,
       "value": "Hangzhou Alibaba Advertising Co.,Ltd."
      },
      {
-      "count": 32,
+      "count": 31,
       "value": "Cloudie Limited"
      },
      {
@@ -1241,7 +1241,7 @@
       "value": "LUCIDACLOUD LIMITED"
      },
      {
-      "count": 19,
+      "count": 20,
       "value": "Law's Cloud Infrastructure Limited"
      },
      {
@@ -1249,33 +1249,37 @@
       "value": "Korea Telecom"
      },
      {
-      "count": 18,
+      "count": 17,
       "value": "Alibaba (US) Technology Co., Ltd."
+     },
+     {
+      "count": 15,
+      "value": "Tencent Building, Kejizhongyi Avenue"
      }
     ],
     "ports": [
      {
-      "count": 462,
+      "count": 456,
       "value": 8080
      },
      {
-      "count": 230,
+      "count": 99,
       "value": 443
      },
      {
-      "count": 71,
+      "count": 72,
       "value": 80
      },
      {
-      "count": 27,
+      "count": 25,
       "value": 8443
      },
      {
-      "count": 22,
+      "count": 20,
       "value": 8081
      },
      {
-      "count": 19,
+      "count": 16,
       "value": 18080
      },
      {
@@ -1283,7 +1287,7 @@
       "value": 8888
      },
      {
-      "count": 11,
+      "count": 10,
       "value": 8899
      },
      {
@@ -1292,7 +1296,7 @@
      },
      {
       "count": 7,
-      "value": 8090
+      "value": 8088
      }
     ]
    },
@@ -1332,10 +1336,10 @@
      "title"
     ]
    },
-   "hosts_active": 560,
+   "hosts_active": 446,
    "hosts_confirmed": 0,
-   "hosts_new": 100,
-   "hosts_total": 786,
+   "hosts_new": 36,
+   "hosts_total": 788,
    "links": {
     "hosts": "/api/v1/hosts?agent=hexstrike",
     "html": "/agent/hexstrike",
@@ -1584,7 +1588,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      1,
@@ -1642,7 +1647,8 @@
      117,
      61,
      25,
-     1
+     24,
+     2
     ]
    },
    "slug": "hexstrike",
@@ -1650,28 +1656,24 @@
    "top": {
     "countries": [
      {
-      "count": 168,
+      "count": 159,
       "value": "HK"
      },
      {
-      "count": 149,
+      "count": 144,
       "value": "CN"
-     },
-     {
-      "count": 102,
-      "value": "LT"
      },
      {
       "count": 53,
       "value": "US"
      },
      {
-      "count": 22,
-      "value": "SG"
+      "count": 21,
+      "value": "KR"
      },
      {
       "count": 21,
-      "value": "KR"
+      "value": "SG"
      },
      {
       "count": 20,
@@ -1679,36 +1681,36 @@
      },
      {
       "count": 6,
-      "value": "DE"
+      "value": "LT"
      },
      {
       "count": 5,
       "value": "FR"
      },
      {
-      "count": 3,
-      "value": "MY"
+      "count": 5,
+      "value": "DE"
+     },
+     {
+      "count": 2,
+      "value": "ID"
      }
     ],
     "orgs": [
      {
-      "count": 101,
-      "value": "UAB Host Baltic"
-     },
-     {
-      "count": 51,
-      "value": "Shenzhen Tencent Computer Systems Company Limited"
-     },
-     {
-      "count": 51,
+      "count": 48,
       "value": "CTG Server Limited"
      },
      {
-      "count": 39,
+      "count": 48,
+      "value": "Shenzhen Tencent Computer Systems Company Limited"
+     },
+     {
+      "count": 38,
       "value": "Hangzhou Alibaba Advertising Co.,Ltd."
      },
      {
-      "count": 30,
+      "count": 29,
       "value": "Cloudie Limited"
      },
      {
@@ -1720,7 +1722,7 @@
       "value": "cognetcloud INC"
      },
      {
-      "count": 15,
+      "count": 14,
       "value": "Alibaba (US) Technology Co., Ltd."
      },
      {
@@ -1730,31 +1732,35 @@
      {
       "count": 12,
       "value": "Law's Cloud Infrastructure Limited"
+     },
+     {
+      "count": 10,
+      "value": "INIsmart Technology Ltd."
      }
     ],
     "ports": [
      {
-      "count": 345,
+      "count": 334,
       "value": 8080
      },
      {
-      "count": 163,
+      "count": 62,
       "value": 443
      },
      {
-      "count": 61,
+      "count": 60,
       "value": 80
      },
      {
-      "count": 14,
+      "count": 15,
       "value": 8443
      },
      {
-      "count": 12,
+      "count": 11,
       "value": 8081
      },
      {
-      "count": 10,
+      "count": 11,
       "value": 18080
      },
      {
@@ -1817,7 +1823,7 @@
     "strong_families": [],
     "weak_families": []
    },
-   "hosts_active": 303,
+   "hosts_active": 299,
    "hosts_confirmed": 22,
    "hosts_new": 4,
    "hosts_total": 354,
@@ -1914,7 +1920,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -1972,7 +1979,8 @@
      78,
      59,
      60,
-     70
+     80,
+     41
     ]
    },
    "slug": "viper",
@@ -1980,15 +1988,15 @@
    "top": {
     "countries": [
      {
-      "count": 255,
+      "count": 251,
       "value": "HK"
      },
      {
-      "count": 27,
+      "count": 28,
       "value": "CN"
      },
      {
-      "count": 9,
+      "count": 8,
       "value": "US"
      },
      {
@@ -2014,11 +2022,11 @@
     ],
     "orgs": [
      {
-      "count": 243,
+      "count": 240,
       "value": "SonderCloud Limited"
      },
      {
-      "count": 10,
+      "count": 11,
       "value": "Shenzhen Tencent Computer Systems Company Limited"
      },
      {
@@ -2039,24 +2047,24 @@
      },
      {
       "count": 2,
-      "value": "OWGELS INTERNATIONAL CO., LIMITED"
-     },
-     {
-      "count": 2,
-      "value": "Amazon.com, Inc."
+      "value": "CHINANET SHAANXI province Cloud Base network"
      },
      {
       "count": 2,
       "value": "CHINANET BACKBONE"
      },
      {
-      "count": 2,
-      "value": "CHINANET SHAANXI province Cloud Base network"
+      "count": 1,
+      "value": "Cloudvalley Sdn. Bhd."
+     },
+     {
+      "count": 1,
+      "value": "Antbox Networks Limited"
      }
     ],
     "ports": [
      {
-      "count": 243,
+      "count": 240,
       "value": 8080
      },
      {
@@ -2064,20 +2072,12 @@
       "value": 60000
      },
      {
-      "count": 3,
-      "value": 61234
-     },
-     {
       "count": 2,
       "value": 60001
      },
      {
       "count": 1,
-      "value": 5666
-     },
-     {
-      "count": 1,
-      "value": 3000
+      "value": 61234
      },
      {
       "count": 1,
@@ -2094,6 +2094,14 @@
      {
       "count": 1,
       "value": 7869
+     },
+     {
+      "count": 1,
+      "value": 8600
+     },
+     {
+      "count": 1,
+      "value": 50000
      }
     ]
    },
@@ -2114,10 +2122,10 @@
     "strong_families": [],
     "weak_families": []
    },
-   "hosts_active": 252,
+   "hosts_active": 240,
    "hosts_confirmed": 0,
-   "hosts_new": 57,
-   "hosts_total": 871,
+   "hosts_new": 52,
+   "hosts_total": 874,
    "links": {
     "hosts": "/api/v1/hosts?agent=hermes-agent",
     "html": "/agent/hermes-agent",
@@ -2795,7 +2803,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -2853,7 +2862,8 @@
      52,
      46,
      41,
-     39
+     54,
+     19
     ]
    },
    "slug": "hermes-agent",
@@ -2865,19 +2875,19 @@
       "value": "CN"
      },
      {
-      "count": 50,
+      "count": 44,
       "value": "US"
      },
      {
-      "count": 17,
+      "count": 15,
       "value": "FR"
      },
      {
-      "count": 15,
+      "count": 14,
       "value": "DE"
      },
      {
-      "count": 9,
+      "count": 10,
       "value": "HK"
      },
      {
@@ -2885,25 +2895,25 @@
       "value": "BR"
      },
      {
-      "count": 5,
-      "value": "MY"
-     },
-     {
       "count": 4,
       "value": "ID"
      },
      {
       "count": 4,
-      "value": "JP"
+      "value": "MY"
      },
      {
       "count": 4,
       "value": "CA"
+     },
+     {
+      "count": 4,
+      "value": "IN"
      }
     ],
     "orgs": [
      {
-      "count": 41,
+      "count": 42,
       "value": "Shenzhen Tencent Computer Systems Company Limited"
      },
      {
@@ -2915,58 +2925,50 @@
       "value": "Oracle Corporation"
      },
      {
-      "count": 16,
+      "count": 14,
       "value": "Contabo GmbH"
      },
      {
-      "count": 13,
+      "count": 10,
       "value": "Hostinger Operations UAB"
      },
      {
-      "count": 11,
-      "value": "Cloudflare, Inc."
-     },
-     {
-      "count": 11,
+      "count": 10,
       "value": "Alibaba (US) Technology Co., Ltd."
      },
      {
-      "count": 7,
+      "count": 9,
+      "value": "Cloudflare, Inc."
+     },
+     {
+      "count": 6,
       "value": "Tencent Building, Kejizhongyi Avenue"
      },
      {
-      "count": 6,
-      "value": "CHINA UNICOM China169 Backbone"
+      "count": 5,
+      "value": "CHINANET BACKBONE"
      },
      {
-      "count": 6,
-      "value": "HostPapa"
+      "count": 5,
+      "value": "CHINA UNICOM China169 Backbone"
      }
     ],
     "ports": [
      {
-      "count": 149,
+      "count": 147,
       "value": 9119
      },
      {
-      "count": 48,
+      "count": 40,
       "value": 443
      },
      {
-      "count": 38,
+      "count": 34,
       "value": 80
      },
      {
-      "count": 9,
+      "count": 8,
       "value": 8080
-     },
-     {
-      "count": 3,
-      "value": 3000
-     },
-     {
-      "count": 2,
-      "value": 8000
      },
      {
       "count": 2,
@@ -2983,6 +2985,14 @@
      {
       "count": 2,
       "value": 15001
+     },
+     {
+      "count": 2,
+      "value": 3000
+     },
+     {
+      "count": 1,
+      "value": 8090
      }
     ]
    },
@@ -3033,10 +3043,10 @@
     "strong_families": [],
     "weak_families": []
    },
-   "hosts_active": 226,
-   "hosts_confirmed": 213,
-   "hosts_new": 59,
-   "hosts_total": 1139,
+   "hosts_active": 231,
+   "hosts_confirmed": 219,
+   "hosts_new": 67,
+   "hosts_total": 1152,
    "links": {
     "hosts": "/api/v1/hosts?agent=pentagi",
     "html": "/agent/pentagi",
@@ -3296,7 +3306,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      48,
@@ -3354,7 +3365,8 @@
      54,
      44,
      35,
-     32
+     97,
+     24
     ]
    },
    "slug": "pentagi",
@@ -3362,15 +3374,15 @@
    "top": {
     "countries": [
      {
-      "count": 46,
+      "count": 41,
       "value": "US"
      },
      {
-      "count": 30,
+      "count": 32,
       "value": "CN"
      },
      {
-      "count": 29,
+      "count": 31,
       "value": "HK"
      },
      {
@@ -3378,7 +3390,7 @@
       "value": "SG"
      },
      {
-      "count": 13,
+      "count": 14,
       "value": "FR"
      },
      {
@@ -3390,34 +3402,34 @@
       "value": "RU"
      },
      {
-      "count": 6,
-      "value": "GB"
-     },
-     {
-      "count": 6,
+      "count": 7,
       "value": "DE"
      },
      {
       "count": 5,
-      "value": "VN"
+      "value": "BR"
+     },
+     {
+      "count": 5,
+      "value": "ID"
      }
     ],
     "orgs": [
-     {
-      "count": 12,
-      "value": "Amazon.com, Inc."
-     },
      {
       "count": 11,
       "value": "CTG Server Limited"
      },
      {
-      "count": 10,
-      "value": "DigitalOcean, LLC"
+      "count": 11,
+      "value": "Oracle Corporation"
      },
      {
       "count": 10,
-      "value": "Oracle Corporation"
+      "value": "Amazon.com, Inc."
+     },
+     {
+      "count": 10,
+      "value": "DigitalOcean, LLC"
      },
      {
       "count": 9,
@@ -3428,41 +3440,41 @@
       "value": "OVH SAS"
      },
      {
-      "count": 7,
-      "value": "Cloudflare, Inc."
+      "count": 8,
+      "value": "Contabo GmbH"
      },
      {
       "count": 7,
       "value": "Alibaba (US) Technology Co., Ltd."
      },
      {
-      "count": 7,
-      "value": "Contabo GmbH"
+      "count": 6,
+      "value": "HOSTKEY B.V."
      },
      {
       "count": 6,
-      "value": "HOSTKEY B.V."
+      "value": "Netsec Limited"
      }
     ],
     "ports": [
      {
-      "count": 151,
+      "count": 160,
       "value": 8443
      },
      {
-      "count": 41,
+      "count": 39,
       "value": 443
      },
      {
-      "count": 14,
+      "count": 12,
       "value": 80
      },
      {
-      "count": 10,
+      "count": 9,
       "value": 8444
      },
      {
-      "count": 9,
+      "count": 8,
       "value": 18443
      },
      {
@@ -3509,9 +3521,9 @@
     "strong_families": [],
     "weak_families": []
    },
-   "hosts_active": 57,
-   "hosts_confirmed": 54,
-   "hosts_new": 2,
+   "hosts_active": 54,
+   "hosts_confirmed": 51,
+   "hosts_new": 1,
    "hosts_total": 102,
    "links": {
     "hosts": "/api/v1/hosts?agent=deepaudit",
@@ -3679,7 +3691,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -3737,7 +3750,8 @@
      25,
      25,
      14,
-     9
+     10,
+     8
     ]
    },
    "slug": "deepaudit",
@@ -3745,16 +3759,16 @@
    "top": {
     "countries": [
      {
-      "count": 34,
+      "count": 33,
       "value": "CN"
-     },
-     {
-      "count": 8,
-      "value": "US"
      },
      {
       "count": 7,
       "value": "HK"
+     },
+     {
+      "count": 7,
+      "value": "US"
      },
      {
       "count": 3,
@@ -3762,15 +3776,7 @@
      },
      {
       "count": 1,
-      "value": "DE"
-     },
-     {
-      "count": 1,
       "value": "MM"
-     },
-     {
-      "count": 1,
-      "value": "TH"
      },
      {
       "count": 1,
@@ -3779,16 +3785,20 @@
      {
       "count": 1,
       "value": "JP"
+     },
+     {
+      "count": 1,
+      "value": "TH"
      }
     ],
     "orgs": [
      {
-      "count": 13,
-      "value": "Hangzhou Alibaba Advertising Co.,Ltd."
+      "count": 12,
+      "value": "Shenzhen Tencent Computer Systems Company Limited"
      },
      {
       "count": 12,
-      "value": "Shenzhen Tencent Computer Systems Company Limited"
+      "value": "Hangzhou Alibaba Advertising Co.,Ltd."
      },
      {
       "count": 5,
@@ -3807,25 +3817,25 @@
       "value": "Zenixcloud Inc"
      },
      {
-      "count": 2,
-      "value": "OVH SAS"
-     },
-     {
-      "count": 1,
-      "value": "HOSTKEY"
-     },
-     {
       "count": 1,
       "value": "Ocean Wave Communication Co., Ltd"
      },
      {
       "count": 1,
       "value": "Microsoft Corporation"
+     },
+     {
+      "count": 1,
+      "value": "Huawei Cloud Service data center"
+     },
+     {
+      "count": 1,
+      "value": "NINGBO, ZHEJIANG Province, P.R.China."
      }
     ],
     "ports": [
      {
-      "count": 44,
+      "count": 43,
       "value": 3000
      },
      {
@@ -3846,23 +3856,23 @@
      },
      {
       "count": 1,
-      "value": 3001
-     },
-     {
-      "count": 1,
-      "value": 3500
-     },
-     {
-      "count": 1,
-      "value": 51005
-     },
-     {
-      "count": 1,
       "value": 8000
      },
      {
       "count": 1,
       "value": 8001
+     },
+     {
+      "count": 1,
+      "value": 3046
+     },
+     {
+      "count": 1,
+      "value": 9000
+     },
+     {
+      "count": 1,
+      "value": 4000
      }
     ]
    },
@@ -3935,10 +3945,10 @@
      "title"
     ]
    },
-   "hosts_active": 42,
-   "hosts_confirmed": 36,
+   "hosts_active": 43,
+   "hosts_confirmed": 38,
    "hosts_new": 10,
-   "hosts_total": 141,
+   "hosts_total": 143,
    "links": {
     "hosts": "/api/v1/hosts?agent=cairn",
     "html": "/agent/cairn",
@@ -4120,7 +4130,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      8,
@@ -4178,7 +4189,8 @@
      19,
      16,
      15,
-     5
+     9,
+     9
     ]
    },
    "slug": "cairn",
@@ -4186,15 +4198,11 @@
    "top": {
     "countries": [
      {
-      "count": 9,
+      "count": 10,
       "value": "CN"
      },
      {
-      "count": 4,
-      "value": "JP"
-     },
-     {
-      "count": 4,
+      "count": 5,
       "value": "US"
      },
      {
@@ -4214,6 +4222,10 @@
       "value": "CA"
      },
      {
+      "count": 3,
+      "value": "JP"
+     },
+     {
       "count": 2,
       "value": "FR"
      },
@@ -4229,11 +4241,11 @@
     "orgs": [
      {
       "count": 5,
-      "value": "Tencent Building, Kejizhongyi Avenue"
+      "value": "Hangzhou Alibaba Advertising Co.,Ltd."
      },
      {
-      "count": 5,
-      "value": "Hangzhou Alibaba Advertising Co.,Ltd."
+      "count": 4,
+      "value": "Tencent Building, Kejizhongyi Avenue"
      },
      {
       "count": 3,
@@ -4257,25 +4269,21 @@
      },
      {
       "count": 1,
-      "value": "Alice Network"
-     },
-     {
-      "count": 1,
       "value": "Zenixcloud Inc"
      },
      {
       "count": 1,
       "value": "STAR FAX GROUP PTE LTD"
+     },
+     {
+      "count": 1,
+      "value": "ByteVirt LLC"
      }
     ],
     "ports": [
      {
-      "count": 32,
+      "count": 33,
       "value": 8000
-     },
-     {
-      "count": 2,
-      "value": 35000
      },
      {
       "count": 2,
@@ -4295,15 +4303,19 @@
      },
      {
       "count": 1,
-      "value": 8080
-     },
-     {
-      "count": 1,
       "value": 8090
      },
      {
       "count": 1,
       "value": 8001
+     },
+     {
+      "count": 1,
+      "value": 35000
+     },
+     {
+      "count": 1,
+      "value": 8989
      },
      {
       "count": 1,
@@ -4328,10 +4340,10 @@
     "strong_families": [],
     "weak_families": []
    },
-   "hosts_active": 41,
+   "hosts_active": 38,
    "hosts_confirmed": 0,
-   "hosts_new": 0,
-   "hosts_total": 41,
+   "hosts_new": 1,
+   "hosts_total": 42,
    "links": {
     "hosts": "/api/v1/hosts?agent=vulnclaw",
     "html": "/agent/vulnclaw",
@@ -4423,7 +4435,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -4481,7 +4494,8 @@
      4,
      0,
      7,
-     5
+     5,
+     6
     ]
    },
    "slug": "vulnclaw",
@@ -4489,32 +4503,44 @@
    "top": {
     "countries": [
      {
-      "count": 40,
+      "count": 36,
       "value": "HK"
      },
      {
       "count": 1,
       "value": "US"
+     },
+     {
+      "count": 1,
+      "value": "CN"
      }
     ],
     "orgs": [
      {
-      "count": 40,
+      "count": 36,
       "value": "Netsec Limited"
      },
      {
       "count": 1,
       "value": "Alibaba (US) Technology Co., Ltd."
+     },
+     {
+      "count": 1,
+      "value": "Shenzhen Tencent Computer Systems Company Limited"
      }
     ],
     "ports": [
      {
-      "count": 40,
+      "count": 36,
       "value": 9977
      },
      {
       "count": 1,
       "value": 7788
+     },
+     {
+      "count": 1,
+      "value": 8080
      }
     ]
    },
@@ -4550,9 +4576,9 @@
     "strong_families": [],
     "weak_families": []
    },
-   "hosts_active": 39,
-   "hosts_confirmed": 34,
-   "hosts_new": 20,
+   "hosts_active": 36,
+   "hosts_confirmed": 30,
+   "hosts_new": 18,
    "hosts_total": 112,
    "links": {
     "hosts": "/api/v1/hosts?agent=redamon",
@@ -4829,7 +4855,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      3,
@@ -4887,7 +4914,8 @@
      16,
      12,
      10,
-     6
+     6,
+     0
     ]
    },
    "slug": "redamon",
@@ -4899,11 +4927,11 @@
       "value": "US"
      },
      {
-      "count": 5,
+      "count": 4,
       "value": "NL"
      },
      {
-      "count": 5,
+      "count": 4,
       "value": "DE"
      },
      {
@@ -4924,15 +4952,15 @@
      },
      {
       "count": 1,
-      "value": "IT"
-     },
-     {
-      "count": 1,
       "value": "CN"
      },
      {
       "count": 1,
       "value": "AR"
+     },
+     {
+      "count": 1,
+      "value": "BE"
      }
     ],
     "orgs": [
@@ -4950,15 +4978,11 @@
      },
      {
       "count": 2,
-      "value": "Cloudflare, Inc."
-     },
-     {
-      "count": 2,
-      "value": "BL Networks"
-     },
-     {
-      "count": 2,
       "value": "Akamai Connected Cloud"
+     },
+     {
+      "count": 2,
+      "value": "Cloudflare, Inc."
      },
      {
       "count": 2,
@@ -4966,28 +4990,32 @@
      },
      {
       "count": 1,
-      "value": "Amazon.com, Inc."
-     },
-     {
-      "count": 1,
-      "value": "AEZA GROUP LLC"
+      "value": "BL Networks"
      },
      {
       "count": 1,
       "value": "Shenzhen Tencent Computer Systems Company Limited"
+     },
+     {
+      "count": 1,
+      "value": "DigitalOcean, LLC"
+     },
+     {
+      "count": 1,
+      "value": "Hostinger Operations UAB"
      }
     ],
     "ports": [
      {
-      "count": 28,
+      "count": 26,
       "value": 3000
      },
      {
-      "count": 9,
+      "count": 8,
       "value": 443
      },
      {
-      "count": 7,
+      "count": 6,
       "value": 80
      },
      {
@@ -5269,7 +5297,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      2,
@@ -5327,7 +5356,8 @@
      9,
      6,
      7,
-     1
+     3,
+     0
     ]
    },
    "slug": "xalgorix",
@@ -5487,9 +5517,9 @@
     "strong_families": [],
     "weak_families": []
    },
-   "hosts_active": 19,
-   "hosts_confirmed": 17,
-   "hosts_new": 7,
+   "hosts_active": 18,
+   "hosts_confirmed": 16,
+   "hosts_new": 6,
    "hosts_total": 58,
    "links": {
     "hosts": "/api/v1/hosts?agent=strix",
@@ -5813,7 +5843,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      6,
@@ -5871,7 +5902,8 @@
      2,
      4,
      3,
-     1
+     1,
+     2
     ]
    },
    "slug": "strix",
@@ -5879,16 +5911,12 @@
    "top": {
     "countries": [
      {
-      "count": 7,
+      "count": 8,
       "value": "US"
      },
      {
       "count": 3,
       "value": "SG"
-     },
-     {
-      "count": 2,
-      "value": "HK"
      },
      {
       "count": 2,
@@ -5904,11 +5932,11 @@
      },
      {
       "count": 1,
-      "value": "MY"
+      "value": "IR"
      },
      {
       "count": 1,
-      "value": "IR"
+      "value": "MY"
      },
      {
       "count": 1,
@@ -5926,19 +5954,15 @@
      },
      {
       "count": 2,
-      "value": "Alibaba (US) Technology Co., Ltd."
-     },
-     {
-      "count": 1,
       "value": "HostPapa"
      },
      {
       "count": 1,
-      "value": "cognetcloud INC"
+      "value": "Google Ireland Limited"
      },
      {
       "count": 1,
-      "value": "Google Ireland Limited"
+      "value": "Alibaba (US) Technology Co., Ltd."
      },
      {
       "count": 1,
@@ -5951,6 +5975,10 @@
      {
       "count": 1,
       "value": "Contabo Asia Private Limited"
+     },
+     {
+      "count": 1,
+      "value": "Ferdowsi University of Mashhad"
      },
      {
       "count": 1,
@@ -5976,10 +6004,6 @@
      },
      {
       "count": 1,
-      "value": 80
-     },
-     {
-      "count": 1,
       "value": 9137
      },
      {
@@ -5997,6 +6021,10 @@
      {
       "count": 1,
       "value": 446
+     },
+     {
+      "count": 1,
+      "value": 8090
      }
     ]
    },
@@ -6024,8 +6052,8 @@
     ],
     "weak_families": []
    },
-   "hosts_active": 17,
-   "hosts_confirmed": 17,
+   "hosts_active": 15,
+   "hosts_confirmed": 15,
    "hosts_new": 2,
    "hosts_total": 35,
    "links": {
@@ -6124,7 +6152,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -6182,7 +6211,8 @@
      3,
      1,
      1,
-     1
+     2,
+     3
     ]
    },
    "slug": "strikeagent-atkbrain",
@@ -6190,7 +6220,7 @@
    "top": {
     "countries": [
      {
-      "count": 8,
+      "count": 6,
       "value": "CN"
      },
      {
@@ -6216,28 +6246,20 @@
     ],
     "orgs": [
      {
-      "count": 6,
+      "count": 4,
       "value": "Shenzhen Tencent Computer Systems Company Limited"
-     },
-     {
-      "count": 2,
-      "value": "Hangzhou Alibaba Advertising Co.,Ltd."
      },
      {
       "count": 2,
       "value": "LUCIDACLOUD LIMITED"
      },
      {
-      "count": 1,
-      "value": "JT TELECOM INTERNATIONAL PTE.LTD."
+      "count": 2,
+      "value": "Hangzhou Alibaba Advertising Co.,Ltd."
      },
      {
       "count": 1,
       "value": "Alibaba (US) Technology Co., Ltd."
-     },
-     {
-      "count": 1,
-      "value": "Law's Cloud Infrastructure Limited"
      },
      {
       "count": 1,
@@ -6254,12 +6276,24 @@
      {
       "count": 1,
       "value": "STAR FAX GROUP PTE LTD"
+     },
+     {
+      "count": 1,
+      "value": "JT TELECOM INTERNATIONAL PTE.LTD."
+     },
+     {
+      "count": 1,
+      "value": "Law's Cloud Infrastructure Limited"
      }
     ],
     "ports": [
      {
-      "count": 16,
+      "count": 13,
       "value": 2334
+     },
+     {
+      "count": 1,
+      "value": 2333
      },
      {
       "count": 1,
@@ -6304,8 +6338,8 @@
     "strong_families": [],
     "weak_families": []
    },
-   "hosts_active": 11,
-   "hosts_confirmed": 9,
+   "hosts_active": 12,
+   "hosts_confirmed": 10,
    "hosts_new": 2,
    "hosts_total": 42,
    "links": {
@@ -6534,7 +6568,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -6592,7 +6627,8 @@
      5,
      4,
      4,
-     5
+     7,
+     1
     ]
    },
    "slug": "cyberstrike",
@@ -6601,11 +6637,11 @@
     "countries": [
      {
       "count": 4,
-      "value": "HK"
+      "value": "CN"
      },
      {
-      "count": 3,
-      "value": "CN"
+      "count": 4,
+      "value": "HK"
      },
      {
       "count": 2,
@@ -6626,6 +6662,10 @@
       "value": "CTG Server Limited"
      },
      {
+      "count": 2,
+      "value": "Hangzhou Alibaba Advertising Co.,Ltd."
+     },
+     {
       "count": 1,
       "value": "Huawei Cloud Service data center"
      },
@@ -6643,10 +6683,6 @@
      },
      {
       "count": 1,
-      "value": "ByteVirt LLC"
-     },
-     {
-      "count": 1,
       "value": "Beijing Volcano Engine Technology Co., Ltd."
      },
      {
@@ -6655,17 +6691,17 @@
      },
      {
       "count": 1,
-      "value": "Hangzhou Alibaba Advertising Co.,Ltd."
+      "value": "ByteVirt LLC"
      }
     ],
     "ports": [
      {
-      "count": 4,
-      "value": 443
+      "count": 5,
+      "value": 4096
      },
      {
       "count": 4,
-      "value": 4096
+      "value": 443
      },
      {
       "count": 3,
@@ -6685,11 +6721,11 @@
      },
      {
       "count": 1,
-      "value": 9527
+      "value": 8088
      },
      {
       "count": 1,
-      "value": 8088
+      "value": 9527
      },
      {
       "count": 1,
@@ -6719,8 +6755,8 @@
     "strong_families": [],
     "weak_families": []
    },
-   "hosts_active": 9,
-   "hosts_confirmed": 9,
+   "hosts_active": 8,
+   "hosts_confirmed": 8,
    "hosts_new": 0,
    "hosts_total": 258,
    "links": {
@@ -6880,7 +6916,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -6938,7 +6975,8 @@
      2,
      3,
      1,
-     0
+     0,
+     1
     ]
    },
    "slug": "autocve",
@@ -6950,7 +6988,7 @@
       "value": "CN"
      },
      {
-      "count": 2,
+      "count": 1,
       "value": "US"
      }
     ],
@@ -6965,10 +7003,6 @@
      },
      {
       "count": 1,
-      "value": "CNSERVERS LLC"
-     },
-     {
-      "count": 1,
       "value": "China Mobile communications corporation"
      },
      {
@@ -6980,10 +7014,6 @@
      {
       "count": 6,
       "value": 3000
-     },
-     {
-      "count": 1,
-      "value": 13000
      },
      {
       "count": 1,
@@ -7019,9 +7049,9 @@
     ],
     "weak_families": []
    },
-   "hosts_active": 6,
+   "hosts_active": 4,
    "hosts_confirmed": 4,
-   "hosts_new": 3,
+   "hosts_new": 1,
    "hosts_total": 9,
    "links": {
     "hosts": "/api/v1/hosts?agent=bugtraceai",
@@ -7138,7 +7168,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -7196,17 +7227,14 @@
      2,
      1,
      2,
-     0
+     0,
+     1
     ]
    },
    "slug": "bugtraceai",
    "summary": "AI-assisted web vulnerability hunting framework exposing a JSON API.",
    "top": {
     "countries": [
-     {
-      "count": 2,
-      "value": "IN"
-     },
      {
       "count": 1,
       "value": "DE"
@@ -7227,10 +7255,6 @@
     "orgs": [
      {
       "count": 2,
-      "value": "Amazon.com, Inc."
-     },
-     {
-      "count": 2,
       "value": "WIIT AG"
      },
      {
@@ -7246,14 +7270,6 @@
      {
       "count": 4,
       "value": 8000
-     },
-     {
-      "count": 1,
-      "value": 80
-     },
-     {
-      "count": 1,
-      "value": 443
      }
     ]
    },
@@ -7495,7 +7511,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -7553,7 +7570,8 @@
      1,
      0,
      1,
-     2
+     2,
+     0
     ]
    },
    "slug": "aida",
@@ -7847,7 +7865,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -7905,7 +7924,8 @@
      1,
      1,
      2,
-     1
+     1,
+     0
     ]
    },
    "slug": "z3r0",
@@ -7951,270 +7971,6 @@
      {
       "count": 1,
       "value": 18089
-     }
-    ]
-   },
-   "tracked": true
-  },
-  {
-   "clusters": [],
-   "default_port": 443,
-   "detection": {
-    "fingerprints": [
-     {
-      "family": "title",
-      "name": "app_title",
-      "query": "app.data.text:\"apple-mobile-web-app-title\" app.data.text:\"REDCELL\""
-     },
-     {
-      "family": "favicon",
-      "name": "touch_icon",
-      "query": "favicon.data.md5:82d9011327979643168e73a45a394420"
-     }
-    ],
-    "rule": "Two independent families on one IP make it confirmed, one makes it probable.",
-    "strong_families": [],
-    "weak_families": []
-   },
-   "hosts_active": 3,
-   "hosts_confirmed": 3,
-   "hosts_new": 0,
-   "hosts_total": 5,
-   "links": {
-    "hosts": "/api/v1/hosts?agent=redcell",
-    "html": "/agent/redcell",
-    "self": "/api/v1/agents/redcell"
-   },
-   "name": "REDCELL",
-   "profile": {
-    "capabilities": [
-     "reconnaissance",
-     "web testing",
-     "exploitation",
-     "Metasploit",
-     "reverse shell listener",
-     "pivoting",
-     "reporting"
-    ],
-    "details": [
-     "REDCELL runs a LangGraph plan and act loop: an orchestrator hands objectives to executor agents that run tools in a Kali container, locally or on a remote server over SSH. It has structured tools for nmap, nuclei, content discovery and Metasploit, catches reverse shells on TCP listeners, opens ngrok tunnels for them on demand and pivots through a foothold with a chisel reverse SOCKS tunnel.",
-     "An empty scope means no restriction. The compose file publishes the console on ports 80 and 443. It puts no marker of its own in the traffic sent to a target."
-    ],
-    "first_release": "2026-08",
-    "language": "Python, TypeScript",
-    "license": "MIT",
-    "repositories": {
-     "forks": {
-      "checked": "2026-11-28",
-      "read": 96,
-      "updated": [
-       {
-        "created": "2026-09-09",
-        "pushed": "2026-10-10",
-        "repo": "agent-memory-atlas-archive/martian56--redcell",
-        "stars": 1,
-        "url": "https://github.com/agent-memory-atlas-archive/martian56--redcell"
-       },
-       {
-        "created": "2026-09-08",
-        "pushed": "2026-09-18",
-        "repo": "jw5812018/redcell",
-        "stars": 0,
-        "url": "https://github.com/jw5812018/redcell"
-       },
-       {
-        "created": "2026-08-14",
-        "pushed": "2026-09-08",
-        "repo": "ralyodio/redcell",
-        "stars": 0,
-        "url": "https://github.com/ralyodio/redcell"
-       },
-       {
-        "created": "2026-08-14",
-        "pushed": "2026-11-23",
-        "repo": "menotbobbybrown/redcell",
-        "stars": 0,
-        "url": "https://github.com/menotbobbybrown/redcell"
-       },
-       {
-        "created": "2026-09-09",
-        "pushed": "2026-11-18",
-        "repo": "starredjaco/redcell",
-        "stars": 0,
-        "url": "https://github.com/starredjaco/redcell"
-       }
-      ]
-     }
-    },
-    "traces": {
-     "behaviour": [
-      "after exploitation: an outbound connection from the target to the operator or to *.tcp.ngrok.io, then a chisel client started on the target (chisel client <address> R:socks)"
-     ],
-     "host": [
-      "images ghcr.io/martian56/redcell-api, redcell-worker and redcell-web"
-     ],
-     "paths": [
-      "/auth/first-run on the console API (answers with admin_password_hint)"
-     ],
-     "user_agents": [
-      "default signatures of sqlmap, nikto, wpscan, nuclei, gobuster, ffuf, feroxbuster and WhatWeb"
-     ]
-    }
-   },
-   "repository": "https://github.com/martian56/redcell",
-   "series": {
-    "days": [
-     "2026-10-21",
-     "2026-10-22",
-     "2026-10-23",
-     "2026-10-24",
-     "2026-10-25",
-     "2026-10-26",
-     "2026-10-27",
-     "2026-10-28",
-     "2026-10-29",
-     "2026-10-30",
-     "2026-10-31",
-     "2026-11-01",
-     "2026-11-02",
-     "2026-11-03",
-     "2026-11-04",
-     "2026-11-05",
-     "2026-11-06",
-     "2026-11-07",
-     "2026-11-08",
-     "2026-11-09",
-     "2026-11-10",
-     "2026-11-11",
-     "2026-11-12",
-     "2026-11-13",
-     "2026-11-14",
-     "2026-11-15",
-     "2026-11-16",
-     "2026-11-17",
-     "2026-11-18",
-     "2026-11-19",
-     "2026-11-20",
-     "2026-11-21",
-     "2026-11-22",
-     "2026-11-23",
-     "2026-11-24",
-     "2026-11-25",
-     "2026-11-26",
-     "2026-11-27",
-     "2026-11-28",
-     "2026-11-29",
-     "2026-11-30",
-     "2026-12-01",
-     "2026-12-02",
-     "2026-12-03",
-     "2026-12-04",
-     "2026-12-05",
-     "2026-12-06",
-     "2026-12-07",
-     "2026-12-08",
-     "2026-12-09",
-     "2026-12-10",
-     "2026-12-11",
-     "2026-12-12",
-     "2026-12-13",
-     "2026-12-14",
-     "2026-12-15"
-    ],
-    "hosts": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     1,
-     0,
-     0,
-     1,
-     0,
-     0,
-     0,
-     1,
-     0,
-     0,
-     1,
-     0,
-     0,
-     0,
-     1,
-     0,
-     0,
-     1,
-     0,
-     0,
-     0,
-     2,
-     0,
-     1,
-     2,
-     0,
-     0,
-     0,
-     1,
-     0,
-     0,
-     1,
-     1,
-     1,
-     1,
-     1,
-     0,
-     0,
-     1,
-     0,
-     0,
-     1,
-     1,
-     1,
-     2,
-     1,
-     0,
-     0,
-     1,
-     1,
-     0
-    ]
-   },
-   "slug": "redcell",
-   "summary": "Multi-agent red-team platform with Metasploit, a reverse-shell catcher, ngrok tunnels and chisel pivoting.",
-   "top": {
-    "countries": [
-     {
-      "count": 1,
-      "value": "US"
-     },
-     {
-      "count": 1,
-      "value": "FR"
-     },
-     {
-      "count": 1,
-      "value": "ID"
-     }
-    ],
-    "orgs": [
-     {
-      "count": 1,
-      "value": "BL Networks"
-     },
-     {
-      "count": 1,
-      "value": "Contabo GmbH"
-     },
-     {
-      "count": 1,
-      "value": "PT LAYANAN SERVER INDONESIA"
-     }
-    ],
-    "ports": [
-     {
-      "count": 3,
-      "value": 80
      }
     ]
    },
@@ -8489,7 +8245,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -8547,7 +8304,8 @@
      2,
      1,
      0,
-     2
+     2,
+     0
     ]
    },
    "slug": "decepticon",
@@ -8696,7 +8454,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -8754,6 +8513,7 @@
      0,
      1,
      0,
+     1,
      1
     ]
    },
@@ -8778,12 +8538,12 @@
       "value": 8080
      },
      {
-      "count": 1,
-      "value": 8443
+      "count": 2,
+      "value": 8765
      },
      {
       "count": 1,
-      "value": 8765
+      "value": 8443
      }
     ]
    },
@@ -8791,18 +8551,18 @@
   },
   {
    "clusters": [],
-   "default_port": 3000,
+   "default_port": 443,
    "detection": {
     "fingerprints": [
      {
-      "family": "page",
-      "name": "title",
-      "query": "html.title.text:\"pentestswarm\""
+      "family": "title",
+      "name": "app_title",
+      "query": "app.data.text:\"apple-mobile-web-app-title\" app.data.text:\"REDCELL\""
      },
      {
-      "family": "page",
-      "name": "body",
-      "query": "app.data.text:\"pentestswarm\""
+      "family": "favicon",
+      "name": "touch_icon",
+      "query": "favicon.data.md5:82d9011327979643168e73a45a394420"
      }
     ],
     "rule": "Two independent families on one IP make it confirmed, one makes it probable.",
@@ -8810,164 +8570,91 @@
     "weak_families": []
    },
    "hosts_active": 2,
-   "hosts_confirmed": 0,
+   "hosts_confirmed": 2,
    "hosts_new": 0,
-   "hosts_total": 3,
+   "hosts_total": 5,
    "links": {
-    "hosts": "/api/v1/hosts?agent=pentestswarm",
-    "html": "/agent/pentestswarm",
-    "self": "/api/v1/agents/pentestswarm"
+    "hosts": "/api/v1/hosts?agent=redcell",
+    "html": "/agent/redcell",
+    "self": "/api/v1/agents/redcell"
    },
-   "name": "Pentest-Swarm-AI",
+   "name": "REDCELL",
    "profile": {
     "capabilities": [
-     "API testing",
+     "reconnaissance",
      "web testing",
-     "exploitation"
+     "exploitation",
+     "Metasploit",
+     "reverse shell listener",
+     "pivoting",
+     "reporting"
     ],
     "details": [
-     "Pentest Swarm AI is an API and web application tester rewritten in Go in 2026, with a sequential pipeline by default and a \"swarm\" mode. Its 38 tools sit behind a real allow list, with no free shell.",
-     "It does not put its name in the User-Agent, but its probes carry fixed values found nowhere else: a sentinel domain, a DOCTYPE, a template calculation, control identifiers and paths. The best lever is the WAF and the web logs, then the registration logs of the application."
+     "REDCELL runs a LangGraph plan and act loop: an orchestrator hands objectives to executor agents that run tools in a Kali container, locally or on a remote server over SSH. It has structured tools for nmap, nuclei, content discovery and Metasploit, catches reverse shells on TCP listeners, opens ngrok tunnels for them on demand and pivots through a foothold with a chisel reverse SOCKS tunnel.",
+     "An empty scope means no restriction. The compose file publishes the console on ports 80 and 443. It puts no marker of its own in the traffic sent to a target."
     ],
-    "first_release": "2024-04",
-    "language": "Go",
-    "license": "AGPL-3.0",
+    "first_release": "2026-08",
+    "language": "Python, TypeScript",
+    "license": "MIT",
     "repositories": {
      "forks": {
       "checked": "2026-11-28",
-      "read": 100,
+      "read": 96,
       "updated": [
        {
-        "created": "2026-09-25",
-        "pushed": "2026-09-25",
-        "repo": "razor-ai/pentest-swarm-ai",
-        "stars": 13,
-        "url": "https://github.com/razor-ai/pentest-swarm-ai"
-       },
-       {
-        "created": "2026-05-02",
+        "created": "2026-09-09",
         "pushed": "2026-10-10",
-        "repo": "2233admin/Pentest-Swarm-AI",
+        "repo": "agent-memory-atlas-archive/martian56--redcell",
         "stars": 1,
-        "url": "https://github.com/2233admin/Pentest-Swarm-AI"
+        "url": "https://github.com/agent-memory-atlas-archive/martian56--redcell"
        },
        {
-        "created": "2026-09-27",
-        "pushed": "2026-11-08",
-        "repo": "q-qp-p/Pentest-Swarm-AI",
-        "stars": 1,
-        "url": "https://github.com/q-qp-p/Pentest-Swarm-AI"
-       },
-       {
-        "created": "2026-04-16",
-        "pushed": "2026-10-26",
-        "repo": "tektite-io/Pentest-Swarm-AI",
-        "stars": 1,
-        "url": "https://github.com/tektite-io/Pentest-Swarm-AI"
-       },
-       {
-        "created": "2026-10-11",
-        "pushed": "2026-11-14",
-        "repo": "rapt0r23/Pentest-Swarm-AI",
-        "stars": 1,
-        "url": "https://github.com/rapt0r23/Pentest-Swarm-AI"
-       },
-       {
-        "created": "2026-08-25",
-        "pushed": "2026-10-11",
-        "repo": "mvanhorn/Pentest-Swarm-AI",
-        "stars": 1,
-        "url": "https://github.com/mvanhorn/Pentest-Swarm-AI"
-       },
-       {
-        "created": "2026-09-27",
-        "pushed": "2026-10-27",
-        "repo": "Victorious93/Pentest-Swarm-AI",
-        "stars": 1,
-        "url": "https://github.com/Victorious93/Pentest-Swarm-AI"
-       },
-       {
-        "created": "2026-05-31",
-        "pushed": "2026-07-07",
-        "repo": "ba0f3/Pentest-Swarm-AI",
+        "created": "2026-09-08",
+        "pushed": "2026-09-18",
+        "repo": "jw5812018/redcell",
         "stars": 0,
-        "url": "https://github.com/ba0f3/Pentest-Swarm-AI"
+        "url": "https://github.com/jw5812018/redcell"
        },
        {
-        "created": "2026-10-18",
-        "pushed": "2026-11-22",
-        "repo": "unifirer/Pentest-Swarm-AI",
+        "created": "2026-08-14",
+        "pushed": "2026-09-08",
+        "repo": "ralyodio/redcell",
         "stars": 0,
-        "url": "https://github.com/unifirer/Pentest-Swarm-AI"
+        "url": "https://github.com/ralyodio/redcell"
        },
        {
-        "created": "2026-06-02",
-        "pushed": "2026-10-21",
-        "repo": "Keji-Wang/Pentest-Swarm-AI",
+        "created": "2026-08-14",
+        "pushed": "2026-11-23",
+        "repo": "menotbobbybrown/redcell",
         "stars": 0,
-        "url": "https://github.com/Keji-Wang/Pentest-Swarm-AI"
+        "url": "https://github.com/menotbobbybrown/redcell"
        },
        {
-        "created": "2026-04-24",
-        "pushed": "2026-07-14",
-        "repo": "siwacarn/Pentest-Swarm-AI",
+        "created": "2026-09-09",
+        "pushed": "2026-11-18",
+        "repo": "starredjaco/redcell",
         "stars": 0,
-        "url": "https://github.com/siwacarn/Pentest-Swarm-AI"
-       },
-       {
-        "created": "2026-09-30",
-        "pushed": "2026-10-17",
-        "repo": "Yi-111-a/Pentest-Swarm-AI",
-        "stars": 0,
-        "url": "https://github.com/Yi-111-a/Pentest-Swarm-AI"
-       },
-       {
-        "created": "2026-05-30",
-        "pushed": "2026-08-02",
-        "repo": "KumaloWilson/Pentest-Swarm-AI",
-        "stars": 0,
-        "url": "https://github.com/KumaloWilson/Pentest-Swarm-AI"
+        "url": "https://github.com/starredjaco/redcell"
        }
       ]
      }
     },
     "traces": {
-     "headers": [
-      "X-Forwarded-For, X-Real-IP, X-Client-IP and X-Originating-IP set to 127.0.0.1 then to 203.0.113.1",
-      "GET with Content-Type: application/json and the body {}"
+     "behaviour": [
+      "after exploitation: an outbound connection from the target to the operator or to *.tcp.ngrok.io, then a chisel client started on the target (chisel client <address> R:socks)"
      ],
      "host": [
-      "binary pentestswarm, files ~/.pentestswarm/authorization.json and audit.jsonl",
-      "image ghcr.io/armur-ai/pentestswarm, npm package @armurai/pentestswarm",
-      "since version 0.3.7: read-only API server on port 8080, every interface, no authentication (/api/v1/campaigns, /api/v1/health); it serves the campaigns and their findings"
-     ],
-     "markers": [
-      "evil.pentestswarm.invalid/pstest  (open redirect test, often encoded in a parameter)",
-      "<!DOCTYPE pstest [  (XXE test)",
-      "191*193 inside a template expression, expected answer 36863",
-      "nx_nonexistent_zzq and nx_wrong_zzq  (NoSQL and LDAP control values)"
-     ],
-     "other": [
-      "accounts created as atk_<12 characters> (also atk2_, pwned_) with an address @example.com"
-     ],
-     "outbound": [
-      "User-Agent pentestswarm-cli towards api.github.com",
-      "User-Agent pentestswarm-webhook/1.0 with X-PentestSwarm-Signature",
-      "older webhook sender: User-Agent pentestswarm-webhook/1.0 with X-Autopentest-Event and X-Autopentest-Signature: sha256=<hmac>",
-      "User-Agent pentestswarm-npm when the npm package downloads the binary"
+      "images ghcr.io/martian56/redcell-api, redcell-worker and redcell-web"
      ],
      "paths": [
-      "GET /nx-<16 hex> and /api/nx-<16 hex>, up to 22 within seconds",
-      "/vV9x-nonexistent-9271 in X-Original-URL, X-Rewrite-URL or X-Override-URL",
-      "/zzq9xk3n7t2wq1 and /api/zzq9xk3n7t2wq1"
+      "/auth/first-run on the console API (answers with admin_password_hint)"
      ],
      "user_agents": [
-      "Go-http-client/1.1 or /2.0 in the default mode (weak)",
-      "swarm mode: Chrome/141.0.0.0 on macOS with Accept-Encoding: gzip alone and no Sec-Fetch-* header"
+      "default signatures of sqlmap, nikto, wpscan, nuclei, gobuster, ffuf, feroxbuster and WhatWeb"
      ]
     }
    },
-   "repository": "https://github.com/Armur-Ai/Pentest-Swarm-AI",
+   "repository": "https://github.com/martian56/redcell",
    "series": {
     "days": [
      "2026-10-21",
@@ -9025,7 +8712,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -9033,28 +8721,7 @@
      0,
      0,
      0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
+     1,
      0,
      0,
      1,
@@ -9064,63 +8731,77 @@
      1,
      0,
      0,
+     1,
      0,
-     3,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     2,
+     0,
+     1,
+     2,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     1,
      2,
      1,
      0,
      0,
-     0,
-     0,
-     1,
-     0,
-     1,
-     0,
      1,
      1,
-     0,
-     1,
-     1,
-     0,
      0,
      0
     ]
    },
-   "slug": "pentestswarm",
-   "summary": "Swarm of LLM agents for penetration testing with a web dashboard.",
+   "slug": "redcell",
+   "summary": "Multi-agent red-team platform with Metasploit, a reverse-shell catcher, ngrok tunnels and chisel pivoting.",
    "top": {
     "countries": [
      {
       "count": 1,
-      "value": "IN"
+      "value": "FR"
      },
      {
       "count": 1,
-      "value": "HK"
+      "value": "ID"
      }
     ],
     "orgs": [
      {
       "count": 1,
-      "value": "Google LLC"
+      "value": "Contabo GmbH"
      },
      {
       "count": 1,
-      "value": "Cloudie Limited"
+      "value": "PT LAYANAN SERVER INDONESIA"
      }
     ],
     "ports": [
      {
-      "count": 1,
+      "count": 2,
       "value": 80
-     },
-     {
-      "count": 1,
-      "value": 443
-     },
-     {
-      "count": 1,
-      "value": 8777
      }
     ]
    },
@@ -9365,7 +9046,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -9419,6 +9101,7 @@
      0,
      0,
      2,
+     0,
      0,
      0,
      0,
@@ -9609,7 +9292,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -9667,6 +9351,7 @@
      0,
      1,
      1,
+     0,
      0
     ]
    },
@@ -9697,6 +9382,329 @@
      {
       "count": 2,
       "value": 9100
+     }
+    ]
+   },
+   "tracked": true
+  },
+  {
+   "clusters": [],
+   "default_port": 3000,
+   "detection": {
+    "fingerprints": [
+     {
+      "family": "page",
+      "name": "title",
+      "query": "html.title.text:\"pentestswarm\""
+     },
+     {
+      "family": "page",
+      "name": "body",
+      "query": "app.data.text:\"pentestswarm\""
+     }
+    ],
+    "rule": "Two independent families on one IP make it confirmed, one makes it probable.",
+    "strong_families": [],
+    "weak_families": []
+   },
+   "hosts_active": 1,
+   "hosts_confirmed": 0,
+   "hosts_new": 0,
+   "hosts_total": 3,
+   "links": {
+    "hosts": "/api/v1/hosts?agent=pentestswarm",
+    "html": "/agent/pentestswarm",
+    "self": "/api/v1/agents/pentestswarm"
+   },
+   "name": "Pentest-Swarm-AI",
+   "profile": {
+    "capabilities": [
+     "API testing",
+     "web testing",
+     "exploitation"
+    ],
+    "details": [
+     "Pentest Swarm AI is an API and web application tester rewritten in Go in 2026, with a sequential pipeline by default and a \"swarm\" mode. Its 38 tools sit behind a real allow list, with no free shell.",
+     "It does not put its name in the User-Agent, but its probes carry fixed values found nowhere else: a sentinel domain, a DOCTYPE, a template calculation, control identifiers and paths. The best lever is the WAF and the web logs, then the registration logs of the application."
+    ],
+    "first_release": "2024-04",
+    "language": "Go",
+    "license": "AGPL-3.0",
+    "repositories": {
+     "forks": {
+      "checked": "2026-11-28",
+      "read": 100,
+      "updated": [
+       {
+        "created": "2026-09-25",
+        "pushed": "2026-09-25",
+        "repo": "razor-ai/pentest-swarm-ai",
+        "stars": 13,
+        "url": "https://github.com/razor-ai/pentest-swarm-ai"
+       },
+       {
+        "created": "2026-05-02",
+        "pushed": "2026-10-10",
+        "repo": "2233admin/Pentest-Swarm-AI",
+        "stars": 1,
+        "url": "https://github.com/2233admin/Pentest-Swarm-AI"
+       },
+       {
+        "created": "2026-09-27",
+        "pushed": "2026-11-08",
+        "repo": "q-qp-p/Pentest-Swarm-AI",
+        "stars": 1,
+        "url": "https://github.com/q-qp-p/Pentest-Swarm-AI"
+       },
+       {
+        "created": "2026-04-16",
+        "pushed": "2026-10-26",
+        "repo": "tektite-io/Pentest-Swarm-AI",
+        "stars": 1,
+        "url": "https://github.com/tektite-io/Pentest-Swarm-AI"
+       },
+       {
+        "created": "2026-10-11",
+        "pushed": "2026-11-14",
+        "repo": "rapt0r23/Pentest-Swarm-AI",
+        "stars": 1,
+        "url": "https://github.com/rapt0r23/Pentest-Swarm-AI"
+       },
+       {
+        "created": "2026-08-25",
+        "pushed": "2026-10-11",
+        "repo": "mvanhorn/Pentest-Swarm-AI",
+        "stars": 1,
+        "url": "https://github.com/mvanhorn/Pentest-Swarm-AI"
+       },
+       {
+        "created": "2026-09-27",
+        "pushed": "2026-10-27",
+        "repo": "Victorious93/Pentest-Swarm-AI",
+        "stars": 1,
+        "url": "https://github.com/Victorious93/Pentest-Swarm-AI"
+       },
+       {
+        "created": "2026-05-31",
+        "pushed": "2026-07-07",
+        "repo": "ba0f3/Pentest-Swarm-AI",
+        "stars": 0,
+        "url": "https://github.com/ba0f3/Pentest-Swarm-AI"
+       },
+       {
+        "created": "2026-10-18",
+        "pushed": "2026-11-22",
+        "repo": "unifirer/Pentest-Swarm-AI",
+        "stars": 0,
+        "url": "https://github.com/unifirer/Pentest-Swarm-AI"
+       },
+       {
+        "created": "2026-06-02",
+        "pushed": "2026-10-21",
+        "repo": "Keji-Wang/Pentest-Swarm-AI",
+        "stars": 0,
+        "url": "https://github.com/Keji-Wang/Pentest-Swarm-AI"
+       },
+       {
+        "created": "2026-04-24",
+        "pushed": "2026-07-14",
+        "repo": "siwacarn/Pentest-Swarm-AI",
+        "stars": 0,
+        "url": "https://github.com/siwacarn/Pentest-Swarm-AI"
+       },
+       {
+        "created": "2026-09-30",
+        "pushed": "2026-10-17",
+        "repo": "Yi-111-a/Pentest-Swarm-AI",
+        "stars": 0,
+        "url": "https://github.com/Yi-111-a/Pentest-Swarm-AI"
+       },
+       {
+        "created": "2026-05-30",
+        "pushed": "2026-08-02",
+        "repo": "KumaloWilson/Pentest-Swarm-AI",
+        "stars": 0,
+        "url": "https://github.com/KumaloWilson/Pentest-Swarm-AI"
+       }
+      ]
+     }
+    },
+    "traces": {
+     "headers": [
+      "X-Forwarded-For, X-Real-IP, X-Client-IP and X-Originating-IP set to 127.0.0.1 then to 203.0.113.1",
+      "GET with Content-Type: application/json and the body {}"
+     ],
+     "host": [
+      "binary pentestswarm, files ~/.pentestswarm/authorization.json and audit.jsonl",
+      "image ghcr.io/armur-ai/pentestswarm, npm package @armurai/pentestswarm",
+      "since version 0.3.7: read-only API server on port 8080, every interface, no authentication (/api/v1/campaigns, /api/v1/health); it serves the campaigns and their findings"
+     ],
+     "markers": [
+      "evil.pentestswarm.invalid/pstest  (open redirect test, often encoded in a parameter)",
+      "<!DOCTYPE pstest [  (XXE test)",
+      "191*193 inside a template expression, expected answer 36863",
+      "nx_nonexistent_zzq and nx_wrong_zzq  (NoSQL and LDAP control values)"
+     ],
+     "other": [
+      "accounts created as atk_<12 characters> (also atk2_, pwned_) with an address @example.com"
+     ],
+     "outbound": [
+      "User-Agent pentestswarm-cli towards api.github.com",
+      "User-Agent pentestswarm-webhook/1.0 with X-PentestSwarm-Signature",
+      "older webhook sender: User-Agent pentestswarm-webhook/1.0 with X-Autopentest-Event and X-Autopentest-Signature: sha256=<hmac>",
+      "User-Agent pentestswarm-npm when the npm package downloads the binary"
+     ],
+     "paths": [
+      "GET /nx-<16 hex> and /api/nx-<16 hex>, up to 22 within seconds",
+      "/vV9x-nonexistent-9271 in X-Original-URL, X-Rewrite-URL or X-Override-URL",
+      "/zzq9xk3n7t2wq1 and /api/zzq9xk3n7t2wq1"
+     ],
+     "user_agents": [
+      "Go-http-client/1.1 or /2.0 in the default mode (weak)",
+      "swarm mode: Chrome/141.0.0.0 on macOS with Accept-Encoding: gzip alone and no Sec-Fetch-* header"
+     ]
+    }
+   },
+   "repository": "https://github.com/Armur-Ai/Pentest-Swarm-AI",
+   "series": {
+    "days": [
+     "2026-10-21",
+     "2026-10-22",
+     "2026-10-23",
+     "2026-10-24",
+     "2026-10-25",
+     "2026-10-26",
+     "2026-10-27",
+     "2026-10-28",
+     "2026-10-29",
+     "2026-10-30",
+     "2026-10-31",
+     "2026-11-01",
+     "2026-11-02",
+     "2026-11-03",
+     "2026-11-04",
+     "2026-11-05",
+     "2026-11-06",
+     "2026-11-07",
+     "2026-11-08",
+     "2026-11-09",
+     "2026-11-10",
+     "2026-11-11",
+     "2026-11-12",
+     "2026-11-13",
+     "2026-11-14",
+     "2026-11-15",
+     "2026-11-16",
+     "2026-11-17",
+     "2026-11-18",
+     "2026-11-19",
+     "2026-11-20",
+     "2026-11-21",
+     "2026-11-22",
+     "2026-11-23",
+     "2026-11-24",
+     "2026-11-25",
+     "2026-11-26",
+     "2026-11-27",
+     "2026-11-28",
+     "2026-11-29",
+     "2026-11-30",
+     "2026-12-01",
+     "2026-12-02",
+     "2026-12-03",
+     "2026-12-04",
+     "2026-12-05",
+     "2026-12-06",
+     "2026-12-07",
+     "2026-12-08",
+     "2026-12-09",
+     "2026-12-10",
+     "2026-12-11",
+     "2026-12-12",
+     "2026-12-13",
+     "2026-12-14",
+     "2026-12-15",
+     "2026-12-16"
+    ],
+    "hosts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     3,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "slug": "pentestswarm",
+   "summary": "Swarm of LLM agents for penetration testing with a web dashboard.",
+   "top": {
+    "countries": [
+     {
+      "count": 1,
+      "value": "HK"
+     }
+    ],
+    "orgs": [
+     {
+      "count": 1,
+      "value": "Cloudie Limited"
+     }
+    ],
+    "ports": [
+     {
+      "count": 1,
+      "value": 8777
      }
     ]
    },
@@ -9891,7 +9899,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -9949,6 +9958,7 @@
      0,
      0,
      1,
+     0,
      0
     ]
    },
@@ -10169,7 +10179,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -10227,7 +10238,8 @@
      0,
      0,
      1,
-     1
+     1,
+     0
     ]
    },
    "slug": "airecon",
@@ -10393,7 +10405,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -10451,7 +10464,8 @@
      0,
      0,
      0,
-     1
+     1,
+     0
     ]
    },
    "slug": "wormxgpt",
@@ -10642,7 +10656,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -10700,6 +10715,7 @@
      0,
      0,
      0,
+     1,
      0
     ]
    },
@@ -10726,6 +10742,10 @@
      {
       "count": 1,
       "value": 443
+     },
+     {
+      "count": 1,
+      "value": 8443
      }
     ]
    },
@@ -10956,7 +10976,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -11014,7 +11035,8 @@
      0,
      0,
      0,
-     1
+     1,
+     0
     ]
    },
    "slug": "t3mp3st",
@@ -11207,7 +11229,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -11265,7 +11288,8 @@
      0,
      1,
      0,
-     0
+     0,
+     1
     ]
    },
    "slug": "sapper-v2",
@@ -11287,6 +11311,238 @@
      {
       "count": 1,
       "value": 2333
+     }
+    ]
+   },
+   "tracked": true
+  },
+  {
+   "clusters": [],
+   "default_port": 9400,
+   "detection": {
+    "fingerprints": [
+     {
+      "family": "title",
+      "name": "title",
+      "query": "html.title.text:\"ARTEX-CC\""
+     },
+     {
+      "family": "favicon",
+      "name": "icon_svg",
+      "query": "favicon.data.md5:eddd4f1af798717d69460adc5084a8f9"
+     },
+     {
+      "family": "favicon",
+      "name": "icon_touch",
+      "query": "favicon.data.md5:317c4c1d070cd9aa15ff7723fb7631eb"
+     },
+     {
+      "family": "cert",
+      "name": "cert_ca_issuer",
+      "query": "cert.issuer.cn:\"artex CA\""
+     },
+     {
+      "family": "cert",
+      "name": "cert_ca_subject",
+      "query": "cert.subject.cn:\"artex CA\""
+     }
+    ],
+    "rule": "Two independent families on one IP make it confirmed, one makes it probable.",
+    "strong_families": [],
+    "weak_families": []
+   },
+   "hosts_active": 1,
+   "hosts_confirmed": 1,
+   "hosts_new": 1,
+   "hosts_total": 2,
+   "links": {
+    "hosts": "/api/v1/hosts?agent=artex-cc",
+    "html": "/agent/artex-cc",
+    "self": "/api/v1/agents/artex-cc"
+   },
+   "name": "ARTEX-CC",
+   "profile": {
+    "capabilities": [
+     "reconnaissance",
+     "web testing",
+     "interception proxy",
+     "reporting"
+    ],
+    "details": [
+     "ARTEX-CC exposes the data model of ARTEX (asset and exploration graph, findings, credentials, coverage, recorded traffic, report) as some 65 MCP tools. The reasoning comes from the client, typically a coding assistant used with its ordinary subscription: no API key, no agent loop in the tool. It reuses the recording proxy, the rate governor, the report generator and the database schema of ARTEX, not its agent engine.",
+     "What reaches a target: a small HTTP and TLS probe, replayed requests, and above all the shell commands the assistant asks the tool to run and keep as evidence. A documented hands-free mode re-runs the engagement on a timer, with several sessions sharing the work. Scope is checked by the tools that touch a target, but an engagement with no scope line allows every target.",
+     "Its MCP endpoint, web dashboard and API share port 9400, bound to the loopback address by default; off loopback they require a token and a password, but the dashboard still serves its page title and icon. It is tracked on that title, those icons and the name of its proxy certificate authority. No instance had been seen online when tracking started (27 November 2026, six days after its first release); the first exposed dashboard was seen on 28 November 2026. An empty list here means none was found, not that none exists."
+    ],
+    "first_release": "2026-11",
+    "language": "Go, TypeScript",
+    "license": "AGPL-3.0",
+    "repositories": {
+     "forks": {
+      "checked": "2026-11-28",
+      "read": 86,
+      "updated": [
+       {
+        "created": "2026-11-27",
+        "pushed": "2026-11-28",
+        "repo": "ya3raj/ARTEX-CC",
+        "stars": 0,
+        "url": "https://github.com/ya3raj/ARTEX-CC"
+       }
+      ]
+     }
+    },
+    "traces": {
+     "behaviour": [
+      "default signatures of the scanners the assistant launches (nmap, nuclei, ffuf and others), then replayed requests with variations; possibly on a regular timer"
+     ],
+     "host": [
+      "binary artex-cc, PostgreSQL database ccartex, file .artex.json, directory ~/.artex/plugins; ports 9400 and 8788; local certificate authority named artex CA"
+     ],
+     "user_agents": [
+      "Mozilla/5.0 (compatible; enricher/1.0)  (HTTP probe of its enrichment tools, one GET per service)"
+     ]
+    }
+   },
+   "repository": "https://github.com/SREsAreHumanToo/ARTEX-CC",
+   "series": {
+    "days": [
+     "2026-10-21",
+     "2026-10-22",
+     "2026-10-23",
+     "2026-10-24",
+     "2026-10-25",
+     "2026-10-26",
+     "2026-10-27",
+     "2026-10-28",
+     "2026-10-29",
+     "2026-10-30",
+     "2026-10-31",
+     "2026-11-01",
+     "2026-11-02",
+     "2026-11-03",
+     "2026-11-04",
+     "2026-11-05",
+     "2026-11-06",
+     "2026-11-07",
+     "2026-11-08",
+     "2026-11-09",
+     "2026-11-10",
+     "2026-11-11",
+     "2026-11-12",
+     "2026-11-13",
+     "2026-11-14",
+     "2026-11-15",
+     "2026-11-16",
+     "2026-11-17",
+     "2026-11-18",
+     "2026-11-19",
+     "2026-11-20",
+     "2026-11-21",
+     "2026-11-22",
+     "2026-11-23",
+     "2026-11-24",
+     "2026-11-25",
+     "2026-11-26",
+     "2026-11-27",
+     "2026-11-28",
+     "2026-11-29",
+     "2026-11-30",
+     "2026-12-01",
+     "2026-12-02",
+     "2026-12-03",
+     "2026-12-04",
+     "2026-12-05",
+     "2026-12-06",
+     "2026-12-07",
+     "2026-12-08",
+     "2026-12-09",
+     "2026-12-10",
+     "2026-12-11",
+     "2026-12-12",
+     "2026-12-13",
+     "2026-12-14",
+     "2026-12-15",
+     "2026-12-16"
+    ],
+    "hosts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0
+    ]
+   },
+   "slug": "artex-cc",
+   "summary": "MCP server derived from ARTEX that gives a coding assistant the tools and the memory of a penetration test; it carries no model of its own.",
+   "top": {
+    "countries": [
+     {
+      "count": 1,
+      "value": "SE"
+     }
+    ],
+    "orgs": [
+     {
+      "count": 1,
+      "value": "Amazon.com, Inc."
+     }
+    ],
+    "ports": [
+     {
+      "count": 1,
+      "value": 9400
      }
     ]
    },
@@ -11412,7 +11668,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -11470,6 +11727,7 @@
      0,
      0,
      1,
+     0,
      0
     ]
    },
@@ -11492,6 +11750,204 @@
      {
       "count": 1,
       "value": 3001
+     }
+    ]
+   },
+   "tracked": true
+  },
+  {
+   "clusters": [],
+   "default_port": 20000,
+   "detection": {
+    "fingerprints": [
+     {
+      "family": "title",
+      "name": "title",
+      "query": "html.title.raw:\"\u767b\u5f55 \u00b7 AiScan-N Web\""
+     }
+    ],
+    "rule": "Two independent families on one IP make it confirmed, one makes it probable.",
+    "strong_families": [],
+    "weak_families": []
+   },
+   "hosts_active": 1,
+   "hosts_confirmed": 0,
+   "hosts_new": 1,
+   "hosts_total": 2,
+   "links": {
+    "hosts": "/api/v1/hosts?agent=aiscan-n",
+    "html": "/agent/aiscan-n",
+    "self": "/api/v1/agents/aiscan-n"
+   },
+   "name": "AiScan-N",
+   "profile": {
+    "capabilities": [
+     "reconnaissance",
+     "web testing",
+     "credential attacks",
+     "mobile",
+     "lateral movement",
+     "reporting"
+    ],
+    "details": [
+     "AiScan-N is distributed as compiled binaries only; no source code is published. A chat agent drives fscan, nmap, sqlmap and dirsearch, queries Internet mapping engines, and controls hosts over SSH or through a terminal agent it deploys. Built-in MCP servers reach SSH, Burp, IDA, Android and iOS, and its own MCP server lets another AI client drive it. It works with any OpenAI-compatible or local model, and calls the vendor API at api.secnn.com.",
+     "It sends no User-Agent of its own: requests carry common browser strings or those of the tools it runs. The web console listens on port 20000 behind a password and the MCP server on port 10000. Older binaries, removed from the repository in August 2026, were read without running them; the behaviour of version 3 is known from its documentation only."
+    ],
+    "first_release": "2025-10",
+    "language": "Python (Nuitka)",
+    "license": "proprietary",
+    "traces": {
+     "host": [
+      "AiScan-N and AiScan-N-Server binaries; --mcp-token option"
+     ],
+     "outbound": [
+      "api.secnn.com and license.secnn.com"
+     ],
+     "ports": [
+      "20000 (web console), 10000 (MCP server)"
+     ]
+    }
+   },
+   "repository": "https://github.com/SecNN/AiScan-N",
+   "series": {
+    "days": [
+     "2026-10-21",
+     "2026-10-22",
+     "2026-10-23",
+     "2026-10-24",
+     "2026-10-25",
+     "2026-10-26",
+     "2026-10-27",
+     "2026-10-28",
+     "2026-10-29",
+     "2026-10-30",
+     "2026-10-31",
+     "2026-11-01",
+     "2026-11-02",
+     "2026-11-03",
+     "2026-11-04",
+     "2026-11-05",
+     "2026-11-06",
+     "2026-11-07",
+     "2026-11-08",
+     "2026-11-09",
+     "2026-11-10",
+     "2026-11-11",
+     "2026-11-12",
+     "2026-11-13",
+     "2026-11-14",
+     "2026-11-15",
+     "2026-11-16",
+     "2026-11-17",
+     "2026-11-18",
+     "2026-11-19",
+     "2026-11-20",
+     "2026-11-21",
+     "2026-11-22",
+     "2026-11-23",
+     "2026-11-24",
+     "2026-11-25",
+     "2026-11-26",
+     "2026-11-27",
+     "2026-11-28",
+     "2026-11-29",
+     "2026-11-30",
+     "2026-12-01",
+     "2026-12-02",
+     "2026-12-03",
+     "2026-12-04",
+     "2026-12-05",
+     "2026-12-06",
+     "2026-12-07",
+     "2026-12-08",
+     "2026-12-09",
+     "2026-12-10",
+     "2026-12-11",
+     "2026-12-12",
+     "2026-12-13",
+     "2026-12-14",
+     "2026-12-15",
+     "2026-12-16"
+    ],
+    "hosts": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   "slug": "aiscan-n",
+   "summary": "Closed-source AI pentest assistant with a web console and an MCP server: network scanning, web testing, brute force, mobile app analysis and remote host control.",
+   "top": {
+    "countries": [
+     {
+      "count": 1,
+      "value": "KR"
+     }
+    ],
+    "orgs": [
+     {
+      "count": 1,
+      "value": "Tencent Building, Kejizhongyi Avenue"
+     }
+    ],
+    "ports": [
+     {
+      "count": 1,
+      "value": 20000
      }
     ]
    },
@@ -11626,7 +12082,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -11681,6 +12138,7 @@
      0,
      0,
      1,
+     0,
      0,
      0,
      0,
@@ -11968,7 +12426,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -12026,226 +12485,12 @@
      0,
      0,
      0,
+     0,
      0
     ]
    },
    "slug": "open-kritt",
    "summary": "Self-hosted platform that orchestrates agents to find and validate vulnerabilities in source code.",
-   "top": {
-    "countries": [],
-    "orgs": [],
-    "ports": []
-   },
-   "tracked": true
-  },
-  {
-   "clusters": [],
-   "default_port": 9400,
-   "detection": {
-    "fingerprints": [
-     {
-      "family": "title",
-      "name": "title",
-      "query": "html.title.text:\"ARTEX-CC\""
-     },
-     {
-      "family": "favicon",
-      "name": "icon_svg",
-      "query": "favicon.data.md5:eddd4f1af798717d69460adc5084a8f9"
-     },
-     {
-      "family": "favicon",
-      "name": "icon_touch",
-      "query": "favicon.data.md5:317c4c1d070cd9aa15ff7723fb7631eb"
-     },
-     {
-      "family": "cert",
-      "name": "cert_ca_issuer",
-      "query": "cert.issuer.cn:\"artex CA\""
-     },
-     {
-      "family": "cert",
-      "name": "cert_ca_subject",
-      "query": "cert.subject.cn:\"artex CA\""
-     }
-    ],
-    "rule": "Two independent families on one IP make it confirmed, one makes it probable.",
-    "strong_families": [],
-    "weak_families": []
-   },
-   "hosts_active": 0,
-   "hosts_confirmed": 0,
-   "hosts_new": 0,
-   "hosts_total": 1,
-   "links": {
-    "hosts": "/api/v1/hosts?agent=artex-cc",
-    "html": "/agent/artex-cc",
-    "self": "/api/v1/agents/artex-cc"
-   },
-   "name": "ARTEX-CC",
-   "profile": {
-    "capabilities": [
-     "reconnaissance",
-     "web testing",
-     "interception proxy",
-     "reporting"
-    ],
-    "details": [
-     "ARTEX-CC exposes the data model of ARTEX (asset and exploration graph, findings, credentials, coverage, recorded traffic, report) as some 65 MCP tools. The reasoning comes from the client, typically a coding assistant used with its ordinary subscription: no API key, no agent loop in the tool. It reuses the recording proxy, the rate governor, the report generator and the database schema of ARTEX, not its agent engine.",
-     "What reaches a target: a small HTTP and TLS probe, replayed requests, and above all the shell commands the assistant asks the tool to run and keep as evidence. A documented hands-free mode re-runs the engagement on a timer, with several sessions sharing the work. Scope is checked by the tools that touch a target, but an engagement with no scope line allows every target.",
-     "Its MCP endpoint, web dashboard and API share port 9400, bound to the loopback address by default; off loopback they require a token and a password, but the dashboard still serves its page title and icon. It is tracked on that title, those icons and the name of its proxy certificate authority. No instance had been seen online when tracking started (27 November 2026, six days after its first release); the first exposed dashboard was seen on 28 November 2026. An empty list here means none was found, not that none exists."
-    ],
-    "first_release": "2026-11",
-    "language": "Go, TypeScript",
-    "license": "AGPL-3.0",
-    "repositories": {
-     "forks": {
-      "checked": "2026-11-28",
-      "read": 86,
-      "updated": [
-       {
-        "created": "2026-11-27",
-        "pushed": "2026-11-28",
-        "repo": "ya3raj/ARTEX-CC",
-        "stars": 0,
-        "url": "https://github.com/ya3raj/ARTEX-CC"
-       }
-      ]
-     }
-    },
-    "traces": {
-     "behaviour": [
-      "default signatures of the scanners the assistant launches (nmap, nuclei, ffuf and others), then replayed requests with variations; possibly on a regular timer"
-     ],
-     "host": [
-      "binary artex-cc, PostgreSQL database ccartex, file .artex.json, directory ~/.artex/plugins; ports 9400 and 8788; local certificate authority named artex CA"
-     ],
-     "user_agents": [
-      "Mozilla/5.0 (compatible; enricher/1.0)  (HTTP probe of its enrichment tools, one GET per service)"
-     ]
-    }
-   },
-   "repository": "https://github.com/SREsAreHumanToo/ARTEX-CC",
-   "series": {
-    "days": [
-     "2026-10-21",
-     "2026-10-22",
-     "2026-10-23",
-     "2026-10-24",
-     "2026-10-25",
-     "2026-10-26",
-     "2026-10-27",
-     "2026-10-28",
-     "2026-10-29",
-     "2026-10-30",
-     "2026-10-31",
-     "2026-11-01",
-     "2026-11-02",
-     "2026-11-03",
-     "2026-11-04",
-     "2026-11-05",
-     "2026-11-06",
-     "2026-11-07",
-     "2026-11-08",
-     "2026-11-09",
-     "2026-11-10",
-     "2026-11-11",
-     "2026-11-12",
-     "2026-11-13",
-     "2026-11-14",
-     "2026-11-15",
-     "2026-11-16",
-     "2026-11-17",
-     "2026-11-18",
-     "2026-11-19",
-     "2026-11-20",
-     "2026-11-21",
-     "2026-11-22",
-     "2026-11-23",
-     "2026-11-24",
-     "2026-11-25",
-     "2026-11-26",
-     "2026-11-27",
-     "2026-11-28",
-     "2026-11-29",
-     "2026-11-30",
-     "2026-12-01",
-     "2026-12-02",
-     "2026-12-03",
-     "2026-12-04",
-     "2026-12-05",
-     "2026-12-06",
-     "2026-12-07",
-     "2026-12-08",
-     "2026-12-09",
-     "2026-12-10",
-     "2026-12-11",
-     "2026-12-12",
-     "2026-12-13",
-     "2026-12-14",
-     "2026-12-15"
-    ],
-    "hosts": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     1,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "slug": "artex-cc",
-   "summary": "MCP server derived from ARTEX that gives a coding assistant the tools and the memory of a penetration test; it carries no model of its own.",
    "top": {
     "countries": [],
     "orgs": [],
@@ -12463,9 +12708,11 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
+     0,
      0,
      0,
      0,
@@ -12647,9 +12894,11 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
+     0,
      0,
      0,
      0,
@@ -12710,187 +12959,6 @@
    },
    "slug": "jiutouniao",
    "summary": "Chinese platform that runs a penetration test in eight phases, each driven by its own set of instructions; an automatic arbiter approves risky actions by default.",
-   "top": {
-    "countries": [],
-    "orgs": [],
-    "ports": []
-   },
-   "tracked": true
-  },
-  {
-   "clusters": [],
-   "default_port": 20000,
-   "detection": {
-    "fingerprints": [
-     {
-      "family": "title",
-      "name": "title",
-      "query": "html.title.raw:\"\u767b\u5f55 \u00b7 AiScan-N Web\""
-     }
-    ],
-    "rule": "Two independent families on one IP make it confirmed, one makes it probable.",
-    "strong_families": [],
-    "weak_families": []
-   },
-   "hosts_active": 0,
-   "hosts_confirmed": 0,
-   "hosts_new": 0,
-   "hosts_total": 1,
-   "links": {
-    "hosts": "/api/v1/hosts?agent=aiscan-n",
-    "html": "/agent/aiscan-n",
-    "self": "/api/v1/agents/aiscan-n"
-   },
-   "name": "AiScan-N",
-   "profile": {
-    "capabilities": [
-     "reconnaissance",
-     "web testing",
-     "credential attacks",
-     "mobile",
-     "lateral movement",
-     "reporting"
-    ],
-    "details": [
-     "AiScan-N is distributed as compiled binaries only; no source code is published. A chat agent drives fscan, nmap, sqlmap and dirsearch, queries Internet mapping engines, and controls hosts over SSH or through a terminal agent it deploys. Built-in MCP servers reach SSH, Burp, IDA, Android and iOS, and its own MCP server lets another AI client drive it. It works with any OpenAI-compatible or local model, and calls the vendor API at api.secnn.com.",
-     "It sends no User-Agent of its own: requests carry common browser strings or those of the tools it runs. The web console listens on port 20000 behind a password and the MCP server on port 10000. Older binaries, removed from the repository in August 2026, were read without running them; the behaviour of version 3 is known from its documentation only."
-    ],
-    "first_release": "2025-10",
-    "language": "Python (Nuitka)",
-    "license": "proprietary",
-    "traces": {
-     "host": [
-      "AiScan-N and AiScan-N-Server binaries; --mcp-token option"
-     ],
-     "outbound": [
-      "api.secnn.com and license.secnn.com"
-     ],
-     "ports": [
-      "20000 (web console), 10000 (MCP server)"
-     ]
-    }
-   },
-   "repository": "https://github.com/SecNN/AiScan-N",
-   "series": {
-    "days": [
-     "2026-10-21",
-     "2026-10-22",
-     "2026-10-23",
-     "2026-10-24",
-     "2026-10-25",
-     "2026-10-26",
-     "2026-10-27",
-     "2026-10-28",
-     "2026-10-29",
-     "2026-10-30",
-     "2026-10-31",
-     "2026-11-01",
-     "2026-11-02",
-     "2026-11-03",
-     "2026-11-04",
-     "2026-11-05",
-     "2026-11-06",
-     "2026-11-07",
-     "2026-11-08",
-     "2026-11-09",
-     "2026-11-10",
-     "2026-11-11",
-     "2026-11-12",
-     "2026-11-13",
-     "2026-11-14",
-     "2026-11-15",
-     "2026-11-16",
-     "2026-11-17",
-     "2026-11-18",
-     "2026-11-19",
-     "2026-11-20",
-     "2026-11-21",
-     "2026-11-22",
-     "2026-11-23",
-     "2026-11-24",
-     "2026-11-25",
-     "2026-11-26",
-     "2026-11-27",
-     "2026-11-28",
-     "2026-11-29",
-     "2026-11-30",
-     "2026-12-01",
-     "2026-12-02",
-     "2026-12-03",
-     "2026-12-04",
-     "2026-12-05",
-     "2026-12-06",
-     "2026-12-07",
-     "2026-12-08",
-     "2026-12-09",
-     "2026-12-10",
-     "2026-12-11",
-     "2026-12-12",
-     "2026-12-13",
-     "2026-12-14",
-     "2026-12-15"
-    ],
-    "hosts": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     1,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     1,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     1,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     1,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   "slug": "aiscan-n",
-   "summary": "Closed-source AI pentest assistant with a web console and an MCP server: network scanning, web testing, brute force, mobile app analysis and remote host control.",
    "top": {
     "countries": [],
     "orgs": [],
@@ -13015,7 +13083,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -13057,6 +13126,7 @@
      0,
      0,
      1,
+     0,
      0,
      0,
      0,
@@ -13207,7 +13277,8 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "hosts": [
      0,
@@ -13252,6 +13323,7 @@
      0,
      1,
      1,
+     0,
      0,
      0,
      0,

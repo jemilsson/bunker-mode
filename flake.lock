@@ -39,17 +39,17 @@
     "c2intel": {
       "flake": false,
       "locked": {
-        "lastModified": 1797369556,
-        "narHash": "sha256-74R5JU8S18Dkz5kE9uJR3MZUqSbFI/hs2KZyoRTh0I4=",
+        "lastModified": 1797427459,
+        "narHash": "sha256-G8P7KzdtfduiTSrTpv0h4BL/h+5WB2SwF6+EXYG1ljw=",
         "owner": "drb-ra",
         "repo": "C2IntelFeeds",
-        "rev": "b4a40ca2bd23ac905ec42f331f4a8dc27cb6d178",
+        "rev": "87ad5f97bee0e696498e8f9283de907f2e8eae1f",
         "type": "github"
       },
       "original": {
         "owner": "drb-ra",
         "repo": "C2IntelFeeds",
-        "rev": "b4a40ca2bd23ac905ec42f331f4a8dc27cb6d178",
+        "rev": "87ad5f97bee0e696498e8f9283de907f2e8eae1f",
         "type": "github"
       }
     },
@@ -210,17 +210,17 @@
     "ipsum": {
       "flake": false,
       "locked": {
-        "lastModified": 1797300259,
-        "narHash": "sha256-4LFaTwQrqPzJIld4duLSUZ4zsPcH55y+tFLbbIov5uc=",
+        "lastModified": 1797386630,
+        "narHash": "sha256-OYSHdW6UteTkp9TCyrZLiKD0HFvoc1/IASYYmb3EtT8=",
         "owner": "stamparm",
         "repo": "ipsum",
-        "rev": "39d85a521eb4571e5fa3a05d63326b504086460c",
+        "rev": "a1c5e4ae9a9bd70471e22f4669dd6f1d4122a043",
         "type": "github"
       },
       "original": {
         "owner": "stamparm",
         "repo": "ipsum",
-        "rev": "39d85a521eb4571e5fa3a05d63326b504086460c",
+        "rev": "a1c5e4ae9a9bd70471e22f4669dd6f1d4122a043",
         "type": "github"
       }
     },
@@ -390,17 +390,17 @@
     "ua-awesome": {
       "flake": false,
       "locked": {
-        "lastModified": 1797373991,
-        "narHash": "sha256-+Ig1kKcawGJv9K40EpyGKvkHMO5Dd3ZGU0noLh20AyM=",
+        "lastModified": 1797430770,
+        "narHash": "sha256-jLybp6EsV+qbe9HjGukxosfsumaJZTW63+gqrxRugl8=",
         "owner": "mthcht",
         "repo": "awesome-lists",
-        "rev": "505914f97c9bbeccf5120f02d8009a40d047a467",
+        "rev": "3d222e010ce80cef76a555a65a9f16add523778b",
         "type": "github"
       },
       "original": {
         "owner": "mthcht",
         "repo": "awesome-lists",
-        "rev": "505914f97c9bbeccf5120f02d8009a40d047a467",
+        "rev": "3d222e010ce80cef76a555a65a9f16add523778b",
         "type": "github"
       }
     },
