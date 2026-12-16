@@ -47,7 +47,7 @@
     };
     ipsum = {
       flake = false;
-      url = "github:stamparm/ipsum/39d85a521eb4571e5fa3a05d63326b504086460c";
+      url = "github:stamparm/ipsum/a1c5e4ae9a9bd70471e22f4669dd6f1d4122a043";
     };
     maltrail = {
       flake = false;
@@ -55,7 +55,7 @@
     };
     c2intel = {
       flake = false;
-      url = "github:drb-ra/C2IntelFeeds/b4a40ca2bd23ac905ec42f331f4a8dc27cb6d178";
+      url = "github:drb-ra/C2IntelFeeds/87ad5f97bee0e696498e8f9283de907f2e8eae1f";
     };
     threatview-ip = {
       flake = false;
@@ -83,7 +83,7 @@
     };
     ua-awesome = {
       flake = false;
-      url = "github:mthcht/awesome-lists/505914f97c9bbeccf5120f02d8009a40d047a467";
+      url = "github:mthcht/awesome-lists/3d222e010ce80cef76a555a65a9f16add523778b";
     };
     coreruleset = {
       flake = false;
