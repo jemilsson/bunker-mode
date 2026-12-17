@@ -15,7 +15,6 @@ import json
 import re
 import subprocess
 import sys
-import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -79,14 +78,18 @@ def sync(
                 "value": d["value"],
             }
         )
-    with tempfile.TemporaryDirectory() as tmp:
-        for i, batch in enumerate(rows.values()):
-            path = Path(tmp) / f"{i}.json"
-            path.write_text(json.dumps(batch))
-            # check=True: a failed import fails the unit, state stays.
-            subprocess.run(
-                ["cscli", "decisions", "import", "-i", str(path)], check=True, timeout=60
-            )
+    for batch in rows.values():
+        # JSON on stdin, no temp file: the system cscli wrapper re-execs
+        # as the crowdsec user via sudo, which cannot open a file in a
+        # root-only dir. check=True: a failed import fails the unit,
+        # state stays.
+        subprocess.run(
+            ["cscli", "decisions", "import", "-i", "-", "--format", "json"],
+            input=json.dumps(batch),
+            text=True,
+            check=True,
+            timeout=60,
+        )
     state_path.write_text(json.dumps(current))
     print(f"{name}: {sum(map(len, rows.values()))} imported, {len(current)} tracked")
     return 0
