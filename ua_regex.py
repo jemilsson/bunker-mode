@@ -76,7 +76,10 @@ def render_caddy(regex_text: str, honeypot_upstream: str = "") -> str:
         "# Source: ua-offensive.regex. Do not edit.",
     ]
     for i, c in enumerate(chunks):
-        lines.append(f"@bunker_bad_ua_{i} header_regexp User-Agent (?i:{c})")
+        # Backtick-quoted: the Caddyfile splits unquoted args on spaces
+        # (the pattern holds "\ "); backticks keep backslashes raw.
+        pat = f"(?i:{c})".replace("`", "\\x60")
+        lines.append(f"@bunker_bad_ua_{i} header_regexp User-Agent `{pat}`")
     for i in range(len(chunks)):
         lines.append(f"handle @bunker_bad_ua_{i} {{")
         if honeypot_upstream:
