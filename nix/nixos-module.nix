@@ -576,12 +576,14 @@ let
         set never_ban4 {
           type ipv4_addr
           flags interval
+          auto-merge
           elements = { ${neverBan4Text} }
         }
 
         set never_ban6 {
           type ipv6_addr
           flags interval
+          auto-merge
           elements = { ${neverBan6Text} }
         }
       '';
@@ -910,12 +912,14 @@ let
       set never_ban4_inet {
         type ipv4_addr
         flags interval
+        auto-merge
         elements = { ${neverBan4Text} }
       }
 
       set never_ban6_inet {
         type ipv6_addr
         flags interval
+        auto-merge
         elements = { ${neverBan6Text} }
       }
 
@@ -3488,9 +3492,10 @@ in
         description = "Extra IPv6 counterpart of neverBan4.";
       };
       extraOpenUDPPorts = lib.mkOption {
-        type = lib.types.listOf lib.types.port;
+        type = lib.types.listOf (lib.types.either lib.types.port (lib.types.strMatching "[0-9]+-[0-9]+"));
         default = [ ];
-        description = "UDP ports served by something the module cannot see; exempt from the silent-closed drop.";
+        example = [ 5060 "16384-32768" ];
+        description = "UDP ports or \"from-to\" ranges served by something the module cannot see; exempt from the silent-closed drop. A range renders as one nft interval element.";
       };
       hardening = lib.mkOption {
         type = lib.types.bool;
