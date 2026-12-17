@@ -4150,6 +4150,53 @@ in
           IPv6 /64 ban element can cover a fleet peer.
         '';
       };
+      syncScript = lib.mkOption {
+        type = lib.types.path;
+        default = ../lapi_sync.py;
+        internal = true;
+        description = "The sync script; tests substitute a stub because they load this file outside the repo.";
+      };
+      syncInterval = lib.mkOption {
+        type = lib.types.str;
+        default = "60s";
+        description = "How often syncFrom polls (systemd time span).";
+      };
+      syncFrom = lib.mkOption {
+        default = [ ];
+        description = ''
+          Other LAPI hubs whose local bans this server imports.
+          A timer polls each hub's /v1/decisions with a bouncer
+          key (read-only), keeps decisions that hub made itself
+          (origin crowdsec or cscli, never CAPI, lists or earlier
+          imports, so two hubs never ping-pong) and imports them
+          with `cscli decisions import`: same value, scope, type
+          and remaining duration, reason tagged `sync/<name>`.
+          Peers and allowlists still win at the firewall.
+          Requires role = "server". Register the bouncer key on
+          the remote hub (`cscli bouncers add`) and put it in
+          `apiKeyFile` (outside /nix/store). A failed poll or
+          import fails the unit.
+        '';
+        type = lib.types.listOf (
+          lib.types.submodule {
+            options = {
+              name = lib.mkOption {
+                type = lib.types.strMatching "[a-zA-Z0-9_-]+";
+                description = "Source hub name; tags the reason and names the unit and state file.";
+              };
+              url = lib.mkOption {
+                type = lib.types.str;
+                example = "http://[fdb0:331::48]:8089";
+                description = "Remote hub LAPI URL.";
+              };
+              apiKeyFile = lib.mkOption {
+                type = lib.types.str;
+                description = "Path to a file holding the remote bouncer API key.";
+              };
+            };
+          }
+        );
+      };
     };
 
     sshPasswordBan = {
@@ -4628,6 +4675,13 @@ in
           interface address. The shared LAPI binds a private
           (RFC1918, CGNAT, ULA, link-local, or loopback) address
           only, never 0.0.0.0, ::, or a public address.
+        '';
+      }
+      {
+        assertion = cfg.crowdsecLapi.syncFrom == [ ] || cfg.crowdsecLapi.role == "server";
+        message = ''
+          services.bunker-mode.crowdsecLapi.syncFrom requires
+          role = "server": the sync imports into the local LAPI.
         '';
       }
       {
@@ -5114,6 +5168,42 @@ in
             fi
           ''
         );
+      };
+    };
+
+    # Hub sync: import other hubs' locally made bans (see
+    # crowdsecLapi.syncFrom). Logic and tests in lapi_sync.py.
+    # One unit walks all hubs; any failure fails the unit after
+    # the remaining hubs ran.
+    systemd.timers.bunker-mode-lapi-sync = lib.mkIf (cfg.crowdsecLapi.syncFrom != [ ]) {
+      description = "Poll peer LAPI hubs";
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "1m";
+        OnUnitActiveSec = cfg.crowdsecLapi.syncInterval;
+        Unit = "bunker-mode-lapi-sync.service";
+      };
+    };
+
+    systemd.services.bunker-mode-lapi-sync = lib.mkIf (cfg.crowdsecLapi.syncFrom != [ ]) {
+      description = "Import bans from peer LAPI hubs";
+      after = [ "crowdsec.service" ];
+      wants = [ "crowdsec.service" ];
+      # cscli via the system wrapper (see scan-export above).
+      path = [ "/run/current-system/sw" ];
+      serviceConfig = {
+        Type = "oneshot";
+        StateDirectory = "bunker-mode";
+        ExecStart = pkgs.writeShellScript "bunker-mode-lapi-sync" ''
+          rc=0
+          ${lib.concatMapStringsSep "\n" (h: ''
+            ${pkgs.python3}/bin/python3 -I ${cfg.crowdsecLapi.syncScript} \
+              --name ${lib.escapeShellArg h.name} --url ${lib.escapeShellArg h.url} \
+              --key-file ${lib.escapeShellArg h.apiKeyFile} \
+              --state /var/lib/bunker-mode/lapi-sync-${h.name}.json || rc=1
+          '') cfg.crowdsecLapi.syncFrom}
+          exit $rc
+        '';
       };
     };
 

@@ -465,6 +465,38 @@ let
     lapiLocalPort.services.crowdsec.settings.config.api.server.listen_uri == "127.0.0.1:8089"
     && lapiLocalPort.services.crowdsec-firewall-bouncer.settings.api_url == "http://127.0.0.1:8089";
 
+  # Hub sync: unit and timer render per syncFrom; non-server refused.
+  syncOk = mustPass "lapi-sync" {
+    services.bunker-mode.crowdsec.enable = true;
+    services.bunker-mode.crowdsecLapi = {
+      role = "server";
+      lapi.listen = "10.0.0.15";
+      syncScript = builtins.toFile "lapi_sync.py" "";
+      syncFrom = [
+        { name = "s3c48"; url = "http://[fdb0:331::48]:8089"; apiKeyFile = "/var/lib/crowdsec/lapi/s3c48-key"; }
+      ];
+    };
+  };
+  syncExec = toString syncOk.systemd.services.bunker-mode-lapi-sync.serviceConfig.ExecStart;
+  syncUnitOk =
+    syncOk.systemd.timers.bunker-mode-lapi-sync.timerConfig.OnUnitActiveSec == "60s"
+    && syncOk.systemd.services.bunker-mode-lapi-sync.serviceConfig.Type == "oneshot"
+    && builtins.match ".*bunker-mode-lapi-sync" syncExec != null;
+  # Assertions are not forced by evaluating config alone; read them.
+  syncAgentRefused = lib.any (a: !a.assertion && lib.hasInfix "syncFrom requires" a.message)
+    (eval {
+      services.bunker-mode.crowdsecLapi = {
+        role = "agent";
+        lapi.url = "http://10.0.0.15:8089";
+        syncFrom = [
+          { name = "x"; url = "http://10.0.0.1:8089"; apiKeyFile = "/var/lib/k"; }
+        ];
+      };
+    }).config.assertions;
+  syncOffOk =
+    !(lapiLocalPort.systemd.services ? bunker-mode-lapi-sync)
+    && !(lapiLocalPort.systemd.timers ? bunker-mode-lapi-sync);
+
   # Case 9: CrowdSec metrics and bouncer prometheus render on
   # localhost, and the /64 exporter timer exists with the v6 set.
   csCfg = mustPass "crowdsec-stats" {
@@ -939,7 +971,7 @@ let
     sshBan = sshBanOk.services.openssh.settings.PasswordAuthentication == false;
     honeypot = hpOk && hp6Ok;
     tripwire = tripwireOk;
-    lapi = lapiOkPeers && lapiLocalPortOk;
+    lapi = lapiOkPeers && lapiLocalPortOk && syncUnitOk && syncOffOk && syncAgentRefused;
     stats = csStatsOk && bouncerStatsOk && cs6TimerOk && cs6SetOk;
     packages = pkgsOk;
     caddy = caddyAbortOk && caddyMatcherOk && caddyHpOk && caddyHpNormOk && corazaOk;
