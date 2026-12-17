@@ -47,15 +47,15 @@
     };
     ipsum = {
       flake = false;
-      url = "github:stamparm/ipsum/a1c5e4ae9a9bd70471e22f4669dd6f1d4122a043";
+      url = "github:stamparm/ipsum/200fa1557965a53aa52a5a062cb5e0a9a6bd73d9";
     };
     maltrail = {
       flake = false;
-      url = "github:stamparm/maltrail/f4aba71083ab98209d13bdf60664568dae9e515e";
+      url = "github:stamparm/maltrail/680901942395c452067f85e8da20a0834e4338e9";
     };
     c2intel = {
       flake = false;
-      url = "github:drb-ra/C2IntelFeeds/87ad5f97bee0e696498e8f9283de907f2e8eae1f";
+      url = "github:drb-ra/C2IntelFeeds/ba9f4828fc6cb75e17105b5c2102f539bf2ca51d";
     };
     threatview-ip = {
       flake = false;
@@ -83,7 +83,7 @@
     };
     ua-awesome = {
       flake = false;
-      url = "github:mthcht/awesome-lists/3d222e010ce80cef76a555a65a9f16add523778b";
+      url = "github:mthcht/awesome-lists/ae7321d165991128992ef399fc58a07878e0396a";
     };
     coreruleset = {
       flake = false;
@@ -103,7 +103,7 @@
     };
     ua-fail2ban = {
       flake = false;
-      url = "github:fail2ban/fail2ban/02492a912985015d99a20c69e3770de23dfa80f8";
+      url = "github:fail2ban/fail2ban/e5f53493d1d09ee28279d4fab3d0d9e1c8a10505";
     };
     ua-crawler-guard = {
       flake = false;
