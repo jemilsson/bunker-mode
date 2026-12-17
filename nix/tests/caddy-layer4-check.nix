@@ -2,6 +2,7 @@
   pkgs,
   nixpkgsPath,
   modulePath,
+  uaRegexScript,
 }:
 let
   lib = pkgs.lib;
@@ -176,12 +177,23 @@ let
     ];
     hash = "sha256-ZjvdQIIq3a+L0Wo5bMdLhpyY2RC2AAbRXNuSA43XhAQ=";
   };
+
+  # Published ua-offensive.regex shape: attribution comment lines,
+  # a blank line, then one alternation.
+  uaRegexFixture = pkgs.writeText "ua-offensive.regex" ''
+    # User-Agent blocklist. Generated; do not edit.
+    # Sources:
+    #   edit.example (CC0)
+
+    (?i:zgrab|sqlmap|bad\.bot)
+  '';
 in
 pkgs.runCommand "bunker-mode-caddy-layer4"
   {
     nativeBuildInputs = [
       caddyPackage
       pkgs.jq
+      pkgs.python3
     ];
   }
   ''
@@ -285,6 +297,16 @@ pkgs.runCommand "bunker-mode-caddy-layer4"
       | map(select(.handle[]?.handler == "close")) | length == 1
     ' old-adapted.json > /dev/null
     ${oldCaddyPackage}/bin/caddy validate --config validate-sample.Caddyfile --adapter caddyfile
+
+    echo "== bad-UA snippet =="
+    # The generator must drop comment and blank lines from the
+    # regex data; Caddy rejects a snippet with them in the matcher.
+    python3 -I ${uaRegexScript} caddy ${uaRegexFixture} bad-ua.caddy ""
+    cat bad-ua.caddy
+    ! grep -q 'Sources' bad-ua.caddy
+    test "$(grep -c '^@bunker_bad_ua_' bad-ua.caddy)" -eq 1
+    printf 'example.invalid {\n  import %s/bad-ua.caddy\n  respond "ok" 200\n}\n' "$PWD" > bad-ua-main.Caddyfile
+    caddy validate --config bad-ua-main.Caddyfile --adapter caddyfile
 
     echo "caddyLayer4 passed" > $out
   ''
