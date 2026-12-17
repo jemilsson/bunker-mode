@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import stat
+import subprocess
 import sys
 import threading
+import urllib.error
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -16,10 +18,21 @@ import pytest
 import lapi_sync as ls
 
 
-def decision(value: str, origin: str = "crowdsec", duration: str = "3h59m58.5s",
-             scope: str = "Ip", scenario: str = "crowdsecurity/ssh-bf") -> dict[str, str]:
-    return {"origin": origin, "scope": scope, "value": value, "type": "ban",
-            "duration": duration, "scenario": scenario}
+def decision(
+    value: str,
+    origin: str = "crowdsec",
+    duration: str = "3h59m58.5s",
+    scope: str = "Ip",
+    scenario: str = "crowdsecurity/ssh-bf",
+) -> dict[str, str]:
+    return {
+        "origin": origin,
+        "scope": scope,
+        "value": value,
+        "type": "ban",
+        "duration": duration,
+        "scenario": scenario,
+    }
 
 
 @pytest.fixture
@@ -62,7 +75,9 @@ def lapi(
 def imported(log: Path) -> list[dict[str, str]]:
     if not log.exists():
         return []
-    return [r for line in log.read_text().splitlines() if line for r in json.loads(line)]
+    return [
+        r for line in log.read_text().splitlines() if line for r in json.loads(line)
+    ]
 
 
 def test_imports_local_origins_only(lapi) -> None:
@@ -79,8 +94,13 @@ def test_imports_local_origins_only(lapi) -> None:
     got = imported(log)
     assert {r["value"] for r in got} == {"1.2.3.4", "5.6.7.8", "2001:db8::/64"}
     r = next(r for r in got if r["value"] == "1.2.3.4")
-    assert r == {"duration": "3h59m58.5s", "reason": "sync/s3c48: crowdsecurity/ssh-bf",
-                 "scope": "ip", "type": "ban", "value": "1.2.3.4"}
+    assert r == {
+        "duration": "3h59m58.5s",
+        "reason": "sync/s3c48: crowdsecurity/ssh-bf",
+        "scope": "ip",
+        "type": "ban",
+        "value": "1.2.3.4",
+    }
     assert next(r for r in got if "/" in r["value"])["scope"] == "range"
     assert body["keys"] == ["k1"]
 
@@ -112,18 +132,18 @@ def test_reimport_only_when_extended(lapi) -> None:
 
 
 def test_failed_import_keeps_state(lapi) -> None:
-    body, url, log, tmp = lapi
+    body, url, _log, tmp = lapi
     body["data"] = [decision("1.2.3.4")]
     (tmp / "fail").write_text("")
-    with pytest.raises(Exception):
+    with pytest.raises(subprocess.CalledProcessError):
         ls.sync("h", url, "k", tmp / "st.json")
     assert not (tmp / "st.json").exists()
 
 
 def test_http_error_fails(lapi) -> None:
-    body, url, log, tmp = lapi
+    body, url, _log, tmp = lapi
     body["status"] = 403
-    with pytest.raises(Exception):
+    with pytest.raises(urllib.error.HTTPError):
         ls.sync("h", url, "k", tmp / "st.json")
 
 
@@ -137,9 +157,11 @@ def test_parse_duration() -> None:
 
 
 def test_main(lapi) -> None:
-    body, url, log, tmp = lapi
+    body, url, _log, tmp = lapi
     body["data"] = [decision("1.2.3.4")]
     key = tmp / "key"
     key.write_text("secret\n")
-    rc = ls.main(["--name", "h", "--url", url, "--key-file", str(key), "--state", str(tmp / "s")])
+    rc = ls.main(
+        ["--name", "h", "--url", url, "--key-file", str(key), "--state", str(tmp / "s")]
+    )
     assert rc == 0 and body["keys"] == ["secret"]

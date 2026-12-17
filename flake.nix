@@ -621,6 +621,7 @@
               inherit pkgs;
               nixpkgsPath = nixpkgs;
               modulePath = ./nix/nixos-module.nix;
+              uaRegexScript = ./ua_regex.py;
             };
             evalEdgeServices = pkgs.runCommand "bunker-mode-eval-edge-services" { } ''
               HOME=$TMPDIR ${pkgs.nix}/bin/nix-instantiate --eval -E \
