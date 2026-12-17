@@ -23,7 +23,7 @@ def test_caddy_snippet_has_no_comment_in_matcher():
     out = ua_regex.render_caddy(REGEX)
     matchers = [ln for ln in out.splitlines() if ln.startswith("@bunker_bad_ua_")]
     assert matchers == [
-        "@bunker_bad_ua_0 header_regexp User-Agent (?i:zgrab|sqlmap|a\\|b|(x|y)z)"
+        "@bunker_bad_ua_0 header_regexp User-Agent `(?i:zgrab|sqlmap|a\\|b|(x|y)z)`"
     ]
     assert "User-Agent blocklist" not in out
     assert "Sources" not in out
@@ -67,3 +67,9 @@ def test_cli_roundtrip(tmp_path):
     assert ua_regex.main(["x", "caddy", str(src), str(dst), ""]) == 0
     assert "# User-Agent" not in dst.read_text()
     assert ua_regex.main(["x", "bogus"]) == 2
+
+
+def test_caddy_matcher_is_one_quoted_arg():
+    out = ua_regex.render_caddy("(?i:a\\ b|c`d)\n")
+    (m,) = [ln for ln in out.splitlines() if ln.startswith("@")]
+    assert m == "@bunker_bad_ua_0 header_regexp User-Agent `(?i:a\\ b|c\\x60d)`"
