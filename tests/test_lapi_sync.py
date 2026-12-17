@@ -49,10 +49,9 @@ def lapi(
     cscli.write_text(
         f"#!{sys.executable}\n"
         "import os, sys\n"
-        "a = sys.argv[1:4]\n"
-        "if a != ['decisions', 'import', '-i']:\n    sys.exit(2)\n"
+        "if sys.argv[1:] != ['decisions', 'import', '-i', '-', '--format', 'json']:\n    sys.exit(2)\n"
         f"if os.path.exists({str(tmp_path / 'fail')!r}):\n    sys.exit(1)\n"
-        f"open({str(log)!r}, 'a').write(open(sys.argv[4]).read() + '\\n')\n"
+        f"open({str(log)!r}, 'a').write(sys.stdin.read() + '\\n')\n"
     )
     cscli.chmod(cscli.stat().st_mode | stat.S_IEXEC)
     monkeypatch.setenv("PATH", f"{bindir}:/usr/bin:/bin")
