@@ -107,7 +107,7 @@ The public surface is the list files and nothing else.
 - R12.2 Output and forward traffic drops on the destination sets in the inet table. Acceptance: `inetTableContent` at `nix/nixos-module.nix:171`.
 - R12.3 The hourly update fetches each list over HTTPS from `listsUrl`, validates with `nft -c`, and refuses a list empty in both families. TLS is the trust boundary; no signature verification remains. List fetches send `If-None-Match` with the stored ETag when one exists and treat HTTP 304 as unchanged, keeping the last good copy. Acceptance: the fetch and check logic in the update script, the empty check, and the VM test section 1 (second refresh returns 304 and leaves the sets unchanged).
 - R12.4 Loads apply in one atomic transaction across both families; the last good copy persists under `/var/lib/bunker-mode` and loads at boot before the network-online target. Acceptance: the update and boot scripts in `nix/nixos-module.nix`.
-- R12.5 The allowlist exempts inbound source traffic only. It is evaluated first at ingress; outbound and forwarded destinations drop regardless. Evaluation refuses to proceed with both allowlists empty unless explicitly overridden. Acceptance: the allowlist rules at `nix/nixos-module.nix:81` and the assertion at `nix/nixos-module.nix:1242`.
+- R12.5 The allowlist and neverBan exempt a source from every block. The accept leads each netdev ingress chain and each inet chain that drops (input, forward, prerouting, raw, hardening, SYN rate, scan, synproxy, CrowdSec tables), and the HTTP 403s (bad User-Agent, Coraza, tripwire paths) skip these clients by client IP. They open no closed port (`hardening_closed` still drops); outbound and forwarded destinations drop regardless. CrowdSec decisions wholly inside them are not imported by `lapi_sync.py`. Acceptance: `firewallEvalTest` asserts the accept precedes the drops in each chain, `evalEdgeServices` and `caddyLayer4` cover the HTTP exemptions, and `test_exempt_decisions_not_imported` covers the sync. Evaluation refuses to proceed with both allowlists empty unless explicitly overridden. Acceptance: the allowlist rules at `nix/nixos-module.nix:81` and the assertion at `nix/nixos-module.nix:1242`.
 - R12.6 Removed. The default `listsUrl` is the real repository URL (`https://raw.githubusercontent.com/jemilsson/bunker-mode/lists`); no placeholder assertions remain. User ruling 2026-12-14: the `minisignPublicKey` placeholder assertion went with the option.
 
 ### R13. Local-only CrowdSec
@@ -230,10 +230,10 @@ Every TCP port outside the open set goes through nft `synproxy` with `notrack` i
 
 ### R26. neverBan allowlist
 
-`scanDetect.neverBan4/6` plus built-in defaults (loopback, configured resolvers, default gateways, CrowdSec LAPI peers when set) never take a dynamic ban from any path (scan, SSH, tripwire, Coraza via CrowdSec). Static list drops still apply.
+`scanDetect.neverBan4/6` plus built-in defaults (loopback, configured resolvers, default gateways, CrowdSec LAPI peers when set) are exempt from every block, like the allowlist (R12.5), and never take a ban from any path. They open no port.
 
 - R26.1 Defaults include loopback, resolvers, gateways and the LAPI host. Acceptance: the eval test asserts each default in the rendered sets.
-- R26.2 Netdev order keeps static drops ahead of the neverBan accept. Acceptance: the module rule order and the eval test.
+- R26.2 Netdev order puts the allowlist and neverBan accepts ahead of every drop, `extraCidrs` included. Acceptance: the module rule order and the eval test.
 - R26.3 A neverBan IPv6 address inside a banned /64 stays reachable. Acceptance: VM test section 10a.
 
 ### R27. Stealth-scan hardening

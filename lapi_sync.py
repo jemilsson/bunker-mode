@@ -6,11 +6,18 @@ imports each into the local LAPI with `cscli decisions import`. The
 import origin is cscli-import and the reason carries a sync/ tag, so
 the other hub never re-exports them. State file: value -> expiry, so a
 decision is re-imported only when the remote extends it.
+
+Decisions wholly inside an exempt network (allowlist, neverBan; passed
+as --exempt) are not imported: the firewall would exempt them anyway,
+and a ban row for an exempt source only misleads. A decision wider than
+an exempt network still imports; the firewall accepts the exempt
+sources inside it.
 """
 
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import re
 import subprocess
@@ -24,6 +31,25 @@ TAG = "sync/"
 _UNITS = {"h": 3600.0, "m": 60.0, "s": 1.0, "ms": 0.001}
 _TERM = re.compile(r"(\d+(?:\.\d+)?)(ms|h|m|s)")
 SLACK = 5.0  # seconds; ignore expiry jitter between polls
+
+
+def is_exempt(
+    d: dict[str, str], exempt: list[ipaddress.IPv4Network | ipaddress.IPv6Network]
+) -> bool:
+    """True when an Ip or Range decision lies wholly inside an exempt net."""
+    if d["scope"].lower() not in ("ip", "range"):
+        return False
+    try:
+        net = ipaddress.ip_network(d["value"], strict=False)
+    except ValueError:
+        return False
+    lo, hi = int(net.network_address), int(net.broadcast_address)
+    return any(
+        net.version == e.version
+        and int(e.network_address) <= lo
+        and hi <= int(e.broadcast_address)
+        for e in exempt
+    )
 
 
 def parse_duration(text: str) -> float:
@@ -50,9 +76,15 @@ def load_state(path: Path) -> dict[str, float]:
 
 
 def sync(
-    name: str, url: str, key: str, state_path: Path, now: float | None = None
+    name: str,
+    url: str,
+    key: str,
+    state_path: Path,
+    now: float | None = None,
+    exempt_cidrs: list[str] | None = None,
 ) -> int:
     now = time.time() if now is None else now
+    exempt = [ipaddress.ip_network(c, strict=False) for c in exempt_cidrs or []]
     prior = load_state(state_path)
     current: dict[str, float] = {}
     rows: dict[str, list[dict[str, str]]] = {}
@@ -62,6 +94,8 @@ def sync(
         if d["scenario"].startswith(TAG):
             continue
         if d["duration"].startswith("-"):  # already expired
+            continue
+        if is_exempt(d, exempt):
             continue
         ttl = parse_duration(d["duration"])
         k = f"{d['scope'].lower()}\t{d['type']}\t{d['value']}"
@@ -101,9 +135,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--url", required=True)
     ap.add_argument("--key-file", required=True, type=Path)
     ap.add_argument("--state", required=True, type=Path)
+    ap.add_argument("--exempt", action="append", default=[], metavar="CIDR")
     a = ap.parse_args(argv)
     key = a.key_file.read_text().strip()
-    return sync(a.name, a.url, key, a.state)
+    return sync(a.name, a.url, key, a.state, exempt_cidrs=a.exempt)
 
 
 if __name__ == "__main__":

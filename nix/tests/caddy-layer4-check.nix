@@ -308,5 +308,33 @@ pkgs.runCommand "bunker-mode-caddy-layer4"
     printf 'example.invalid {\n  import %s/bad-ua.caddy\n  respond "ok" 200\n}\n' "$PWD" > bad-ua-main.Caddyfile
     caddy validate --config bad-ua-main.Caddyfile --adapter caddyfile
 
+    echo "== bad-UA snippet with exempt client_ip =="
+    python3 -I ${uaRegexScript} caddy ${uaRegexFixture} bad-ua-ex.caddy "" 198.51.100.1/32 2001:db8::/32
+    cat bad-ua-ex.caddy
+    grep -q 'not client_ip 198.51.100.1/32 2001:db8::/32' bad-ua-ex.caddy
+    test "$(grep -c '^@bunker_bad_ua_' bad-ua-ex.caddy)" -eq 1
+    printf 'example.invalid {\n  import %s/bad-ua-ex.caddy\n  respond "ok" 200\n}\n' "$PWD" > bad-ua-ex-main.Caddyfile
+    caddy validate --config bad-ua-ex-main.Caddyfile --adapter caddyfile
+    caddy adapt --config bad-ua-ex-main.Caddyfile --adapter caddyfile | jq -e '[.. | objects | select(has("client_ip"))] | length > 0' > /dev/null
+
+    echo "== coraza_waf scoped by not client_ip =="
+    cat > waf-scope.Caddyfile <<'EOF'
+    {
+      order coraza_waf first
+    }
+    example.invalid {
+      @bunker_waf_scope {
+        not client_ip 198.51.100.1/32
+      }
+      coraza_waf @bunker_waf_scope {
+        directives `
+          SecRuleEngine On
+        `
+      }
+      respond "ok" 200
+    }
+    EOF
+    caddy validate --config waf-scope.Caddyfile --adapter caddyfile
+
     echo "caddyLayer4 passed" > $out
   ''

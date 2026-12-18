@@ -635,6 +635,35 @@ let
     && lib.hasInfix "interruption triggered" corazaExtra
     && lib.hasInfix "reverse_proxy 192.0.2.50:80" corazaExtra;
 
+  # Case 11b: HTTP 403s exempt allowlisted clients by client IP.
+  # Caddy tripwire matchers and the Coraza scope use `not client_ip`;
+  # nginx keys a geo block into the UA map.
+  nginxCfg = mustPass "nginx-exempt" {
+    services.nginx.enable = true;
+    services.bunker-mode.nginx.enable = true;
+    services.bunker-mode.nginx.vhosts = [ "example.invalid" ];
+  };
+  nginxHttp = nginxCfg.services.nginx.appendHttpConfig;
+  corazaPlain = mustPass "caddy-coraza-exempt" {
+    services.caddy.enable = true;
+    services.bunker-mode = {
+      caddy.enable = true;
+      caddy.vhosts = [ "example.invalid" ];
+      caddy.coraza.enable = true;
+    };
+  };
+  corazaPlainExtra =
+    (corazaPlain.services.caddy.virtualHosts."example.invalid").extraConfig or "";
+  httpExemptOk =
+    lib.hasInfix "not client_ip 198.51.100.1/32" caddyExtra
+    && lib.hasInfix "not client_ip 198.51.100.1/32" caddyHpExtra
+    && lib.hasInfix "@bunker_waf_scope" corazaPlainExtra
+    && lib.hasInfix "not client_ip 198.51.100.1/32" corazaPlainExtra
+    && lib.hasInfix "coraza_waf @bunker_waf_scope" corazaPlainExtra
+    && lib.hasInfix "geo $remote_addr $bunker_mode_exempt" nginxHttp
+    && lib.hasInfix "198.51.100.1/32 1;" nginxHttp
+    && lib.hasInfix "\"10\" 1;" nginxHttp;
+
   # Case 11a: Coraza CRS setup pins carry the configured levels.
   # Defaults follow paranoiaLevel; explicit values render verbatim.
   corazaLevelsCfg = mustPass "caddy-coraza-levels" {
@@ -988,6 +1017,7 @@ let
     stats = csStatsOk && bouncerStatsOk && cs6TimerOk && cs6SetOk;
     packages = pkgsOk;
     caddy = caddyAbortOk && caddyMatcherOk && caddyHpOk && caddyHpNormOk && corazaOk;
+    httpExempt = httpExemptOk;
     corazaLevels = corazaLevelsOk && corazaDefaultsOk;
     corazaLevelsRefused = true;
     layer4 = layer4Ok && layer4NoDropOk && layer4OffOk && layer4CsOk;

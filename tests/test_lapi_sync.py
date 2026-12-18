@@ -147,6 +147,53 @@ def test_http_error_fails(lapi) -> None:
         ls.sync("h", url, "k", tmp / "st.json")
 
 
+def test_exempt_decisions_not_imported(lapi) -> None:
+    body, url, log, tmp = lapi
+    body["data"] = [
+        decision("203.0.113.7"),  # allowlisted host
+        decision("10.1.2.0/24", scope="Range"),  # inside allowlisted /16
+        decision("198.51.100.0/24", scope="Range"),  # wider than exempt host
+        decision("2001:db8:9::99"),  # neverBan v6 host
+        decision("2001:db8:9:1::/64", scope="Range"),  # inside exempt /48
+        decision("203.0.113.8"),  # not exempt
+        decision("2001:db8:7::1"),  # v6 not exempt
+        decision("AS64500", scope="As"),  # non-ip scope passes
+    ]
+    exempt = [
+        "203.0.113.7/32",
+        "10.1.0.0/16",
+        "198.51.100.9/32",
+        "2001:db8:9::99/128",
+        "2001:db8:9::/48",
+    ]
+    ls.sync("h", url, "k", tmp / "st.json", exempt_cidrs=exempt)
+    assert {r["value"] for r in imported(log)} == {
+        "198.51.100.0/24",
+        "203.0.113.8",
+        "2001:db8:7::1",
+        "AS64500",
+    }
+
+
+def test_main_exempt(lapi) -> None:
+    body, url, log, tmp = lapi
+    body["data"] = [decision("203.0.113.7"), decision("203.0.113.8")]
+    key = tmp / "key"
+    key.write_text("k\n")
+    argv = [
+        "--name",
+        "h",
+        "--url",
+        url,
+        "--key-file",
+        str(key),
+        "--state",
+        str(tmp / "s"),
+    ]
+    assert ls.main([*argv, "--exempt", "203.0.113.7/32"]) == 0
+    assert {r["value"] for r in imported(log)} == {"203.0.113.8"}
+
+
 def test_parse_duration() -> None:
     assert ls.parse_duration("1h2m3.5s") == 3723.5
     assert ls.parse_duration("250ms") == 0.25

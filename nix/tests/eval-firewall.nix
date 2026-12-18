@@ -185,6 +185,15 @@ let
       lib.filter (i: i > fwdIdx && lib.hasInfix needle (lib.elemAt fwdLines i)) (lib.range 0 (lib.length fwdLines - 1))
     );
   fwdRel = needle: (fwdLine needle) - fwdIdx;
+  # Text of one chain, from its header to the next chain header.
+  chainOf = name: text: lib.head (builtins.split "\n *chain " (lib.elemAt (lib.splitString "chain ${name}" text) 1));
+  # a appears in body, and before b when b is present.
+  before = a: b: body: lib.hasInfix a body && (!lib.hasInfix b body || lib.hasInfix a (lib.head (lib.splitString b body)));
+  exemptIn = body: has "ip saddr { 203.0.113.7/32 } accept" body && has "ip saddr @never_ban4_inet accept" body && has "ip6 saddr @never_ban6_inet accept" body;
+  scanHost = mkHost { extraCidrs = [ "198.51.100.0/24" ]; scanDetect = { enable = true; hardening = true; synRateLimit.enable = true; }; };
+  scanNetdev = scanHost.networking.nftables.tables.bunker-mode-netdev.content;
+  scanInet = scanHost.networking.nftables.tables.bunker-mode-inet.content;
+  hostInet = scanInet;
   tests = [
     (test "counters default on" host.services.bunker-mode.counters)
     (test "inet input prerouting chain" (has "chain input_filter" laptopInet && has "hook prerouting priority -320" laptopInet))
@@ -295,7 +304,18 @@ let
     (test "forward source drops on inet sets" (has "ip saddr @blocklist_inet_4 counter name \"bunker_list__blocklist__mixed__none__none_4\"" fwdInet && has "ip6 saddr @blocklist_inet_6 counter name \"bunker_list__blocklist__mixed__none__none_6\"" fwdInet))
     (test "forward source drop after destination drop" (fwdRel "ip saddr @blocklist_inet_4" > fwdRel "ip daddr @blocklist_inet_4"))
     (test "forward source drop after established accept" (fwdRel "ip saddr @blocklist_inet_4" > fwdRel "ct state established,related accept"))
-    (test "no forward chain without direction" (!lib.hasInfix "chain forward {" laptopInet))
+    (test "no forward chain without direction" (!lib.hasInfix "chain forward {" laptopInet))    # Allowlist and neverBan exempt a source from every block.
+    # The accept leads each chain, before any drop it must beat.
+    (test "netdev allow and neverBan precede list and extraCidrs drops" (let ing = chainOf "ingress_" scanNetdev; in before "ip saddr { 203.0.113.7/32 } accept" "@blocklist" ing && before "ip saddr @never_ban4 accept" "@blocklist" ing && before "ip saddr @never_ban4 accept" "198.51.100.0/24" ing && before "ip saddr { 203.0.113.7/32 } accept" "198.51.100.0/24" ing))
+    (test "forward exempt accept precedes source drops" (let f = chainOf "forward" fwdInet; in exemptIn f && before "ip saddr { 203.0.113.7/32 } accept" "ip saddr @blocklist_inet_4" f && before "ip daddr @blocklist_inet_4" "ip saddr { 203.0.113.7/32 } accept" f))
+    (test "input_filter exempt accept present" (exemptIn (chainOf "input_filter" hostInet)))
+    (test "hardening chains lead with exempt accepts" (lib.all (c: exemptIn (chainOf c hostInet)) [ "hardening_in" "hardening_flags" ]))
+    (test "hardening_closed stays default drop, no allowlist accept" (let c = chainOf "hardening_closed" hostInet; in has "drop" c && !lib.hasInfix "203.0.113.7" c))
+    (test "scan_detect syn_rate synproxy_trip raw_trip lead with exempt accepts" (lib.all (c: exemptIn (chainOf c scanInet)) [ "scan_detect" "syn_rate" "synproxy_trip" "raw_trip" ]))
+    (test "raw_trip exempt precedes refresh rule" (let c = chainOf "raw_trip" scanInet; in before "ip saddr { 203.0.113.7/32 } accept" "update @" c))
+    (test "scan_detect has no masked neverBan test" (!lib.hasInfix "& " (lib.concatStringsSep "\n" (lib.filter (l: lib.hasInfix "never_ban6" l) (lib.splitString "\n" (chainOf "scan_detect" scanInet))))))
+    (test "syn_rate meters keep a family qualifier" (let c = chainOf "syn_rate" scanInet; in has "meta nfproto ipv4 tcp flags syn" c && has "meta nfproto ipv6 tcp flags syn" c))
+    (test "crowdsec tables accept allowlist and neverBan before the ban" (before "accept" "@crowdsec_v4" laptopCs4 && before "accept" "@crowdsec_v6" laptopCs6 && has "set never_ban4_cs" laptopCs4 && has "set never_ban6_cs" laptopCs6 && has "ip saddr @never_ban4_cs accept" laptopCs4 && has "ip6 saddr @never_ban6_cs accept" laptopCs6))
   ];
 in
 lib.listToAttrs tests

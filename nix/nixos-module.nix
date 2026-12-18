@@ -228,6 +228,31 @@ let
   neverBan4Text = lib.concatStringsSep ", " neverBan4;
   neverBan6Text = lib.concatStringsSep ", " neverBan6;
 
+  # Source exemption, one definition for every chain. The allowlist
+  # and neverBan exempt a source from every block this module
+  # renders: list drops, extraCidrs drops, CrowdSec drops, forward
+  # source drops, hardening, SYN rate, tripwire and scan bans.
+  # The allowlist never opens a closed port (hardening_closed
+  # keeps its default drop). Output drops key on the destination
+  # and stay by design. Each chain accepts in its own hook, so an
+  # accept ends only that base chain.
+  allowAccept4 = lib.optionalString (cfg.allowlist4 != [ ]) ''
+    ip saddr { ${lib.concatStringsSep ", " cfg.allowlist4} } accept
+  '';
+  allowAccept6 = lib.optionalString (cfg.allowlist6 != [ ]) ''
+    ip6 saddr { ${lib.concatStringsSep ", " cfg.allowlist6} } accept
+  '';
+  # Every exempt network, for lapi_sync.py (--exempt).
+  exemptCidrs = lib.unique (cfg.allowlist4 ++ cfg.allowlist6 ++ neverBan4 ++ neverBan6);
+  # Inet-table form: allowlist, then neverBan sets (never_ban4_inet,
+  # never_ban6_inet; the bare /128 hosts never match a masked source).
+  exemptInet = ''
+    ${allowAccept4}
+    ${allowAccept6}
+    ip saddr @never_ban4_inet accept
+    ip6 saddr @never_ban6_inet accept
+  '';
+
   # neverBan IPv6 bases at banPrefix6, for the ban-add overlap guard.
   # The guard must test the masked base a ban would store against the
   # masked bases of neverBan entries: testing the masked source
@@ -500,12 +525,8 @@ let
   # service replaces their elements in one nft transaction.
   netdevTableContent =
     let
-      allow4 = lib.optionalString (cfg.allowlist4 != [ ]) ''
-        ip saddr { ${lib.concatStringsSep ", " cfg.allowlist4} } accept
-      '';
-      allow6 = lib.optionalString (cfg.allowlist6 != [ ]) ''
-        ip6 saddr { ${lib.concatStringsSep ", " cfg.allowlist6} } accept
-      '';
+      allow4 = allowAccept4;
+      allow6 = allowAccept6;
       scannerRules =
         lib.optionalString cfg.scanners.enable
           ''
@@ -607,8 +628,10 @@ let
             type filter hook ingress device "${iface}" priority -500; policy accept;
             ${allow4}
             ${allow6}
-            # Static lists drop before the neverBan accept, so
-            # neverBan never exempts static drops. Labeled rules run
+            ip saddr @never_ban4 accept
+            ip6 saddr @never_ban6 accept
+            # The allowlist and neverBan accept ahead of every drop
+            # below, extraCidrs included. Labeled rules run
             # first, most specific label first (tool+cluster, tool,
             # specific type, mixed); the aggregate list drops follow,
             # so an IP in both a labeled set and an aggregate list
@@ -625,8 +648,6 @@ let
                 ip6 saddr @${sanitize name}_6 ${dropVerdictNamed "bunker_list__${sanitize name}__mixed__none__none_6" "input" "6"}
               ''
             ) enabledLists}
-            ip saddr @never_ban4 accept
-            ip6 saddr @never_ban6 accept
             ${scannerRules}
             ${lib.optionalString (cfg.extraCidrs != [ ]) ''
               ip saddr @extra_4 ${dropVerdict "input" "4"}
@@ -738,11 +759,15 @@ let
               # Listed sources drop on forward too, after the
               # destination drops: DNAT'd traffic to guests comes
               # from the internet, so a listed source must not
-              # reach the guest through a port forward. Same sets,
+              # reach the guest through a port forward. Allowlisted
+              # and neverBan sources accept ahead of the source
+              # drops (destination drops above stay by design:
+              # they key on where the packet goes). Same sets,
               # named counters and tier order as input (labels
               # first, then the aggregate list drops); the rules
               # sit after ct established so reply traffic to an
               # already-open flow still passes.
+              ${exemptInet}
               ${lib.optionalString cfg.labelsSplit (
                 lib.concatMapStringsSep "\n" (name: ''
                   ip saddr @${name}_inet_4 ${dropVerdictNamed "${name}_4" "forward" "4"}
@@ -785,8 +810,8 @@ let
       # or scan detection. Later prerouting chains share the hook
       # point by priority order; code below raw_trip (hardening,
       # scan chains) keeps its order unchanged. Loopback and
-      # trusted interfaces accept first; the allowlist accepts
-      # next, then the static lists drop on the same named
+      # trusted interfaces accept first; the allowlist and
+      # neverBan accept next, then the static lists drop on the same named
       # counters as netdev ingress, then the CrowdSec sets drop
       # on their own counters. A packet dropped at netdev ingress
       # never reaches this chain, so counters count once.
@@ -800,12 +825,7 @@ let
               ${lib.optionalString (trustedIfaces != [ ]) ''
                 iifname { ${lib.concatStringsSep ", " trustedIfaces} } accept
               ''}
-              ${lib.optionalString (cfg.allowlist4 != [ ]) ''
-                ip saddr { ${lib.concatStringsSep ", " cfg.allowlist4} } accept
-              ''}
-              ${lib.optionalString (cfg.allowlist6 != [ ]) ''
-                ip6 saddr { ${lib.concatStringsSep ", " cfg.allowlist6} } accept
-              ''}
+              ${exemptInet}
               ${lib.optionalString cfg.labelsSplit (
                 lib.concatMapStringsSep "\n" (name: ''
                   ip saddr @${name}_inet_4 ${dropVerdictNamed "${name}_4" "input" "4"}
@@ -828,6 +848,21 @@ let
           '';
     in
     ''
+      # Declared ahead of every chain that tests them.
+      set never_ban4_inet {
+        type ipv4_addr
+        flags interval
+        auto-merge
+        elements = { ${neverBan4Text} }
+      }
+
+      set never_ban6_inet {
+        type ipv6_addr
+        flags interval
+        auto-merge
+        elements = { ${neverBan6Text} }
+      }
+
       ${inetSets}
       ${labelInetSets}
       ${extraInetSets}
@@ -857,12 +892,7 @@ let
 
           chain hp_preroute {
             type nat hook prerouting priority dstnat - 1; policy accept;
-            ${lib.optionalString (cfg.allowlist4 != [ ]) ''
-              ip saddr { ${lib.concatStringsSep ", " cfg.allowlist4} } accept
-            ''}
-            ${lib.optionalString (cfg.allowlist6 != [ ]) ''
-              ip6 saddr { ${lib.concatStringsSep ", " cfg.allowlist6} } accept
-            ''}
+            ${exemptInet}
             tcp dport @hp_gate jump hp_forward
           }
 
@@ -909,20 +939,6 @@ let
         ) scanFingerprintsClear
         ++ map (fp: "bunker_fp_${fp.tool}_seen") scanFingerprintsWeak
       )}
-      set never_ban4_inet {
-        type ipv4_addr
-        flags interval
-        auto-merge
-        elements = { ${neverBan4Text} }
-      }
-
-      set never_ban6_inet {
-        type ipv6_addr
-        flags interval
-        auto-merge
-        elements = { ${neverBan6Text} }
-      }
-
       # Ban-prefix bases of the neverBan IPv6 entries. The ban-add
       # guard tests the masked source against this set: a /64 base
       # can never equal a bare /128 host entry, so guarding against
@@ -937,6 +953,7 @@ let
         lib.optionalString hardeningOn ''
           chain hardening_in {
             type filter hook prerouting priority -110; policy accept;
+            ${exemptInet}
             # Count but do not drop: a mid-flow ACK marked INVALID by
                 # conntrack (no handshake) would otherwise die here,
                 # ahead of scan_input, and never reach the gated
@@ -952,6 +969,7 @@ let
           # first to count and drop it by name.
           chain hardening_flags {
             type filter hook prerouting priority -250; policy accept;
+            ${exemptInet}
             tcp flags == 0 ${dropVerdictNamed "bunker_hardening_null" "input" "hardening_null"}
             tcp flags == fin ${dropVerdictNamed "bunker_hardening_fin" "input" "hardening_fin"}
             tcp flags == fin | psh | urg ${dropVerdictNamed "bunker_hardening_xmas" "input" "hardening_xmas"}
@@ -964,8 +982,9 @@ let
         lib.optionalString (synRateOn && openTCPSet != [ ]) ''
           chain syn_rate {
             type filter hook prerouting priority -105; policy accept;
-            ip saddr != @never_ban4_inet tcp flags syn tcp dport { ${openTCPText} } meter syn_meter4 size 65535 { ip saddr timeout ${cfg.scanDetect.window} limit rate over ${cfg.scanDetect.synRateLimit.rate} burst ${toString cfg.scanDetect.synRateLimit.burst} packets } ${counterStmt "bunker_syn_rate4"} drop
-            ip6 saddr != @never_ban6_inet tcp flags syn tcp dport { ${openTCPText} } meter syn_meter6 size 65535 { ip6 saddr timeout ${cfg.scanDetect.window} limit rate over ${cfg.scanDetect.synRateLimit.rate} burst ${toString cfg.scanDetect.synRateLimit.burst} packets } ${counterStmt "bunker_syn_rate6"} drop
+            ${exemptInet}
+            meta nfproto ipv4 tcp flags syn tcp dport { ${openTCPText} } meter syn_meter4 size 65535 { ip saddr timeout ${cfg.scanDetect.window} limit rate over ${cfg.scanDetect.synRateLimit.rate} burst ${toString cfg.scanDetect.synRateLimit.burst} packets } ${counterStmt "bunker_syn_rate4"} drop
+            meta nfproto ipv6 tcp flags syn tcp dport { ${openTCPText} } meter syn_meter6 size 65535 { ip6 saddr timeout ${cfg.scanDetect.window} limit rate over ${cfg.scanDetect.synRateLimit.rate} burst ${toString cfg.scanDetect.synRateLimit.burst} packets } ${counterStmt "bunker_syn_rate6"} drop
           }
         ''
       }
@@ -1068,6 +1087,10 @@ let
 
           chain raw_trip {
             type filter hook prerouting priority -300; policy accept;
+            # Allowlisted and neverBan sources accept first, ahead
+            # of the refresh and proven-ban rules below: a source
+            # already in a ban set still passes.
+            ${exemptInet}
             # exact SYN only: `tcp flags syn` is a bit test and
             # also matches a SYN-ACK (the reply to an outbound
             # connection), which must stay tracked and count
@@ -1099,8 +1122,6 @@ let
             # under bunker_fp_<tool>_ban.
             # Weak fingerprints (scanFingerprintsWeak) drop and
             # count under bunker_fp_<tool>_seen and never ban.
-            # Allowlisted sources accept ahead of every rule
-            # below; neverBan sources skip every test.
             # Sliding-ban refresh, ahead of the proven-ban rule
             # below: an exact SYN from a source already in
             # scan_ban to a closed port refreshes the timeout
@@ -1124,13 +1145,6 @@ let
               let
                 dportTest = if openTCPSet == [ ] then "" else "tcp dport != { ${openTCPText} } ";
                 famTest = if openTCPSet == [ ] then "meta l4proto tcp " else "";
-                allowPrefix =
-                  (lib.optionalString (cfg.allowlist4 != [ ]) ''
-                    ip saddr { ${lib.concatStringsSep ", " cfg.allowlist4} } accept
-                  '')
-                  + (lib.optionalString (cfg.allowlist6 != [ ]) ''
-                    ip6 saddr { ${lib.concatStringsSep ", " cfg.allowlist6} } accept
-                  '');
                 exactSyn = "tcp flags & (fin | syn | rst | ack) == syn";
                 clearRefreshRule = fp: ''
                   ${famTest}${dportTest}${exactSyn} ip saddr @scan_fp_${fp.tool}_ban4 update @scan_fp_${fp.tool}_ban4 { ip saddr timeout ${cfg.scanDetect.banTimeout} } ${counterStmt "bunker_fp_${fp.tool}_refresh"} drop
@@ -1157,8 +1171,7 @@ let
                   ${famTest}${dportTest}${exactSyn} ${fp.match} ip saddr != @never_ban4_inet ${dropVerdictNamed "bunker_fp_${fp.tool}_seen" "input" "fp_${fp.tool}_seen"}
                 '';
               in
-              allowPrefix
-              + lib.concatMapStringsSep "\n" (fp: if fp.v4 or false then clearRefreshRuleV4 fp else clearRefreshRule fp) scanFingerprintsClear
+              lib.concatMapStringsSep "\n" (fp: if fp.v4 or false then clearRefreshRuleV4 fp else clearRefreshRule fp) scanFingerprintsClear
               + lib.concatMapStringsSep "\n" (fp: if fp.v4 or false then clearRuleV4 fp else clearRule fp) scanFingerprintsClear
               + lib.concatMapStringsSep "\n" (fp: if fp.v4 or false then weakRuleV4 fp else weakRule fp) scanFingerprintsWeak
             }
@@ -1175,6 +1188,7 @@ let
 
           chain synproxy_trip {
             type filter hook input priority -150; policy accept;
+            ${exemptInet}
             icmpv6 type { nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
             meta nfproto ipv6 meta l4proto udp udp sport 547 udp dport 546 accept
             iifname "lo" accept
@@ -1218,14 +1232,7 @@ let
 
           chain scan_detect {
             type filter hook prerouting priority -100; policy accept;
-            ${lib.optionalString (cfg.allowlist4 != [ ]) ''
-              ip saddr { ${lib.concatStringsSep ", " cfg.allowlist4} } accept
-            ''}
-            ${lib.optionalString (cfg.allowlist6 != [ ]) ''
-              ip6 saddr { ${lib.concatStringsSep ", " cfg.allowlist6} } accept
-            ''}
-            ip saddr @never_ban4_inet accept
-            ip6 saddr & ${mask6} @never_ban6_inet accept
+            ${exemptInet}
             ${
               lib.optionalString honeypotEnabled ''
                 meta mark ${honeypotMark} accept
@@ -1340,6 +1347,10 @@ let
       }
       ${
         lib.optionalString hardeningOn ''
+          # Default-drop for closed ports. The allowlist and neverBan
+          # do not open ports: an exempt source still gets a drop on
+          # a port that is not in the open set, because a closed port
+          # has no service to reach.
           chain hardening_closed {
             type filter hook input priority 0; policy accept;
             iifname "lo" accept
@@ -1409,20 +1420,38 @@ let
     ${lib.optionalString (crowdsecTrustedIfaces != [ ]) ''
       iifname { ${lib.concatStringsSep ", " crowdsecTrustedIfaces} } accept
     ''}
-    ${lib.optionalString (cfg.allowlist4 != [ ]) ''
-      ip saddr { ${lib.concatStringsSep ", " cfg.allowlist4} } accept
-    ''}
+    ${allowAccept4}
+    ip saddr @never_ban4_cs accept
   '';
   crowdsecAccepts6 = ''
     iifname lo accept
     ${lib.optionalString (crowdsecTrustedIfaces != [ ]) ''
       iifname { ${lib.concatStringsSep ", " crowdsecTrustedIfaces} } accept
     ''}
-    ${lib.optionalString (cfg.allowlist6 != [ ]) ''
-      ip6 saddr { ${lib.concatStringsSep ", " cfg.allowlist6} } accept
-    ''}
+    ${allowAccept6}
+    ip6 saddr @never_ban6_cs accept
+  '';
+  # neverBan copies for the dedicated CrowdSec tables (a set is
+  # table scoped). Same elements as never_ban4_inet/6_inet, so the
+  # LAPI host and peers stay reachable when CrowdSec bans them.
+  crowdsecNeverSets4 = ''
+    set never_ban4_cs {
+      type ipv4_addr
+      flags interval
+      auto-merge
+      elements = { ${neverBan4Text} }
+    }
+  '';
+  crowdsecNeverSets6 = ''
+    set never_ban6_cs {
+      type ipv6_addr
+      flags interval
+      auto-merge
+      elements = { ${neverBan6Text} }
+    }
   '';
   crowdsecV4TableContent = lib.optionalString (crowdsecEnabled && (lib.elem "input" cfg.directions)) ''
+    ${crowdsecNeverSets4}
     set ${crowdsecV4Set} {
       type ipv4_addr
       flags timeout
@@ -1451,6 +1480,7 @@ let
     }
   '';
   crowdsecV6TableContent = lib.optionalString (crowdsecEnabled && (lib.elem "input" cfg.directions)) ''
+    ${crowdsecNeverSets6}
     set ${crowdsecV6Set} {
       type ipv6_addr
       flags timeout
@@ -1518,8 +1548,9 @@ let
   # files under the store; the update and UA scripts merge them
   # into the fetched data before loading. Extra CIDRs ride the
   # same elements path as the published lists and follow the
-  # same allowlist semantics (see `allowlist4`): ingress accept
-  # rules run first, so allowlisted sources pass; output and
+  # same allowlist semantics (see `allowlist4`): the allowlist
+  # and neverBan accepts run first in every chain, so exempt
+  # sources pass; output and
   # forwarded traffic to an extra CIDR still drops.
   extraV4 = lib.filter (c: !(lib.hasInfix ":" c)) cfg.extraCidrs;
   extraV6 = lib.filter (c: lib.hasInfix ":" c) cfg.extraCidrs;
@@ -1533,7 +1564,10 @@ let
   caddySnippetFile = "${stateDir}/bunker-mode-bad-ua.caddy";
   nginxAccessLog = "/var/log/nginx/bunker-mode-access.log";
   caddyAccessLog = "/var/log/caddy/bunker-mode-access.log";
+  # Coraza matched-rule lines (zap logger http.handlers.waf), routed
+  # to this file by the named `log bunker_coraza` global block.
   corazaRuntimeLog = "/var/log/caddy/bunker-mode-coraza.log";
+  corazaLogEffective = cfg.caddy.enable && cfg.caddy.coraza.enable;
   # caddy-l4 listener-wrapper drops go here (see the layer4
   # rendering); acquired by CrowdSec only when layer4 dropUnknownSni
   # is effective. The drop rule writes a named logger through the
@@ -1831,8 +1865,15 @@ let
       "^${lib.escapeRegex (lib.removeSuffix "*" p)}.*$"
     else
       "^${lib.escapeRegex p}$";
+  # Allowlisted and neverBan clients (real client_ip, honouring
+  # trusted_proxies) never match a tripwire, so no abort, honeypot
+  # divert or CrowdSec first-hit ban follows.
   tripwireMatchers = lib.concatMapStringsSep "\n" (
-    p: "@${tripwireMatcherName p} path_regexp ${tripwireMatcherRe p}"
+    p: ''
+      @${tripwireMatcherName p} {
+        path_regexp ${tripwireMatcherRe p}
+        not client_ip ${lib.concatStringsSep " " exemptCidrs}
+      }''
   ) cfg.tripwires.httpPaths;
   tripwireHandles =
     let
@@ -2748,7 +2789,7 @@ let
         # respond block per chunk. RE2 has no lookahead; the
         # published regex uses only alternation and escaped
         # literals, which RE2 accepts.
-        python3 -I ${../ua_regex.py} caddy "$state_dir/crowdsec-data/ua-offensive.regex" "$state_dir/bunker-mode-bad-ua.caddy" ${lib.escapeShellArg (if honeypotEnabled then honeypotUpstream else "")}
+        python3 -I ${../ua_regex.py} caddy "$state_dir/crowdsec-data/ua-offensive.regex" "$state_dir/bunker-mode-bad-ua.caddy" ${lib.escapeShellArg (if honeypotEnabled then honeypotUpstream else "")} ${lib.escapeShellArgs exemptCidrs}
       ''}
       if [ "$fail" = 0 ]; then
         ${lib.optionalString cfg.nginx.enable "systemctl reload nginx || true"}
@@ -2902,6 +2943,15 @@ let
     ++ lib.optional cfg.caddy.enable "crowdsecurity/base-http-scenarios"
     ++ lib.optional cfg.caddy.coraza.enable "barnoux/caddy-coraza";
 
+  # crowdsecurity/syslog-logs is the only s00-raw hub item. It holds
+  # two parsers: syslog-logs (type syslog, sets Parsed.program from
+  # the syslog line) and non-syslog (every other type, sets
+  # Parsed.program to the acquisition type label, so type "caddy"
+  # yields program "caddy"). sshd-logs, caddy-logs and
+  # barnoux/caddy-coraza all filter on Parsed.program; no collection
+  # pulls syslog-logs in, so without it every line stays unparsed.
+  crowdsecParsers = [ "crowdsecurity/syslog-logs" ];
+
   crowdsecAcquisitions =
     [
       {
@@ -2988,8 +3038,9 @@ in
         Operator-supplied IPv4/IPv6 CIDRs (or bare addresses)
         dropped inbound and outbound like the published lists,
         in a dedicated `extra` set. Allowlist semantics match
-        the published lists (see `allowlist4`): ingress accept
-        rules run first, so allowlisted sources pass; output and
+        the published lists (see `allowlist4`): the allowlist and
+        `neverBan` accepts run first in every chain, so exempt
+        sources pass; output and
         forwarded traffic to an extra CIDR still drops. Extra
         CIDRs never publish and never touch the CrowdSec ban
         path. This is the host-local replacement for a seed
@@ -3072,11 +3123,19 @@ in
       default = [ ];
       example = [ "203.0.113.10/32" ];
       description = ''
-        IPv4 CIDRs that are never dropped inbound (evaluated
-        first in every ingress chain, so they exempt inbound
-        source traffic only; outbound and forwarded traffic to a
-        listed destination still drops), for example your own
-        admin addresses. With CrowdSec enabled they also become a
+        IPv4 CIDRs that no block applies to: the accept leads
+        every netdev ingress chain and every inet input,
+        prerouting, raw, forward, hardening, SYN-rate, scan,
+        synproxy and CrowdSec chain, ahead of static lists,
+        `extraCidrs`, scan and CrowdSec bans, and the per-request
+        HTTP 403s (UA match, Coraza, tripwire paths; keyed on the
+        real client IP, so set nginx `set_real_ip_from` or Caddy
+        `trusted_proxies` behind a proxy), for example your own
+        admin addresses. The allowlist never opens a closed
+        port: `hardening_closed` still drops, and outbound and
+        forwarded traffic to a listed destination still drops.
+        Decisions wholly inside it are not imported from CrowdSec
+        peers (`syncFrom`). With CrowdSec enabled they also become a
         CrowdSec whitelist, so allowlisted sources are never
         banned either. Put every management address you must
         never lose (SSH, VPN, monitoring) here. Enabling the
@@ -3380,10 +3439,11 @@ in
         type = lib.types.listOf lib.types.str;
         default = [ ];
         description = ''
-          Extra IPv4 CIDRs that never take a dynamic ban (scan, SSH,
-          tripwire, Coraza via CrowdSec). Defaults already cover
-          loopback, resolvers, gateways and the CrowdSec LAPI host.
-          Static list drops still apply.
+          Extra IPv4 CIDRs that no block applies to, like the
+          allowlist (see `allowlist4`) except that they open no
+          ports and join no CrowdSec whitelist. Defaults already
+          cover loopback, resolvers, gateways and the CrowdSec LAPI
+          host.
         '';
       };
       neverBan6 = lib.mkOption {
@@ -4008,7 +4068,11 @@ in
           imports, so two hubs never ping-pong) and imports them
           with `cscli decisions import`: same value, scope, type
           and remaining duration, reason tagged `sync/<name>`.
-          Peers and allowlists still win at the firewall.
+          Decisions wholly inside an allowlist or neverBan
+          network are not imported (peers included), and the
+          firewall accepts allowlisted and neverBan sources
+          ahead of every drop, including CrowdSec bans, so a
+          wider imported range never blocks them.
           Requires role = "server". Register the bouncer key on
           the remote hub (`cscli bouncers add`) and put it in
           `apiKeyFile` (outside /nix/store). A failed poll or
@@ -4690,6 +4754,7 @@ in
           lib.mkIf (cfg.crowdsecLapi.lapi.machineCredentials != null)
             cfg.crowdsecLapi.lapi.machineCredentials;
         hub.collections = crowdsecCollections;
+        hub.parsers = crowdsecParsers;
         settings.acquisitions = crowdsecAcquisitions;
         settings.parsers.s01Parse =
           lib.optional layer4DropEffective l4DropParser;
@@ -5006,6 +5071,7 @@ in
             ${pkgs.python3}/bin/python3 -I ${cfg.crowdsecLapi.syncScript} \
               --name ${lib.escapeShellArg h.name} --url ${lib.escapeShellArg h.url} \
               --key-file ${lib.escapeShellArg h.apiKeyFile} \
+              ${lib.concatMapStringsSep " " (c: "--exempt ${lib.escapeShellArg c}") exemptCidrs} \
               --state /var/lib/bunker-mode/lapi-sync-${h.name}.json || rc=1
           '') cfg.crowdsecLapi.syncFrom}
           exit $rc
@@ -5328,6 +5394,7 @@ else:
     # keeps its old mode; the tmpfiles rule fixes ownership and
     # mode on every activation.
     ++ lib.optional cfg.caddy.enable "f ${caddyAccessLog} 0644 caddy caddy -"
+    ++ lib.optional corazaLogEffective "f ${corazaRuntimeLog} 0644 caddy caddy -"
     ++ lib.optional layer4DropEffective "f ${l4DropLog} 0644 caddy caddy -";
 
     # mkIf on the whole stanza: with CrowdSec off, a bare
@@ -5364,9 +5431,17 @@ else:
     services.nginx = lib.mkIf cfg.nginx.enable {
       appendHttpConfig = ''
         include ${uaMapFile};
-        map $bad_ua $bunker_mode_ua_blocked {
+        # Allowlisted and neverBan clients skip the UA 403. Keyed on
+        # $remote_addr, which nginx rewrites to the real client when
+        # the operator sets real_ip_header and set_real_ip_from
+        # (realip module); without them it is the direct peer.
+        geo $remote_addr $bunker_mode_exempt {
           default 0;
-          1 1;
+          ${lib.concatMapStringsSep "\n          " (c: "${c} 1;") exemptCidrs}
+        }
+        map "$bad_ua$bunker_mode_exempt" $bunker_mode_ua_blocked {
+          default 0;
+          "10" 1;
         }
       '';
       virtualHosts = lib.listToAttrs (
@@ -5409,7 +5484,16 @@ else:
             import ${caddySnippetFile}
             ${
               lib.optionalString cfg.caddy.coraza.enable ''
-                coraza_waf {
+                # Allowlisted and neverBan clients skip the WAF. The
+                # Caddy matcher beats a Coraza REMOTE_ADDR rule:
+                # coraza-caddy fills REMOTE_ADDR from the direct
+                # peer (r.RemoteAddr), so behind trusted_proxies a
+                # SecRule would test the proxy, while client_ip
+                # resolves the real client.
+                @bunker_waf_scope {
+                  not client_ip ${lib.concatStringsSep " " exemptCidrs}
+                }
+                coraza_waf @bunker_waf_scope {
                   load_owasp_crs
                   directives `
                     Include @coraza.conf-recommended
@@ -5588,6 +5672,19 @@ else:
           }
           }
         '';
+        # The barnoux/caddy-coraza parser groks the raw JSON line:
+        # msg holds `[client \"IP\"] Coraza: ...` (coraza ErrorLog)
+        # and ts feeds evt.StrTime, so the default zap JSON encoder
+        # is the format it expects.
+        corazaLogConfig = lib.optionalString corazaLogEffective ''
+          log bunker_coraza {
+              output file ${corazaRuntimeLog} {
+                  mode 0644
+              }
+              format json
+              include http.handlers.waf
+          }
+        '';
         layer4LogConfig = lib.optionalString layer4DropEffective ''
           log bunker_l4 {
               output file ${l4DropLog} {
@@ -5617,6 +5714,7 @@ else:
           }
           ${layer4GlobalConfig}
           ${layer4LogConfig}
+          ${corazaLogConfig}
         '';
       }
       // lib.optionalAttrs (caddyPlugins != [ ]) {
