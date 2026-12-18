@@ -2273,11 +2273,20 @@ def test_ua_allowlist_and_generic_edges():
     assert bl.render_nginx(["a.b", "x*"], "bad_ua", header="# h\n") == (
         "# h\n"
         "map $http_user_agent $bad_ua {\n"
-        '    "~*(?i)a\\.b" 1;\n'
-        '    "~*(?i)x\\*" 1;\n'
+        '    "~*(?i)a\\\\.b" 1;\n'
+        '    "~*(?i)x\\\\*" 1;\n'
         "}\n"
     )
     assert bl.render_nginx([], "s") == "map $http_user_agent $s {\n\n}\n"
+
+
+def test_render_nginx_quoted_string_escaping():
+    # nginx unescapes \\ and \" in quoted strings before PCRE sees the
+    # key, so each backslash from re.escape is doubled on disk.
+    out = bl.render_nginx(["C:\\Users\\", 'a"b', "$x"], "s")
+    assert r'    "~*(?i)C:\\\\Users\\\\" 1;' + "\n" in out
+    assert r'    "~*(?i)a\"b" 1;' + "\n" in out
+    assert r'    "~*(?i)\\$x" 1;' + "\n" in out
 
 
 def test_oa_host_accessors_exact():
