@@ -22,7 +22,6 @@
 #                     pentest tool defaults)
 #   type "c2tracker"  input + pinned ref, one data/<tool> file per
 #                     entry, classification from the file name
-#   type "ssh_feed"   input + format ("csv" | "tokens")
 #
 # Lists select entries by include/exclude sources (source name,
 # source type, or "*"), include/exclude classifications, and
@@ -450,15 +449,6 @@ include_classifications = [
 ]
 allowlist = "ua_allowlist.txt"
 formats = ["txt", "nginx", "regex"]
-
-# SSH client-version lists. The shipped config carries none: the
-# upstream CSV carries no SSH client banners, and the former seed
-# lists were removed with the other seeds. Operators who want an
-# SSH banner list configure a [sources.*] ssh_feed (format "tokens"
-# works for any maintained public banner list) plus an
-# [ssh_lists.*] entry, or use the module's extraSshBanners option.
-# Until an upstream SSH banner input is pinned, ssh-offensive and
-# ssh-broad are not published.
 
 # --- External lists ------------------------------------------------------
 # Operator-configured runtime lists. Uncomment and adapt; a failed

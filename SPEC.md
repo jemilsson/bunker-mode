@@ -6,9 +6,9 @@ This document records the requirements as built. Each requirement carries a test
 
 ## Scope and outputs
 
-The builder produces three IP lists rather than one. `blocklist` holds every entry from every shipped source, scanners included. `blocklist-expanded` holds the same entries plus RDAP group expansion under cloud guards. `scanners` holds the mass-scanner feed only, with no expansion. The builder also produces one User-Agent list, `ua-offensive`, holding hostile tool patterns only. It ships no SSH list: no upstream SSH banner input is pinned, so `ssh-offensive` and `ssh-broad` stay unpublished until one is pinned. Operators configure an `ssh_feed` source plus an `[ssh_lists.*]` entry, or use the module `extraSshBanners` option.
+The builder produces three IP lists rather than one. `blocklist` holds every entry from every shipped source, scanners included. `blocklist-expanded` holds the same entries plus RDAP group expansion under cloud guards. `scanners` holds the mass-scanner feed only, with no expansion. The builder also produces one User-Agent list, `ua-offensive`, holding hostile tool patterns only.
 
-Each list renders in the formats its configuration names. IP lists render as plain text and as nftables set files. User-Agent lists render as text, nginx map fragments, and a single regular expression. SSH lists render as text only.
+Each list renders in the formats its configuration names. IP lists render as plain text and as nftables set files. User-Agent lists render as text, nginx map fragments, and a single regular expression.
 
 ## Requirements
 
@@ -22,7 +22,7 @@ Listing an address or pattern must not hit legitimate traffic at a rate that mak
 - R1.4 Offensive.agency publishes at every level by default. An omitted or empty `levels` list means all levels the API exposes (`confirmed`, `probable`); an explicit list narrows the source. An unknown level in config or in the feed fails the run. IPsum rows count only at the configured minimum source count. Acceptance: `test_offensive_levels_default_all_and_explicit_filter`, `test_offensive_unknown_level_config_and_feed_fail`, `test_parse_feed_ipsum_threshold`.
 - R1.9 Quality gate: a source whose /24-widened prefixes overlap more than 0.1% of the pinned false-positive corpus is excluded from that run's publish, with a warning and a `stats["sources"]` record; the run does not fail. The corpus holds Tranco top-10000 resolved records, major CDN/cloud ranges and public resolvers. Offensive.agency probable-only and expanded-group false-positive rates are measured into stats, never silently overridden. Acceptance: `test_fp_gate_excludes_top_site_source`; per-source rates in `stats.json` from the offline build run.
 - R1.5 Shared-hosting ranges do not expand. A listed host that overlaps a published cloud range stays exact and is excluded from RDAP group expansion. Acceptance: the cloud overlap branch in the expansion pass of `main()`, exercised by `test_main_end_to_end`.
-- R1.6 Empty and oversized lists refuse to publish. An IP, User-Agent or SSH list with zero entries, or more entries than the configured cap, fails the run with no output written. Acceptance: `test_empty_list_refused`, `test_empty_ua_list_refused`, `test_empty_ssh_list_refused`.
+- R1.6 Empty and oversized lists refuse to publish. An IP or User-Agent list with zero entries, or more entries than the configured cap, fails the run with no output written. Acceptance: `test_empty_list_refused`, `test_empty_ua_list_refused``.
 - R1.7 The single User-Agent list excludes generic clients. Built-in generic-client markers and the local User-Agent allowlist remove generic HTTP clients from `ua-offensive`. Bare ordinary words and candidates matching legitimate crawlers drop too. Acceptance: `test_main_end_to_end` asserts `curl` is absent from `ua-offensive`; `test_ua_corpus_benign_none_match_and_tools_match`.
 - R1.8 No wholesale provider blocking. The builder blocks listed addresses only; it never blocks a whole provider range because some addresses in it are listed. Acceptance: cloud overlap handling at R1.5 and the published-prefix cap at R1.6.
 
@@ -33,13 +33,13 @@ The builder keeps per-entry source, classification, first-seen and last-seen pri
 - R2.1 Each published entry records its sources and per-source classifications in the private entries file. Acceptance: `test_main_end_to_end` asserts `entries.json` carries `sources` and `classifications` for an offensive.agency host.
 - R2.2 External lists contribute under one classification. `[external.*]` entries record their configured classification (`external` by default) and nothing about the fetching host. Acceptance: `test_external_token_header_cap_and_failure` asserts the private record carries the classification and the published text carries bare prefixes only.
 - R2.3 History survives runs. First-seen dates persist across runs; entries absent this run stay in the private record with no lists until they age past the retention window, then prune. Acceptance: `test_history_retention_and_prune`.
-- R2.4 User-Agent and SSH entries record pattern, sources, tool, classification, lists and dates privately. Acceptance: `test_main_end_to_end`, `test_ssh_end_to_end`.
+- R2.4 User-Agent entries record pattern, sources, tool, classification, lists and dates privately. Acceptance: `test_main_end_to_end`.
 
 ### R3. Configurable outputs
 
 Configuration drives sources, lists, formats and pacing. Invalid configuration fails before any fetch.
 
-- R3.1 The configuration schema is strict. Unknown top-level keys, unknown source, list, User-Agent list and SSH list keys, unknown source types and unknown format names all fail validation. Acceptance: `test_config_ok`, `test_config_unknown_top_key`, `test_config_unknown_source_key`, `test_config_unknown_list_key_and_source_ref`.
+- R3.1 The configuration schema is strict. Unknown top-level keys, unknown source, list, User-Agent list keys, unknown source types and unknown format names all fail validation. Acceptance: `test_config_ok`, `test_config_unknown_top_key`, `test_config_unknown_source_key`, `test_config_unknown_list_key_and_source_ref`.
 - R3.2 List membership is configurable. Each list selects sources by name, type or wildcard, and by classification, with include and exclude sets and a minimum source count. Acceptance: `test_include_exclude_sources_and_classifications`, `test_min_sources_filter`.
 - R3.3 Output formats are configurable per list. Acceptance: the format gate in `validate_config` and the writers in `main()` (`render_nft`, `render_nginx`, `render_regex`).
 - R3.4 A run can skip named sources by name or type. Acceptance: `test_empty_list_refused` skips each feed by name.
@@ -76,11 +76,6 @@ Removed. The Shodan source, its pacing, its state files and its raw archive were
 - R7.1 User-Agent feeds parse in CSV, tokens, CRS, CrowdSec-spec, device-detector, fail2ban and crawler formats. Acceptance: `test_ua_csv_and_tokens_parsing`.
 - R7.2 The single `ua-offensive` list removes allowlisted patterns, generic clients, bare ordinary words, and candidates matching legitimate crawlers (the `ua-crawler-guard` input, scanner-tagged guard entries excluded). Acceptance: `test_ua_filters_and_allowlist`, `test_main_end_to_end`, `test_ua_corpus_benign_none_match_and_tools_match`.
 - R7.3 Rendering produces text, nginx map, and one case-insensitive alternation regex. Acceptance: `render_regex`, `test_main_end_to_end`.
-
-### R8. SSH lists
-
-- R8.1 No SSH list ships. `parse_ssh_feed` (csv/tokens) still works and is tested; operators configure an `ssh_feed` source plus an `[ssh_lists.*]` entry, or set the module `extraSshBanners` option. Acceptance: `test_ssh_parsing_and_config`, `test_ssh_end_to_end`; the shipped `config.toml` carries no `[ssh_lists]` table.
-- R8.2 SSH lists render as text only; the schema rejects an allowlist key on SSH lists. Acceptance: `test_ssh_parsing_and_config`.
 
 ### R9. Scanner list
 
@@ -121,7 +116,7 @@ CrowdSec runs locally on the host. It pulls no community blocklists and shares n
 
 - R13.1 The bouncer owns its sets (`crowdsec_v4` in `bunker_mode_cs4`, `crowdsec_v6` in `bunker_mode_cs6`) in dedicated inet tables in set-only mode, consulted by the inet prerouting chain after the trusted and allowlist accepts. Acceptance: the bouncer wiring and table definitions in `nix/nixos-module.nix`, and the VM test asserting decisions land in `inet bunker_mode_cs4` (`nix/nixos-vm-test.nix`).
 - R13.2 CAPI and console enrollment stay off, and all signal sharing stays off. Acceptance: the `mkForce null` settings at `nix/nixos-module.nix:1397` and the local-only assertion at `nix/nixos-module.nix:1313`.
-- R13.3 Local scenarios cover SSH banners, bad User-Agents and Coraza block counts. Acceptance: `sshBannerParser` at `nix/nixos-module.nix:756` and the scenario definitions that follow it.
+- R13.3 Local scenarios cover bad User-Agents and Coraza block counts. Acceptance: the scenario definitions in `nix/nixos-module.nix` (`badUaScenario`, `corazaScenario`).
 - R13.5 Local LAPI roles share bans across own hosts only. A server host listens on a private interface; agent hosts point at it. No CAPI, console enrollment or community blocklist pull. The LAPI peer addresses are exposed as `crowdsecLapi.peers` so the allowlist and whitelist cover them. Acceptance: the private-listen assertions and `evalEdgeServices`.
 - R13.6 Prometheus stats read on loopback: CrowdSec on 127.0.0.1:6060 and the firewall bouncer on 127.0.0.1:60601, so `cscli metrics` shows drops by origin. In set-only mode the bouncer creates no named counters, so its dropped and processed metrics stay 0 while `active_decisions` counts set elements (source-proven in bouncer v0.0.38; the VM test section 9 prints both endpoints). Acceptance: the VM test section 9 prints.
 - R13.7 IPv6 bans materialise as the source /64 range (`scanDetect.banPrefix6`, default 64) in the interval `crowdsec_v6` set of table `bunker_mode_cs6`, via the `bunker-mode-crowdsec6-export` timer. A profile cannot rewrite an Ip alert into a Range decision (profiles copy scope and value from the alert), and the bouncer strips prefixes, so the exporter maps each v6 Ip decision to its /64 element itself and skips any CIDR covering the allowlist, `neverBan`, or a LAPI peer. Acceptance: the VM test section 10b, where an SSH password attempt from one v6 address blocks a sibling in the same /64.

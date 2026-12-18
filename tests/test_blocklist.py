@@ -2237,29 +2237,6 @@ def test_hits_crawler_guard_rules():
     assert bl._hits_crawler_guard("sqlmap/", guard) is False
 
 
-def test_parse_ssh_feed_exact():
-    body = (
-        "http_user_agent,metadata_tool,metadata_category\n"
-        "SSH-2.0-OpenSSH,OpenSSH,SSH Client\n"
-        "telnet-1.0,telnet,Remote Access\n"
-        ",ssh-tool,SSH Client\n"
-        "plain,has ssh inside,Thing\n"
-    )
-    assert bl.parse_ssh_feed("s", "csv", body) == [
-        ("SSH-2.0-OpenSSH", "OpenSSH", "ssh client"),
-        ("plain", "has ssh inside", "thing"),
-    ]
-    toks = bl.parse_ssh_feed("s", "tokens", "# head\nSSH-2.0-dropbear\n\nx\n")
-    assert toks == [
-        ("SSH-2.0-dropbear", "", "ssh-client"),
-        ("x", "", "ssh-client"),
-    ]
-    with pytest.raises(bl.FetchError, match="unknown format"):
-        bl.parse_ssh_feed("s", "yaml", "x\n")
-    with pytest.raises(bl.FetchError, match="returned 0 entries"):
-        bl.parse_ssh_feed("s", "tokens", "# only comments\n\n")
-
-
 def test_ua_allowlist_and_generic_edges():
     assert bl.ua_allowlist_matches("sqlmap", [""]) is False
     assert bl.ua_allowlist_matches("sqlmap", ["", "SQL"]) is True
@@ -2680,86 +2657,6 @@ def test_empty_ua_list_refused(tmp_path, monkeypatch):
         '[lists.blocklist]\ninclude_sources = ["*"]\n\n'
         '[ua_lists.ua-offensive]\ninclude_sources = ["ua-awesome"]\n'
         'include_classifications = ["no-such-classification"]\nformats = ["txt"]\n'
-    )
-    with pytest.raises(SystemExit, match="0 patterns"):
-        bl.main(
-            [],
-            env={},
-            fetch=_no_fetch,
-            fetch_text_fn=_no_text,
-            sleeper=lambda _s: None,
-            today=TODAY,
-        )
-
-
-def test_ssh_parsing_and_config():
-    body = (
-        "http_user_agent,metadata_description,metadata_tool,metadata_category\n"
-        "SSH-2.0-OpenSSH_9.6,d,OpenSSH,Collection\n"
-        "sqlmap/*,d,sqlmap,Vulnerability Scanner\n"
-    )
-    rows = bl.parse_ssh_feed("s", "csv", body)
-    assert rows == [("SSH-2.0-OpenSSH_9.6", "OpenSSH", "collection")]
-    with pytest.raises(bl.FetchError, match="0 entries"):
-        bl.parse_ssh_feed("s", "csv", "http_user_agent\nsqlmap/*\n")
-    raw = base_raw()
-    raw["ssh_lists"] = {"ssh-x": {"include_sources": ["feodo"], "formats": ["txt"]}}
-    cfg = bl.validate_config(raw, Path("config.toml"))
-    assert cfg.ssh_lists["ssh-x"].formats == ["txt"]
-    raw["ssh_lists"] = {"ssh-x": {"include_sources": ["feodo"], "allowlist": "x.txt"}}
-    with pytest.raises(ValueError, match="unknown keys"):
-        bl.validate_config(raw, Path("config.toml"))
-
-
-def test_ssh_end_to_end(tmp_path, monkeypatch):
-    base = tmp_path
-    monkeypatch.chdir(base)
-    (base / "allowlist.txt").write_text("")
-    (base / "feodo.txt").write_text("203.0.114.20\n")
-    (base / "ssh.txt").write_text("SSH-2.0-ZGrab\nSSH-2.0-Go\nSSH-2.0-paramiko\n")
-    (base / "config.toml").write_text(
-        "[settings]\ncrawler_allowlist = false\n\n"
-        '[sources.feodo]\ntype = "feed"\nlocal = true\npath = "feodo.txt"\nformat = "text"\n'
-        'attribution = "test feodo feed, CC0; https://example.invalid/feodo"\n\n'
-        '[sources.ssh-src]\ntype = "ssh_feed"\nlocal = true\npath = "ssh.txt"\nformat = "tokens"\n'
-        'classification = "scanner"\n'
-        'attribution = "test ssh feed, no licence stated; https://example.invalid/ssh"\n\n'
-        '[lists.blocklist]\ninclude_sources = ["*"]\n\n'
-        '[ssh_lists.ssh-offensive]\ninclude_sources = ["ssh-src"]\nformats = ["txt"]\n'
-    )
-    rc = bl.main(
-        [],
-        env={},
-        fetch=_no_fetch,
-        fetch_text_fn=_no_text,
-        sleeper=lambda _s: None,
-        today=TODAY,
-    )
-    assert rc == 0
-    off = (base / "ssh-offensive.txt").read_text()
-    assert "SSH-2.0-ZGrab" in off and "SSH-2.0-Go" in off and "paramiko" in off
-    entries = json.loads((base / "ssh-entries.json").read_text())
-    assert entries["SSH-2.0-paramiko"]["lists"] == ["ssh-offensive"]
-    stats = json.loads((base / "stats.json").read_text())
-    assert stats["ssh_by_source"]["ssh-src"] == 3
-    assert stats["ssh_total_active"] == 3
-
-
-def test_empty_ssh_list_refused(tmp_path, monkeypatch):
-    base = tmp_path
-    monkeypatch.chdir(base)
-    (base / "allowlist.txt").write_text("")
-    (base / "feodo.txt").write_text("203.0.114.20\n")
-    (base / "ssh.txt").write_text("SSH-2.0-ZGrab\n")
-    (base / "config.toml").write_text(
-        "[settings]\ncrawler_allowlist = false\n\n"
-        '[sources.feodo]\ntype = "feed"\nlocal = true\npath = "feodo.txt"\nformat = "text"\n'
-        'attribution = "test feodo feed, CC0; https://example.invalid/feodo"\n\n'
-        '[sources.ssh-src]\ntype = "ssh_feed"\nlocal = true\npath = "ssh.txt"\nformat = "tokens"\n'
-        'attribution = "test ssh feed, no licence stated; https://example.invalid/ssh"\n\n'
-        '[lists.blocklist]\ninclude_sources = ["*"]\n\n'
-        '[ssh_lists.ssh-offensive]\ninclude_sources = ["ssh-src"]\n'
-        'include_classifications = ["no-such"]\nformats = ["txt"]\n'
     )
     with pytest.raises(SystemExit, match="0 patterns"):
         bl.main(
@@ -5303,7 +5200,7 @@ def test_c2tracker_classification_matrix():
 # --- validate_config exact matrix ------------------------------------------
 
 _CFG_PATH = Path("config.toml")
-_KNOWN_BASE = "['c2tracker', 'feed', 'feodo', 'oa', 'ssh_feed', 'ua_feed', 'ua_seed']"
+_KNOWN_BASE = "['c2tracker', 'feed', 'feodo', 'oa', 'ua_feed', 'ua_seed']"
 _LABEL_TYPES_REPR = "['agent', 'c2', 'compromised', 'scanner', 'hijacked', 'mixed']"
 _SOURCE_ATTR_MSG = (
     "needs a non-empty attribution naming who to credit, the licence "
@@ -5358,7 +5255,7 @@ def test_validate_top_level_and_tables_exact():
     raw = base_raw()
     raw["sources"]["feodo"] = "x"
     assert _cfg_err(raw, TypeError) == "config.toml: source 'feodo' must be a table"
-    kinds = "['c2tracker', 'feed', 'ssh_feed', 'ua_feed', 'ua_seed']"
+    kinds = "['c2tracker', 'feed', 'ua_feed', 'ua_seed']"
     assert _cfg_err(_feed(type="bogus")) == (
         f"config.toml: source 'feodo' has unknown type 'bogus'; expected one of {kinds}"
     )
@@ -5763,62 +5660,6 @@ def test_validate_c2tracker_exact():
     )
 
 
-def test_validate_ssh_feed_exact():
-    def ssh(**kw):
-        cfg = {
-            "type": "ssh_feed",
-            "input": "sshs",
-            "format": "csv",
-            "attribution": "test attr",
-        }
-        cfg.update(kw)
-        return _extra_source("s", cfg)
-
-    for fmt in ("csv", "tokens"):
-        got = bl.validate_config(ssh(format=fmt), _CFG_PATH)
-        assert got.sources["s"].format == fmt
-    fmt_msg = "config.toml: ssh_feed source 's' format must be csv or tokens"
-    assert _cfg_err(ssh(format="text")) == fmt_msg
-    raw = ssh()
-    del raw["sources"]["s"]["format"]
-    assert _cfg_err(raw) == fmt_msg
-    needs_msg = f"config.toml: ssh_feed source 's' {_FEED_NEEDS_MSG}"
-    raw = ssh()
-    del raw["sources"]["s"]["input"]
-    assert _cfg_err(raw) == needs_msg
-    both_msg = (
-        "config.toml: ssh_feed source 's' has both url and input; "
-        "one code path only, drop the url"
-    )
-    assert _cfg_err(ssh(url="https://example.test/x")) == both_msg
-    assert _cfg_err(ssh(url=42)) == both_msg
-    raw = ssh(url=42, local=True)
-    del raw["sources"]["s"]["input"]
-    assert _cfg_err(raw) == "config.toml: ssh_feed source 's' url must be a string"
-    assert _cfg_err(ssh(input=42)) == (
-        "config.toml: ssh_feed source 's' input must be a string"
-    )
-    raw = ssh(url="https://example.test/x", local="yes")
-    del raw["sources"]["s"]["input"]
-    got = bl.validate_config(raw, _CFG_PATH)
-    assert got.sources["s"].local is True
-    assert got.sources["s"].url == "https://example.test/x"
-    got = bl.validate_config(ssh(path=" ssh.txt "), _CFG_PATH)
-    assert got.sources["s"].path == " ssh.txt "
-    assert _cfg_err(ssh(path=42)) == "config.toml: source 's' path must be a string"
-    assert _cfg_err(ssh(agents=["x"])) == (
-        "config.toml: source 's' (ssh_feed) has unknown keys ['agents']"
-    )
-    got = bl.validate_config(ssh(), _CFG_PATH)
-    assert got.sources["s"] == bl.SourceCfg(
-        name="s",
-        type="ssh_feed",
-        attribution="test attr",
-        input="sshs",
-        format="csv",
-    )
-
-
 def test_validate_external_exact():
     def ext_raw(entry):
         raw = base_raw()
@@ -5992,15 +5833,10 @@ def test_validate_lists_exact():
     assert got.lists["blocklist"].include_classifications == ["nope"]
 
 
-def test_validate_ua_and_ssh_lists_exact():
+def test_validate_ua_lists_exact():
     def ua_list_raw(entry):
         raw = base_raw()
         raw["ua_lists"] = {"u": entry}
-        return raw
-
-    def ssh_list_raw(entry):
-        raw = base_raw()
-        raw["ssh_lists"] = {"s": entry}
         return raw
 
     raw = base_raw()
@@ -6059,33 +5895,6 @@ def test_validate_ua_and_ssh_lists_exact():
         f"config.toml: ua list 'u' include_sources references "
         f"unknown source 'nope'; known: {_KNOWN_BASE}"
     )
-    raw = base_raw()
-    raw["ssh_lists"] = "x"
-    assert _cfg_err(raw, TypeError) == "config.toml: [ssh_lists] must be a table"
-    assert _cfg_err(ssh_list_raw("x"), TypeError) == (
-        "config.toml: ssh list 's' must be a table"
-    )
-    assert _cfg_err(ssh_list_raw({"allowlist": "googlebot"})) == (
-        "config.toml: ssh list 's' has unknown keys ['allowlist']"
-    )
-    cfg = bl.validate_config(ssh_list_raw({}), _CFG_PATH)
-    assert cfg.ssh_lists["s"] == bl.UaListCfg(name="s")
-    got = bl.validate_config(ssh_list_raw({"formats": ["txt", "txt"]}), _CFG_PATH)
-    assert got.ssh_lists["s"].formats == ["txt", "txt"]
-    got = bl.validate_config(ssh_list_raw({"min_sources": 4}), _CFG_PATH)
-    assert got.ssh_lists["s"].min_sources == 4
-    ssh_fmt_msg = (
-        "config.toml: ssh list 's' formats must be a non-empty subset of [\"txt\"]"
-    )
-    assert _cfg_err(ssh_list_raw({"formats": ["nginx"]})) == ssh_fmt_msg
-    assert _cfg_err(ssh_list_raw({"formats": []})) == ssh_fmt_msg
-    assert _cfg_err(ssh_list_raw({"min_sources": True})) == (
-        "config.toml: ssh list 's' min_sources must be an int >= 1"
-    )
-    assert _cfg_err(ssh_list_raw({"exclude_sources": ["nope"]})) == (
-        f"config.toml: ssh list 's' exclude_sources references "
-        f"unknown source 'nope'; known: {_KNOWN_BASE}"
-    )
 
 
 def test_validate_settings_exact():
@@ -6122,7 +5931,7 @@ def test_validate_settings_exact():
         cfg.rdap_max_seconds,
     ):
         assert type(val) is int
-    assert cfg.ua_lists == {} and cfg.ssh_lists == {} and cfg.external == {}
+    assert cfg.ua_lists == {} and cfg.external == {}
     cfg = bl.validate_config(settings_raw({"retention_days": 7}), _CFG_PATH)
     assert cfg.retention_days == 7
     assert cfg.max_prefixes == 10000 and cfg.max_pages == 20
@@ -7303,41 +7112,6 @@ def test_main_retention_and_history_wiring(tmp_path, monkeypatch):
     assert entries["185.61.9.0/24"]["first_seen"] == "2026-12-12"
 
 
-def test_main_ssh_tool_first_truthy(tmp_path, monkeypatch):
-    base = tmp_path
-    (base / "allowlist.txt").write_text("")
-    (base / "feodo.txt").write_text("185.71.1.1\n")
-    # csv rows mentioning SSH. ssh-a has empty tool and category, so
-    # its classification falls back to the source config; ssh-b carries
-    # the real tool. The first sorted source with a truthy value wins.
-    header = "http_user_agent,metadata_tool,metadata_category\n"
-    (base / "ssh-a.txt").write_text(header + "SSH-2.0-ZGrab,,\n")
-    (base / "ssh-b.txt").write_text(header + "SSH-2.0-ZGrab,ZGrabTool,Malware\n")
-    (base / "config.toml").write_text(
-        "[settings]\ncrawler_allowlist = false\n"
-        '[sources.feodo]\ntype = "feed"\nlocal = true\npath = "feodo.txt"\nformat = "text"\n'
-        'attribution = "test feodo feed, CC0; https://example.invalid/feodo"\n'
-        '[sources.ssh-a]\ntype = "ssh_feed"\nlocal = true\npath = "ssh-a.txt"\nformat = "csv"\n'
-        'classification = "scanner"\n'
-        'attribution = "test ssh-a feed, CC0; https://example.invalid/ssh-a"\n'
-        '[sources.ssh-b]\ntype = "ssh_feed"\nlocal = true\npath = "ssh-b.txt"\nformat = "csv"\n'
-        'classification = "malware"\n'
-        'attribution = "test ssh-b feed, CC0; https://example.invalid/ssh-b"\n'
-        '[lists.blocklist]\ninclude_sources = ["*"]\n'
-        '[ssh_lists.ssh-offensive]\ninclude_sources = ["ssh-a", "ssh-b"]\nformats = ["txt"]\n'
-    )
-    rc = _run_main(base, monkeypatch)
-    assert rc == 0
-    entries = json.loads((base / "ssh-entries.json").read_text())
-    assert entries["SSH-2.0-ZGrab"]["sources"] == ["ssh-a", "ssh-b"]
-    assert entries["SSH-2.0-ZGrab"]["tool"] == "ZGrabTool"
-    assert entries["SSH-2.0-ZGrab"]["classification"] == "scanner"
-    stats = json.loads((base / "stats.json").read_text())
-    assert stats["ssh_by_source"] == {"ssh-a": 1, "ssh-b": 1}
-    assert stats["ssh_by_classification"] == {"scanner": 1}
-    assert stats["ssh_total_active"] == 1
-
-
 def test_main_lookup_none_stats(tmp_path, monkeypatch):
     base = tmp_path
     (base / "allowlist.txt").write_text("")
@@ -7471,52 +7245,22 @@ def test_main_c2tracker_gate_blocks_file(tmp_path, monkeypatch):
     assert "185.99.1.0/24" in text
 
 
-def test_main_ssh_skipped_and_whitespace_tokens(tmp_path, monkeypatch, capsys):
-    base = tmp_path
-    (base / "allowlist.txt").write_text("")
-    (base / "feodo.txt").write_text("185.71.1.1\n")
-    (base / "ssh-a.txt").write_text("   \nSSH-2.0-ZGrab\n")
-    (base / "ssh-b.txt").write_text("SSH-2.0-Skipme\n")
-    (base / "config.toml").write_text(
-        "[settings]\ncrawler_allowlist = false\n"
-        '[sources.feodo]\ntype = "feed"\nlocal = true\npath = "feodo.txt"\nformat = "text"\n'
-        'attribution = "test feodo feed, CC0; https://example.invalid/feodo"\n'
-        '[sources.ssh-a]\ntype = "ssh_feed"\nlocal = true\npath = "ssh-a.txt"\nformat = "tokens"\n'
-        'attribution = "test ssh-a feed, CC0; https://example.invalid/ssh-a"\n'
-        '[sources.ssh-b]\ntype = "ssh_feed"\nlocal = true\npath = "ssh-b.txt"\nformat = "tokens"\n'
-        'attribution = "test ssh-b feed, CC0; https://example.invalid/ssh-b"\n'
-        '[lists.blocklist]\ninclude_sources = ["*"]\n'
-        '[ssh_lists.ssh-offensive]\ninclude_sources = ["ssh-a", "ssh-b"]\nformats = ["txt"]\n'
-    )
-    rc = _run_main(base, monkeypatch, argv=["--skip", "ssh-b"])
-    assert rc == 0
-    entries = json.loads((base / "ssh-entries.json").read_text())
-    assert "SSH-2.0-ZGrab" in entries
-    assert "SSH-2.0-Skipme" not in entries
-    assert "" not in entries
-
-
-def test_main_ua_ssh_caps_and_retention(tmp_path, monkeypatch):
+def test_main_ua_caps_and_retention(tmp_path, monkeypatch):
     base = tmp_path
     (base / "allowlist.txt").write_text("")
     (base / "feodo.txt").write_text("185.111.1.1\n")
     (base / "ua.csv").write_text(
         "http_user_agent,metadata_category\nsqlmap/1,d\nnikto/2,d\n"
     )
-    (base / "ssh.txt").write_text("SSH-2.0-ZGrab\nSSH-2.0-Other\n")
     (base / "config.toml").write_text(
         "[settings]\ncrawler_allowlist = false\nretention_days = 10\n"
         '[sources.feodo]\ntype = "feed"\nlocal = true\npath = "feodo.txt"\nformat = "text"\n'
         'attribution = "test feodo feed, CC0; https://example.invalid/feodo"\n'
         '[sources.ua]\ntype = "ua_feed"\nlocal = true\npath = "ua.csv"\nformat = "csv"\n'
         'attribution = "test UA feed, CC0; https://example.invalid/ua"\n'
-        '[sources.sshx]\ntype = "ssh_feed"\nlocal = true\npath = "ssh.txt"\nformat = "tokens"\n'
-        'attribution = "test ssh feed, CC0; https://example.invalid/ssh"\n'
         '[lists.blocklist]\ninclude_sources = ["*"]\n'
         '[ua_lists.ua-x]\ninclude_sources = ["ua"]\nformats = ["txt"]\n'
-        '[ssh_lists.ssh-x]\ninclude_sources = ["sshx"]\nformats = ["txt"]\n'
     )
-    today = "2026-12-12"
     (base / "ua-entries.json").write_text(
         json.dumps(
             {
@@ -7550,30 +7294,6 @@ def test_main_ua_ssh_caps_and_retention(tmp_path, monkeypatch):
             }
         )
     )
-    (base / "ssh-entries.json").write_text(
-        json.dumps(
-            {
-                "ssh-old": {
-                    "pattern": "ssh-old",
-                    "sources": ["sshx"],
-                    "tool": "t",
-                    "classification": "c",
-                    "lists": ["ssh-x"],
-                    "first_seen": "2026-01-01",
-                    "last_seen": "2026-12-05",
-                },
-                "SSH-2.0-ZGrab": {
-                    "pattern": "SSH-2.0-ZGrab",
-                    "sources": ["sshx"],
-                    "tool": "t",
-                    "classification": "c",
-                    "lists": ["ssh-x"],
-                    "first_seen": "bogus-date",
-                    "last_seen": "2026-12-01",
-                },
-            }
-        )
-    )
     rc = _run_main(base, monkeypatch)
     assert rc == 0
     ua_entries = json.loads((base / "ua-entries.json").read_text())
@@ -7581,9 +7301,6 @@ def test_main_ua_ssh_caps_and_retention(tmp_path, monkeypatch):
     assert ua_entries["old-kept"]["first_seen"] == "2026-01-01"
     assert "old-dropped" not in ua_entries
     assert ua_entries["sqlmap/1"]["first_seen"] == "2026-06-06"
-    ssh_entries = json.loads((base / "ssh-entries.json").read_text())
-    assert ssh_entries["ssh-old"]["lists"] == []
-    assert ssh_entries["SSH-2.0-ZGrab"]["first_seen"] == today
     (base / "config.toml").write_text(
         (base / "config.toml")
         .read_text()

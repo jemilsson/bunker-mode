@@ -341,6 +341,19 @@ let
     && (dh.capacity or null) == 1
     && (dh.leakspeed or "") == "48h";
 
+  # Case 4g: the removed SSH client-banner options fail with the
+  # removal message (a failed assertion), and stay silent unset.
+  removedSshFires =
+    extra:
+    lib.any
+      (x: !x.assertion && lib.hasInfix "SSH client-banner banning was removed" x.message)
+      (eval extra).config.assertions;
+  removedSshOk =
+    removedSshFires { services.bunker-mode.ssh.enable = true; }
+    && removedSshFires { services.bunker-mode.ssh.list = "x"; }
+    && removedSshFires { services.bunker-mode.extraSshBanners = [ "^evil" ]; }
+    && !removedSshFires { };
+
   # Case 5: sshPasswordBan refuses password auth, passes keysOnly.
   sshBanRefused = mustFail "ssh-ban-password" {
     services.openssh.enable = true;
@@ -983,6 +996,7 @@ let
     lockoutRefused = true;
     conflictRefused = true;
     sshBanRefused = true;
+    removedSshOptions = removedSshOk;
     hpRefused = true;
     lapiRefused = true;
     tripwireRefused = true;

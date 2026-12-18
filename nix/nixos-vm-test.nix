@@ -120,7 +120,7 @@ pkgs.testers.nixosTest {
               # (installed/up_to_date/local_path set by hand) did not
               # make the loader pick them up. Local parser files
               # under /etc/crowdsec/parsers load with no registration
-              # (the module banner parser proves it), so copy the
+              # (the module's layer4 parser proves it), so copy the
               # five hub parsers there as local parsers. caddy-logs
               # and http-logs mirror the crowdsecurity/caddy
               # collection the module installs on online hosts. The
@@ -191,7 +191,6 @@ pkgs.testers.nixosTest {
         allowlist4 = [ "192.0.2.7/32" ];
         allowlist6 = [ "2001:db8:ff::7/128" ];
         crowdsec.enable = true;
-        ssh.enable = true;
         sshPasswordBan.enable = true;
         metrics.enable = true;
         metrics.package = nftables-exporter;
@@ -349,7 +348,6 @@ pkgs.testers.nixosTest {
               printf '%s\n' 'zgrab|test' > ua-offensive.txt
               printf '%s\n' '(?i:(zgrab|sqlmap))' > ua-offensive.regex
               printf '%s\n' 'map $http_user_agent $bad_ua { default 0; ~*zgrab 1; }' > ua-offensive.nginx
-              printf '%s\n' 'SSH-2.0-ZGrab' > ssh-offensive.txt
               # Custom handler: SimpleHTTPRequestHandler sends no
               # ETag and never answers 304, which would make the
               # R12.3 conditional-fetch check untestable. This

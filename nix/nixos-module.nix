@@ -35,7 +35,7 @@
 # load. XDP was considered and skipped; xdp-filter from xdp-tools
 # is the upgrade path under floods.
 #
-# Dynamic bans (SSH client banners, bad User-Agents, Coraza CRS
+# Dynamic bans (SSH brute force, bad User-Agents, Coraza CRS
 # hits) run through a LOCAL CrowdSec instance (services.crowdsec,
 # no CAPI or community blocklists): acquisition reads the sshd
 # journal and the web server logs, and crowdsec-firewall-bouncer
@@ -1513,10 +1513,8 @@ let
   stateDir = "/var/lib/bunker-mode";
   uaMapFile = "${stateDir}/ua-offensive.nginx";
   uaPatternFile = "${stateDir}/ua-offensive.txt";
-  sshListFile = "${stateDir}/${cfg.ssh.list}.txt";
 
-  # Operator-supplied extra data (extraCidrs / extraUserAgents /
-  # extraSshBanners). These are baked into the module as plain
+  # Operator-supplied extra data (extraCidrs / extraUserAgents). These are baked into the module as plain
   # files under the store; the update and UA scripts merge them
   # into the fetched data before loading. Extra CIDRs ride the
   # same elements path as the published lists and follow the
@@ -1529,14 +1527,9 @@ let
     lib.concatStringsSep "\n" cfg.extraUserAgents
     + lib.optionalString (cfg.extraUserAgents != [ ]) "\n"
   );
-  extraSshFile = pkgs.writeText "bunker-mode-extra-ssh.txt" (
-    lib.concatStringsSep "\n" cfg.extraSshBanners
-    + lib.optionalString (cfg.extraSshBanners != [ ]) "\n"
-  );
   crowdsecDataDir = "${stateDir}/crowdsec-data";
   # RegexFile (RegexpInFile) data files, keyed by scenario data name.
   uaRegexDataFile = "${crowdsecDataDir}/ua-offensive.regex";
-  sshDataFile = "${crowdsecDataDir}/${cfg.ssh.list}.regex";
   caddySnippetFile = "${stateDir}/bunker-mode-bad-ua.caddy";
   nginxAccessLog = "/var/log/nginx/bunker-mode-access.log";
   caddyAccessLog = "/var/log/caddy/bunker-mode-access.log";
@@ -2689,8 +2682,7 @@ let
     '';
   };
 
-  # UA and SSH refresh: fetch ua-offensive.nginx/.txt/.regex and the
-  # SSH banner list, regenerate the CrowdSec data files and the
+  # UA refresh: fetch ua-offensive.nginx/.txt/.regex, regenerate the CrowdSec data files and the
   # Caddy bad-UA snippet, then reload the web servers (and CrowdSec
   # scenarios read the data files by path, so a reload picks them
   # up; the scenarios use RegexpInFile over the fetched regex).
@@ -2730,19 +2722,6 @@ let
         echo "bunker-mode: cannot fetch ua-offensive.regex" >&2
         fail=1
       fi
-      ${lib.optionalString cfg.ssh.enable ''
-        ssh_fetched=0
-        if fetch "$state_dir/${cfg.ssh.list}.txt" ${lib.escapeShellArg "${cfg.ssh.list}.txt"}; then
-          # CrowdSec scenario data: one pattern per line (RegexpInFile
-          # reads the file as regular expressions, one per line).
-          # Read by the extraSshBanners merge below when set.
-          # shellcheck disable=SC2034
-          cp "$state_dir/${cfg.ssh.list}.txt" "$state_dir/crowdsec-data/${cfg.ssh.list}.regex" && ssh_fetched=1
-        else
-          echo "bunker-mode: cannot fetch ${cfg.ssh.list}.txt" >&2
-          fail=1
-        fi
-      ''}
       ${lib.optionalString (cfg.extraUserAgents != [ ]) ''
         # Operator extra UA patterns (extraUserAgents): appended to
         # the fetched list as escaped literals, so the Caddy snippet
@@ -2751,31 +2730,12 @@ let
         # Keep the txt copy in step for operators debugging locally.
         cat ${lib.escapeShellArg "${extraUaFile}"} >> "$state_dir/ua-offensive.txt" || fail=1
       ''}
-      ${lib.optionalString (cfg.extraSshBanners != [ ]) ''
-        # Operator extra SSH banners (extraSshBanners): merged
-        # into the SSH data file. When ssh.enable is on, the
-        # fetched copy written above is the base. When only extras
-        # are set, the fetch is skipped, so rebuild the data file
-        # from the extras alone; never append to last run's file.
-        ${if cfg.ssh.enable then ''
-        if [ "''${ssh_fetched:-0}" = 1 ]; then
-          cat ${lib.escapeShellArg "${extraSshFile}"} >> "$state_dir/crowdsec-data/${cfg.ssh.list}.regex" || fail=1
-        else
-          cat ${lib.escapeShellArg "${extraSshFile}"} > "$state_dir/crowdsec-data/${cfg.ssh.list}.regex" || fail=1
-        fi
-        '' else ''
-        cat ${lib.escapeShellArg "${extraSshFile}"} > "$state_dir/crowdsec-data/${cfg.ssh.list}.regex" || fail=1
-        ''}
-      ''}
       ${lib.optionalString crowdsecEnabled ''
         # CrowdSec resolves RegexpInFile(name) against its own data
         # directory, not the source_url path. Install the merged
         # data files there before the reload below.
         mkdir -p /var/lib/crowdsec/data
         install -m 0644 -o ${config.services.crowdsec.user} -g ${config.services.crowdsec.group} "$state_dir/crowdsec-data/ua-offensive.regex" /var/lib/crowdsec/data/ua-offensive.regex
-        ${lib.optionalString (cfg.ssh.enable || cfg.extraSshBanners != [ ]) ''
-          install -m 0644 -o ${config.services.crowdsec.user} -g ${config.services.crowdsec.group} "$state_dir/crowdsec-data/${cfg.ssh.list}.regex" "/var/lib/crowdsec/data/${cfg.ssh.list}.regex"
-        ''}
       ''}
       ${lib.optionalString cfg.caddy.enable ''
         # Caddy bad-UA snippet. ua-offensive.regex is one big
@@ -2797,31 +2757,6 @@ let
       fi
       exit $fail
     '';
-  };
-
-  # CrowdSec custom SSH banner parser. OpenSSH at LogLevel DEBUG1
-  # logs: "Remote protocol version 2.0, remote software version
-  # SSH-2.0-ZGrab ..." (debug() in kex.c, SYSLOG_LEVEL_DEBUG1).
-  # The hub sshd-logs parser has no remote-software-version grok,
-  # so this s01-parse parser extracts it. It only fires on sshd
-  # lines; the filter keeps other parsers untouched.
-  sshBannerParser = {
-    name = "bunker-mode/sshd-banner";
-    description = "Extract SSH client banner from sshd DEBUG1 logs";
-    filter = "evt.Meta.service == 'sshd' && evt.Parsed.msg contains 'remote software version'";
-    onsuccess = "next_stage";
-    grok.pattern = "^.*remote software version %{DATA:ssh_client_version}%{SPACE}?.*$";
-    grok.apply_on = "message";
-    statics = [
-      {
-        meta = "ssh_client_version";
-        value = "evt.Parsed.ssh_client_version";
-      }
-      {
-        meta = "log_type";
-        value = "sshd_banner";
-      }
-    ];
   };
 
   # Whitelist: the module allowlist becomes CrowdSec postoverflow
@@ -2858,7 +2793,7 @@ let
 
   bannerBansProfile = {
     name = "bunker-mode-banner-bans";
-    filters = [ "Alert.GetScenario() in ['bunker-mode/http-bad-user-agent', 'bunker-mode/ssh-banner']" ];
+    filters = [ "Alert.GetScenario() in ['bunker-mode/http-bad-user-agent']" ];
     decisions = [
       {
         type = "ban";
@@ -2866,30 +2801,6 @@ let
       }
     ];
     on_success = "break";
-  };
-
-  # SSH banner scenario: leaky over the fetched patterns file.
-  # RegexpInFile over evt.Meta.ssh_client_version with data = the
-  # ssh list (one banner pattern per line, unanchored substring
-  # match via .* wrapping in the data file format of CrowdSec's
-  # bad-user-agent scenario; here the lines are literal prefixes
-  # half-anchored by ".*pattern.*" semantics of RegexpInFile:
-  # each line is a regex matched against the version string).
-  sshBannerScenario = {
-    type = "leaky";
-    name = "bunker-mode/ssh-banner";
-    description = "Ban SSH clients with scanner banners (data-driven patterns)";
-    filter = "evt.Meta.log_type == 'sshd_banner' && RegexpInFile(evt.Meta.ssh_client_version, '${cfg.ssh.list}.regex')";
-    groupby = "evt.Meta.source_ip";
-    capacity = 1;
-    leakspeed = "1m";
-    data = [
-      {
-        dest_file = "${cfg.ssh.list}.regex";
-        type = "regexp";
-        source_url = "file://${sshDataFile}";
-      }
-    ];
   };
 
   # Bad User-Agent scenario override. The hub scenario
@@ -3023,6 +2934,9 @@ let
 in
 {
   imports = [
+    (lib.mkRemovedOptionModule [ "services" "bunker-mode" "ssh" "enable" ] "SSH client-banner banning was removed; use sshPasswordBan and the crowdsecurity/sshd collection for SSH brute force.")
+    (lib.mkRemovedOptionModule [ "services" "bunker-mode" "ssh" "list" ] "SSH client-banner banning was removed.")
+    (lib.mkRemovedOptionModule [ "services" "bunker-mode" "extraSshBanners" ] "SSH client-banner banning was removed.")
     (lib.mkRemovedOptionModule [ "services" "bunker-mode" "minisignPublicKey" ] "Lists are now trusted via HTTPS from listsUrl; no signature verification remains.")
   ];
 
@@ -3094,20 +3008,6 @@ in
         the local txt copy, so the Caddy bad-UA snippet, nginx
         map consumers and the CrowdSec bad-UA scenario all match
         them. Never published.
-      '';
-    };
-
-    extraSshBanners = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-      example = [ "SSH-2.0-OpenSSH_9.9p9" ];
-      description = ''
-        Operator-supplied SSH client-version banner patterns
-        (one regex per entry, as in the fetched SSH data file)
-        appended to the SSH banner data file on this host, so the
-        SSH banner scenario bans matching clients. Works without
-        a fetched SSH list; never published. Requires
-        `crowdsec.enable`.
       '';
     };
 
@@ -3641,30 +3541,6 @@ in
           On OpenSSH 10.6, a password packet to a keys-only sshd
           logs no Failed line, so sshPasswordBan cannot fire on it
           as configured; five failed publickeys still ban.
-        '';
-      };
-      enable = lib.mkOption {
-        type = lib.types.bool;
-        default = false;
-        description = ''
-          Ban SSH clients whose version banner matches the
-          fetched SSH list (default `ssh-offensive`: ZGrab,
-          masscan, Nmap banners). Sets sshd LogLevel to DEBUG1:
-          OpenSSH logs "remote software version ..." with
-          debug() (SYSLOG_LEVEL_DEBUG1), so INFO and VERBOSE do
-          not carry the banner. Requires `crowdsec.enable` and an
-          OpenSSH server (`services.openssh.enable`). The extra
-          DEBUG1 log volume is the cost of this feature.
-        '';
-      };
-      list = lib.mkOption {
-        type = lib.types.str;
-        default = "ssh-offensive";
-        description = ''
-          Published SSH banner list to ban on, fetched from
-          `<listsUrl>/<list>.txt` hourly. "ssh-broad" also bans the
-          general SSH libraries (paramiko, Go, AsyncSSH, libssh):
-          Ansible and Terraform use them, so prefer the default.
         '';
       };
     };
@@ -4403,22 +4279,6 @@ in
         '';
       }
       {
-        assertion = !(cfg.ssh.enable || cfg.extraSshBanners != [ ]) || crowdsecEnabled;
-        message = ''
-          services.bunker-mode.ssh.enable (or extraSshBanners) requires
-          services.bunker-mode.crowdsec.enable = true.
-        '';
-      }
-      {
-        assertion =
-          !(cfg.ssh.enable || cfg.extraSshBanners != [ ])
-          || config.services.openssh.enable;
-        message = ''
-          services.bunker-mode.ssh.enable (or extraSshBanners) requires
-          services.openssh.enable = true.
-        '';
-      }
-      {
         assertion = !cfg.nginx.banOnMatch || crowdsecEnabled;
         message = ''
           services.bunker-mode.nginx.banOnMatch requires
@@ -4768,25 +4628,12 @@ in
       };
     };
 
-    # OpenSSH must log at DEBUG1 to expose the client banner:
-    # kex.c logs "Remote protocol version ..., remote software
-    # version <banner>" with debug() (SYSLOG_LEVEL_DEBUG1). INFO and
-    # VERBOSE do not carry it. CrowdSec consumes only the banner
-    # lines; the extra DEBUG1 volume is the cost of this feature.
-    # LogLevel lives in settings, not extraConfig: the generated
-    # settings block already carries LogLevel INFO first, and sshd
-    # keeps the first value seen, so an appended line never took
-    # effect (VM-proven). DEBUG1 is not needed for the password
-    # scenarios, which key on the INFO-level Failed lines.
     services.openssh.settings = lib.mkMerge [
       (lib.mkIf (cfg.ssh.keysOnly && config.services.openssh.enable) {
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
         PermitRootLogin = lib.mkDefault "prohibit-password";
         AuthenticationMethods = "publickey";
-      })
-      (lib.mkIf (cfg.ssh.enable || cfg.extraSshBanners != [ ]) {
-        LogLevel = "DEBUG1";
       })
       # OpenSSH 10.6 enables per-source penalties by default:
       # five rapid failed authentications accrue 5s each, pass
@@ -4845,13 +4692,11 @@ in
         hub.collections = crowdsecCollections;
         settings.acquisitions = crowdsecAcquisitions;
         settings.parsers.s01Parse =
-          lib.optional (cfg.ssh.enable || cfg.extraSshBanners != [ ]) sshBannerParser
-          ++ lib.optional layer4DropEffective l4DropParser;
+          lib.optional layer4DropEffective l4DropParser;
         settings.postOverflows.s01Whitelist =
           lib.optionals (cfg.allowlist4 != [ ] || cfg.allowlist6 != [ ] || neverBan4 != [ ] || neverBan6 != [ ]) [ crowdsecWhitelist ];
         settings.scenarios =
-          (lib.optional (cfg.ssh.enable || cfg.extraSshBanners != [ ]) sshBannerScenario)
-          ++ (lib.optional (cfg.sshPasswordBan.enable) sshPasswordScenario)
+          (lib.optional (cfg.sshPasswordBan.enable) sshPasswordScenario)
           ++ (lib.optional (cfg.sshPasswordBan.enable) sshPasswordTryScenario)
           ++ (lib.optional (cfg.sshPasswordBan.enable) sshPubkeyScenario)
           ++ (lib.optional ((cfg.nginx.banOnMatch || cfg.caddy.enable) && !effectiveHttpRejectBan) badUaScenario)
@@ -4863,7 +4708,7 @@ in
         settings.profiles =
           lib.optional effectiveHttpRejectBan httpRejectProfile
           ++ lib.optional cfg.sshPasswordBan.enable sshPasswordProfile
-          ++ lib.optional ((cfg.ssh.enable || cfg.extraSshBanners != [ ]) || ((cfg.nginx.banOnMatch || cfg.caddy.enable) && !effectiveHttpRejectBan)) bannerBansProfile
+          ++ lib.optional ((cfg.nginx.banOnMatch || cfg.caddy.enable) && !effectiveHttpRejectBan) bannerBansProfile
           ++ lib.optional (cfg.tripwires.httpPaths != [ ] && (cfg.caddy.enable || cfg.nginx.enable)) httpTripwireProfile
           ++ lib.optional (cfg.defaultHost444 && cfg.caddy.enable) httpDefaultHostProfile
           ++ lib.optional layer4DropEffective l4DropProfile
@@ -5451,7 +5296,7 @@ else:
     };
 
     systemd.timers.bunker-mode-ua = lib.mkIf needsUa {
-      description = "Hourly UA/SSH list refresh";
+      description = "Hourly UA list refresh";
       wantedBy = [ "timers.target" ];
       timerConfig = {
         OnCalendar = cfg.refreshInterval;
@@ -5462,7 +5307,7 @@ else:
     };
 
     systemd.services.bunker-mode-ua-refresh = lib.mkIf needsUa {
-      description = "Refresh UA/SSH lists, CrowdSec data files and reload web servers";
+      description = "Refresh UA lists, CrowdSec data files and reload web servers";
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       serviceConfig = {
