@@ -4,7 +4,7 @@ bunker-mode is one NixOS module, `services.bunker-mode`, that hardens an
 internet-facing host against automated and AI-driven attackers. It drops
 traffic from published blocklist sources with nftables, bans port scanners
 and scanner fingerprints, puts a web application firewall in front of
-Caddy sites, refuses password login and bans attack-tool banners, and
+Caddy sites, refuses password login and bans attack-tool User-Agents, and
 records every dynamic ban in a local-only CrowdSec instance. Operators
 can share those bans between their own hosts, and can hand banned
 attackers to an opt-in honeypot instead of dropping them. Nothing leaves
@@ -132,10 +132,7 @@ password` lines. On OpenSSH 10.6 keys-only sshd a password packet logs
 no such line, so those scenarios cannot fire as configured. Failed
 public-key attempts ban at 5 in 10 minutes for 24h, so a user who
 offers a wrong key first is not banned.
-Allowlisted sources are never banned. `ssh.enable` bans clients whose SSH
-version banner matches the fetched list (default `ssh-offensive`: ZGrab,
-masscan, Nmap banners). It sets sshd `LogLevel` to DEBUG1, which carries
-the banner line; the extra log volume is the cost.
+Allowlisted sources are never banned.
 
 ### CrowdSec
 
@@ -288,7 +285,6 @@ defaults.
 | `lists` | `[ "blocklist" ]` | Published lists to load, by base name. Add `"blocklist-expanded"` for RDAP-expanded ranges, `"scanners"` for the scanner-only list. |
 | `extraCidrs` | `[ ]` | Your own CIDRs, dropped like the published lists. Never published. |
 | `extraUserAgents` | `[ ]` | Your own User-Agent substrings, merged into `ua-offensive` on this host. |
-| `extraSshBanners` | `[ ]` | Your own SSH banner regexes, appended to the SSH banner data file. Requires `crowdsec.enable`. |
 | `interfaces` | `[ ]` | Fixed interfaces that also drop at netdev ingress. Empty is fine; list only always-present devices. |
 | `directions` | `[ "input" ]` | Directions to filter: `input`, `output`, `forward`. |
 | `allowlist4` | `[ ]` | IPv4 CIDRs never dropped inbound. Must be non-empty (with `allowlist6`) unless `allowEmptyAllowlist`. |
@@ -350,8 +346,6 @@ defaults.
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `ssh.keysOnly` | `true` | Key-only login. Fails evaluation with no key source, or if password login is turned back on. |
-| `ssh.enable` | `false` | Ban SSH clients whose banner matches the fetched list. Sets sshd `LogLevel` DEBUG1. Requires `crowdsec.enable`. |
-| `ssh.list` | `"ssh-offensive"` | Published SSH banner list to ban on. |
 | `sshPasswordBan.enable` | `false` | Ban on the first password or keyboard-interactive attempt (24h). Requires keys-only login. On OpenSSH 10.6 keys-only sshd those scenarios cannot fire (see the SSH section); five failed publickeys ban instead. |
 
 ### Web

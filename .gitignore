@@ -9,7 +9,6 @@ irr-cache.json
 entries.json
 stats.json
 ua-entries.json
-ssh-entries.json
 rdap-cache.json
 shodan-state.json
 offensive-agency-state.json
@@ -20,6 +19,5 @@ scanners*.nft
 ua-*.txt
 ua-*.nginx
 ua-*.regex
-ssh-*.txt
 # Snapshot inputs under sources/ are committed data, never generated output.
 !sources/ua-*.txt

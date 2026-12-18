@@ -144,7 +144,7 @@ jobs:
             exit 0
           fi
           mkdir -p artifact-private
-          tar -cf - stats.json entries.json ua-entries.json ssh-entries.json rdap-cache.json rdap-bootstrap.json 2>/dev/null | nix shell nixpkgs#age -c age -r "$STATS_AGE_RECIPIENT" -o artifact-private/build-state.tar.age
+          tar -cf - stats.json entries.json ua-entries.json rdap-cache.json rdap-bootstrap.json 2>/dev/null | nix shell nixpkgs#age -c age -r "$STATS_AGE_RECIPIENT" -o artifact-private/build-state.tar.age
           echo "ARTIFACT_READY=1" >> "$GITHUB_ENV"
 
       - name: Upload build state artifact

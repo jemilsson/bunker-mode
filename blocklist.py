@@ -68,7 +68,7 @@ LIST_NFT_NAME_MAX = 64
 LIST_COUNTER_PREFIX = "bunker_list"
 # Drop-counter label types. A source picks one with the optional
 # `label_type` config key; without one the name and format defaults
-# below apply, and anything else is mixed. UA and SSH feeds carry no
+# below apply, and anything else is mixed. UA feeds carry no
 # IP counters, so they never take a label type.
 LABEL_TYPES = ("agent", "c2", "compromised", "scanner", "hijacked", "mixed")
 
@@ -320,7 +320,6 @@ class Config:
     max_prefixes: int = DEFAULT_MAX_PREFIXES
     max_pages: int = DEFAULT_MAX_PAGES
     ua_lists: dict[str, UaListCfg] = field(default_factory=dict)
-    ssh_lists: dict[str, UaListCfg] = field(default_factory=dict)
     rdap_cache_days: int = DEFAULT_RDAP_CACHE_DAYS
     rdap_budget: int = DEFAULT_RDAP_BUDGET
     rdap_max_seconds: int = DEFAULT_RDAP_MAX_SECONDS
@@ -341,7 +340,6 @@ SOURCE_TYPES = {
     "ua_feed",
     "ua_seed",
     "c2tracker",
-    "ssh_feed",
 }
 SOURCE_KEYS = {
     "feed": {
@@ -381,17 +379,6 @@ SOURCE_KEYS = {
         "classification",
         "attribution",
         "tool",
-    },
-    "ssh_feed": {
-        "type",
-        "enabled",
-        "url",
-        "input",
-        "path",
-        "local",
-        "format",
-        "classification",
-        "attribution",
     },
     "c2tracker": {
         "type",
@@ -784,7 +771,6 @@ def validate_config(raw: object, path: Path) -> Config:
         "sources",
         "lists",
         "ua_lists",
-        "ssh_lists",
         "settings",
         "external",
     }
@@ -1027,37 +1013,6 @@ def validate_config(raw: object, path: Path) -> Config:
                         "must be an int >= 1"
                     )
                 sc.min_label_size = mls
-        elif stype == "ssh_feed":
-            url, inp, fmt = cfg.get("url"), cfg.get("input"), cfg.get("format")
-            if not inp and not cfg.get("local"):
-                raise ValueError(
-                    f"{where}: ssh_feed source {name!r} needs an input "
-                    "(flake input) or local = true for an in-repo file; "
-                    "keyless feeds never fetch at run time"
-                )
-            if url and inp:
-                raise ValueError(
-                    f"{where}: ssh_feed source {name!r} has both url and input; "
-                    "one code path only, drop the url"
-                )
-            if url is not None and not isinstance(url, str):
-                raise ValueError(
-                    f"{where}: ssh_feed source {name!r} url must be a string"
-                )
-            if inp is not None and not isinstance(inp, str):
-                raise ValueError(
-                    f"{where}: ssh_feed source {name!r} input must be a string"
-                )
-            if fmt not in ("csv", "tokens"):
-                raise ValueError(
-                    f"{where}: ssh_feed source {name!r} format must be csv or tokens"
-                )
-            sc.url, sc.input, sc.format = str(url or ""), str(inp or ""), str(fmt)
-            sc.local = bool(cfg.get("local", False))
-            if "path" in cfg:
-                if not isinstance(cfg["path"], str):
-                    raise ValueError(f"{where}: source {name!r} path must be a string")
-                sc.path = cfg["path"]
         sources[name] = sc
 
     raw_external = raw.get("external", {})
@@ -1242,53 +1197,6 @@ def validate_config(raw: object, path: Path) -> Config:
                     )
         ua_lists[name] = ulc
 
-    raw_ssh = raw.get("ssh_lists", {})
-    if not isinstance(raw_ssh, dict):
-        raise TypeError(f"{where}: [ssh_lists] must be a table")
-    ssh_lists: dict[str, UaListCfg] = {}
-    for name, cfg in raw_ssh.items():
-        if not isinstance(cfg, dict):
-            raise TypeError(f"{where}: ssh list {name!r} must be a table")
-        bad = set(cfg) - (UA_LIST_KEYS - {"allowlist"})
-        if bad:
-            raise ValueError(
-                f"{where}: ssh list {name!r} has unknown keys {sorted(bad)}"
-            )
-        ulc = UaListCfg(name=name)
-        for key in (
-            "include_sources",
-            "exclude_sources",
-            "include_classifications",
-            "exclude_classifications",
-        ):
-            if key in cfg:
-                setattr(
-                    ulc, key, _str_list(cfg[key], f"{where}: ssh list {name!r} {key}")
-                )
-        if "formats" in cfg:
-            formats = _str_list(cfg["formats"], f"{where}: ssh list {name!r} formats")
-            if not formats or set(formats) - {"txt"}:
-                raise ValueError(
-                    f"{where}: ssh list {name!r} formats must be a "
-                    'non-empty subset of ["txt"]'
-                )
-            ulc.formats = formats
-        if "min_sources" in cfg:
-            ms = cfg["min_sources"]
-            if not isinstance(ms, int) or isinstance(ms, bool) or ms < 1:
-                raise ValueError(
-                    f"{where}: ssh list {name!r} min_sources must be an int >= 1"
-                )
-            ulc.min_sources = ms
-        for key in ("include_sources", "exclude_sources"):
-            for ref in getattr(ulc, key):
-                if ref != "*" and ref not in known_refs:
-                    raise ValueError(
-                        f"{where}: ssh list {name!r} {key} references unknown "
-                        f"source {ref!r}; known: {sorted(known_refs)}"
-                    )
-        ssh_lists[name] = ulc
-
     settings = raw.get("settings", {})
     if not isinstance(settings, dict):
         raise TypeError(f"{where}: [settings] must be a table")
@@ -1321,7 +1229,6 @@ def validate_config(raw: object, path: Path) -> Config:
         max_prefixes=int(max_prefixes),
         max_pages=int(max_pages),
         ua_lists=ua_lists,
-        ssh_lists=ssh_lists,
         rdap_cache_days=int(rdap_cache_days),
         rdap_budget=int(rdap_budget),
         rdap_max_seconds=int(rdap_max_seconds),
@@ -1765,37 +1672,6 @@ def _hits_crawler_guard(pattern: str, guard_lower: list[str]) -> bool:
                 if not tail.strip(" /._-"):
                     return True
     return any(len(g) > len(pl) and len(g) >= 6 and pl in g for g in guard_lower)
-
-
-def parse_ssh_feed(name: str, fmt: str, text: str) -> list[tuple[str, str, str]]:
-    """Parse an SSH client-version feed into (pattern, tool, classification).
-
-    ``csv`` is the mthcht/awesome-lists shape; only rows that mention SSH
-    become banner patterns (classification from the category). ``tokens``
-    is one banner substring per line, classification "ssh-client".
-    """
-    out: list[tuple[str, str, str]] = []
-    if fmt == "csv":
-        for row in csv.DictReader(io.StringIO(text)):
-            pattern = (row.get("http_user_agent") or "").strip()
-            if not pattern:
-                continue
-            tool = (row.get("metadata_tool") or "").strip()
-            classification = (row.get("metadata_category") or "").strip().lower()
-            if "ssh" not in (pattern + " " + tool).lower():
-                continue
-            out.append((pattern, tool, classification))
-    elif fmt == "tokens":
-        for raw in text.splitlines():
-            token = raw.strip()
-            if not token or token.startswith("#"):
-                continue
-            out.append((token, "", "ssh-client"))
-    else:
-        raise FetchError(f"ssh_feed {name}: unknown format {fmt!r}")
-    if not out:
-        raise FetchError(f"ssh_feed {name}: returned 0 entries, refusing to continue")
-    return out
 
 
 def is_generic_client(pattern: str) -> bool:
@@ -3882,35 +3758,8 @@ def main(
         if classification:
             entry.classifications[source] = classification
 
-    ssh_collected: dict[str, UaCollected] = {}
-
-    def note_ssh(pattern: str, source: str, tool: str, classification: str) -> None:
-        pat = pattern.strip()
-        if not pat:
-            return
-        entry = ssh_collected.get(pat)
-        if entry is None:
-            entry = UaCollected(pattern=pat)
-            ssh_collected[pat] = entry
-        entry.sources.add(source)
-        if tool:
-            entry.tools[source] = tool
-        if classification:
-            entry.classifications[source] = classification
-
     crawler_guard: list[str] = []
     for name, sc in cfg.sources.items():
-        if sc.type == "ssh_feed":
-            if skipped(name):
-                continue
-            throttle.wait()
-            triples = parse_ssh_feed(
-                name, sc.format, source_text(sc, fetch_text_fn, base)
-            )
-            for pattern, tool, classification in triples:
-                note_ssh(pattern, name, tool, classification or sc.classification)
-            print(f"ssh_feed {name}: {len(triples)} patterns ({sc.format})")
-            continue
         if sc.type not in ("ua_feed", "ua_seed") or skipped(name):
             continue
         if sc.type == "ua_seed":
@@ -4396,97 +4245,6 @@ def main(
     ua_added = sorted(set(ua_entry_lists) - set(ua_previous))
     ua_removed = sorted(ua_previous_active - set(ua_entry_lists))
 
-    # --- SSH client-version lists ---------------------------------------
-    ssh_list_patterns: dict[str, list[str]] = {}
-    ssh_entry_lists: dict[str, list[str]] = defaultdict(list)
-    for list_name, ulc in cfg.ssh_lists.items():
-        picked: list[str] = []
-        for pat in sorted(ssh_collected):
-            entry = ssh_collected[pat]
-            if not ua_list_includes(entry, ulc, source_types):
-                continue
-            picked.append(pat)
-            ssh_entry_lists[pat].append(list_name)
-        ssh_list_patterns[list_name] = picked
-
-    ssh_previous = load_previous(base, "ssh-entries.json")
-    ssh_previous_active = {k for k, v in ssh_previous.items() if v.get("lists")}
-
-    def ssh_valid_first(key: str) -> str:
-        prev = ssh_previous.get(key, {})
-        first = prev.get("first_seen")
-        if isinstance(first, str):
-            try:
-                date.fromisoformat(first)
-                return first
-            except ValueError:
-                pass
-        return today_iso
-
-    ssh_entries: dict[str, UaEntry] = {}
-    for pat, entry in ssh_collected.items():
-        if pat not in ssh_entry_lists:
-            continue
-        tool = ""
-        for src in sorted(entry.tools):
-            if entry.tools[src]:
-                tool = entry.tools[src]
-                break
-        classification = ""
-        for src in sorted(entry.classifications):
-            if entry.classifications[src]:
-                classification = entry.classifications[src]
-                break
-        ssh_entries[pat] = UaEntry(
-            pattern=pat,
-            sources=sorted(entry.sources),
-            tool=tool,
-            classification=classification,
-            lists=sorted(ssh_entry_lists[pat]),
-            first_seen=ssh_valid_first(pat),
-            last_seen=today_iso,
-        )
-    for key, prev in ssh_previous.items():
-        if key in ssh_entries:
-            continue
-        last = prev.get("last_seen")
-        keep = True
-        if isinstance(last, str):
-            try:
-                keep = date.fromisoformat(last) >= cutoff
-            except ValueError:
-                keep = False
-        if keep:
-            record = UaEntry()
-            for field_name in (
-                "pattern",
-                "sources",
-                "tool",
-                "classification",
-                "lists",
-                "first_seen",
-                "last_seen",
-            ):
-                if field_name in prev:
-                    record[field_name] = prev[field_name]
-            record["lists"] = []
-            record.setdefault("pattern", key)
-            ssh_entries[key] = record
-
-    ssh_added = sorted(set(ssh_entry_lists) - set(ssh_previous))
-    ssh_removed = sorted(ssh_previous_active - set(ssh_entry_lists))
-
-    ssh_by_source: Counter[str] = Counter()
-    ssh_by_classification: Counter[str] = Counter()
-    for entry in ssh_entries.values():
-        if not entry.get("lists"):
-            continue
-        for src in entry.get("sources", []):
-            ssh_by_source[src] += 1
-        cls1 = entry.get("classification", "")
-        if cls1:
-            ssh_by_classification[cls1] += 1
-
     by_source: Counter[str] = Counter()
     by_classification: Counter[str] = Counter()
     for entry in entries.values():
@@ -4515,9 +4273,8 @@ def main(
             for src in entry.get("sources", []):
                 ua_by_classification[f"{src}:{cls}"] += 1
 
-    # Empty UA/SSH lists must fail too: an empty regex renders "(?i:)",
-    # which matches every User-Agent, and an empty SSH list silently
-    # disables banner blocking. The IP lists above already refuse this.
+    # Empty UA lists must fail too: an empty regex renders "(?i:)",
+    # which matches every User-Agent. The IP lists above already refuse this.
     for list_name, pats in ua_list_patterns.items():
         if not pats:
             raise SystemExit(
@@ -4528,17 +4285,6 @@ def main(
                 f"list {list_name} has {len(pats)} patterns, over the cap "
                 f"of {max_prefixes}; refusing to write"
             )
-    for list_name, pats in ssh_list_patterns.items():
-        if not pats:
-            raise SystemExit(
-                f"list {list_name} has 0 patterns; refusing to publish an empty list"
-            )
-        if len(pats) > max_prefixes:
-            raise SystemExit(
-                f"list {list_name} has {len(pats)} patterns, over the cap "
-                f"of {max_prefixes}; refusing to write"
-            )
-
     stats = {
         "generated": today_iso,
         "lists": {name: {"prefixes": count} for name, count in by_list.items()},
@@ -4559,16 +4305,6 @@ def main(
         "ua_added_count": len(ua_added),
         "ua_removed_count": len(ua_removed),
         "ua_total_active": sum(1 for e in ua_entries.values() if e.get("lists")),
-        "ssh_lists": {
-            name: {"patterns": len(pats)} for name, pats in ssh_list_patterns.items()
-        },
-        "ssh_by_source": dict(sorted(ssh_by_source.items())),
-        "ssh_by_classification": dict(sorted(ssh_by_classification.items())),
-        "ssh_added": ssh_added,
-        "ssh_removed": ssh_removed,
-        "ssh_added_count": len(ssh_added),
-        "ssh_removed_count": len(ssh_removed),
-        "ssh_total_active": sum(1 for e in ssh_entries.values() if e.get("lists")),
         "external": dict(sorted(external_stats.items())),
         "sources": dict(sorted(fp_stats.items())),
         "expansion_fp": expansion_fp,
@@ -4698,27 +4434,6 @@ def main(
         (base / "ua-entries.json").write_text(
             json.dumps(ua_entries, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
-    ssh_list_sources: dict[str, set[str]] = defaultdict(set)
-    for pat, names in ssh_entry_lists.items():
-        collected_entry = ssh_collected.get(pat)
-        if collected_entry is None:
-            continue
-        for ln in names:
-            ssh_list_sources[ln].update(collected_entry.sources)
-
-    for list_name, ulc in cfg.ssh_lists.items():
-        pats = ssh_list_patterns[list_name]
-        header = list_header(
-            "SSH client-version", header_contributors(ssh_list_sources[list_name])
-        )
-        if "txt" in ulc.formats:
-            (base / f"{list_name}.txt").write_text(
-                header + "".join(f"{pp}\n" for pp in pats), encoding="utf-8"
-            )
-    if cfg.ssh_lists:
-        (base / "ssh-entries.json").write_text(
-            json.dumps(ssh_entries, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-        )
     (base / "stats.json").write_text(
         json.dumps(stats, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
@@ -4742,8 +4457,6 @@ def main(
         print(f"{list_name}: {len(pats)} patterns")
     if cfg.ua_lists:
         print(f"ua added: {len(ua_added)} removed: {len(ua_removed)}")
-    if cfg.ssh_lists:
-        print(f"ssh added: {len(ssh_added)} removed: {len(ssh_removed)}")
     return 0
 
 
