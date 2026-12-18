@@ -623,6 +623,11 @@
               modulePath = ./nix/nixos-module.nix;
               uaRegexScript = ./ua_regex.py;
             };
+            uaFetch = import ./nix/tests/ua-fetch-check.nix {
+              inherit pkgs;
+              nixpkgsPath = nixpkgs;
+              modulePath = ./nix/nixos-module.nix;
+            };
             evalEdgeServices = pkgs.runCommand "bunker-mode-eval-edge-services" { } ''
               HOME=$TMPDIR ${pkgs.nix}/bin/nix-instantiate --eval -E \
                 'import ${./nix/tests/eval-edge-services.nix} { nixpkgs = import ${nixpkgs} { system = "${system}"; }; nixpkgsPath = ${nixpkgs}; modulePath = ${./nix/nixos-module.nix}; honeypotExamplePath = ${./nix/honeypot-example.nix}; }' \

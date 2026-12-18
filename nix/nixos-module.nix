@@ -2732,30 +2732,32 @@ let
     name = "bunker-mode-ua-fetch";
     runtimeInputs = [
       pkgs.curl
+      pkgs.getent
       pkgs.python3
       pkgs.systemd
     ];
     text = ''
       set -u
+      umask 022
       base_url=${lib.escapeShellArg cfg.listsUrl}
       state_dir=${stateDir}
       mkdir -p "$state_dir" "$state_dir/crowdsec-data"
       fail=0
       fetch() {
-        tmpf=$(mktemp)
+        # Temp file beside the target (same filesystem, so the mv
+        # is an atomic rename) and mode 0644: mktemp makes 0600, and
+        # nginx (uid nginx) and crowdsec read these files.
+        tmpf=$(mktemp "$1.XXXXXX")
         if ! curl -fsSL ${curlProtoArgs} --retry 3 --connect-timeout 15 --max-time 120 -o "$tmpf" "$base_url/$2"; then
           rm -f "$tmpf"; return 1
         fi
+        chmod 0644 "$tmpf"
         mv "$tmpf" "$1"
       }
-      tmp=$(mktemp)
-      if fetch "$tmp" ua-offensive.nginx; then
-        cp "$tmp" "$state_dir/ua-offensive.nginx"
-      else
+      fetch "$state_dir/ua-offensive.nginx" ua-offensive.nginx || {
         echo "bunker-mode: cannot fetch ua-offensive.nginx from $base_url" >&2
         fail=1
-      fi
-      rm -f "$tmp"
+      }
       fetch "$state_dir/ua-offensive.txt" ua-offensive.txt || fail=1
       if fetch "$state_dir/crowdsec-data/ua-offensive.regex" ua-offensive.regex; then
         : # Copied into CrowdSec's data dir below, after extra merges.
@@ -2776,7 +2778,14 @@ let
         # directory, not the source_url path. Install the merged
         # data files there before the reload below.
         mkdir -p /var/lib/crowdsec/data
-        install -m 0644 -o ${config.services.crowdsec.user} -g ${config.services.crowdsec.group} "$state_dir/crowdsec-data/ua-offensive.regex" /var/lib/crowdsec/data/ua-offensive.regex
+        # On a first switch the crowdsec user may not exist yet
+        # (this unit can run before activation creates it); install
+        # root-owned 0644 then, and the next run sets ownership.
+        if getent passwd ${config.services.crowdsec.user} >/dev/null && getent group ${config.services.crowdsec.group} >/dev/null; then
+          install -m 0644 -o ${config.services.crowdsec.user} -g ${config.services.crowdsec.group} "$state_dir/crowdsec-data/ua-offensive.regex" /var/lib/crowdsec/data/ua-offensive.regex
+        else
+          install -m 0644 "$state_dir/crowdsec-data/ua-offensive.regex" /var/lib/crowdsec/data/ua-offensive.regex
+        fi
       ''}
       ${lib.optionalString cfg.caddy.enable ''
         # Caddy bad-UA snippet. ua-offensive.regex is one big
