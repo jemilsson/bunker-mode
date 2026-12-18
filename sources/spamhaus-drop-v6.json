@@ -64,6 +64,7 @@
 {"cidr":"2a0d:e7c7:ffff::/48","sblid":"SBL494346","rir":"ripencc"}
 {"cidr":"2a0e:b107:1a10::/44","sblid":"SBL647147","rir":"ripencc"}
 {"cidr":"2a0f:1580::/32","sblid":"SBL692425","rir":"ripencc"}
+{"cidr":"2a0f:8a40::/29","sblid":"SBL642218","rir":"ripencc"}
 {"cidr":"2a10:2f01:215::/48","sblid":"SBL647148","rir":"ripencc"}
 {"cidr":"2a10:9700::/29","sblid":"SBL635189","rir":"ripencc"}
 {"cidr":"2a11:2081::/32","sblid":"SBL689992","rir":"ripencc"}
@@ -88,4 +89,4 @@
 {"cidr":"2a14:8000::/29","sblid":"SBL690641","rir":"arin"}
 {"cidr":"2a14:c380:11::/48","sblid":"SBL688279","rir":"ripencc"}
 {"cidr":"2a14:c380:12::/48","sblid":"SBL688015","rir":"ripencc"}
-{"type":"metadata","timestamp":1797364604,"size":5676,"records":90,"copyright":"(c) 2026 The Spamhaus Project SLU","terms":"https://www.spamhaus.org/drop/terms/"}
+{"type":"metadata","timestamp":1797506804,"size":5738,"records":91,"copyright":"(c) 2026 The Spamhaus Project SLU","terms":"https://www.spamhaus.org/drop/terms/"}
