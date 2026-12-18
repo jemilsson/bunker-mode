@@ -31,9 +31,13 @@ sources on every interface except loopback and
 `interfaces` option also get a netdev ingress chain that drops earlier,
 before conntrack. A packet dropped there never reaches the inet chain,
 so counters count once. The `directions` option adds output and forward
-drops to listed destinations in the inet table. The allowlist exempts
-inbound sources only; outbound and forwarded traffic to a listed
-destination still drops.
+drops to listed destinations in the inet table. The allowlist and
+`neverBan` exempt a source from every block: each netdev and inet chain
+accepts them before any drop, and the HTTP 403s (bad User-Agent, Coraza,
+tripwire paths) skip them by client IP (behind a proxy, set nginx
+`set_real_ip_from` or Caddy `trusted_proxies`). They open no closed
+port, and outbound and forwarded traffic to a listed destination still
+drops.
 
 Scan detection (`scanDetect.enable`) bans port scanners. Every TCP port
 outside the open set goes through nftables `synproxy`. A completed cookie
@@ -287,7 +291,7 @@ defaults.
 | `extraUserAgents` | `[ ]` | Your own User-Agent substrings, merged into `ua-offensive` on this host. |
 | `interfaces` | `[ ]` | Fixed interfaces that also drop at netdev ingress. Empty is fine; list only always-present devices. |
 | `directions` | `[ "input" ]` | Directions to filter: `input`, `output`, `forward`. |
-| `allowlist4` | `[ ]` | IPv4 CIDRs never dropped inbound. Must be non-empty (with `allowlist6`) unless `allowEmptyAllowlist`. |
+| `allowlist4` | `[ ]` | IPv4 CIDRs exempt from every block (no port is opened). Must be non-empty (with `allowlist6`) unless `allowEmptyAllowlist`. |
 | `allowlist6` | `[ ]` | IPv6 counterpart of `allowlist4`. |
 | `allowEmptyAllowlist` | `false` | Allow enabling with both allowlists empty. |
 | `refreshInterval` | `"hourly"` | systemd timer interval for fetching new lists. |
@@ -310,7 +314,7 @@ defaults.
 | `scanDetect.banTimeout` | `"48h"` | Ban length after a proven source probes a second closed port. Sliding on repeat SYNs. |
 | `scanDetect.udp` | `false` | Not implemented. UDP sources are spoofable; setting `true` fails evaluation. |
 | `scanDetect.banPrefix6` | `64` | Prefix length for IPv6 scan bans. |
-| `scanDetect.neverBan4` | `[ ]` | Extra IPv4 CIDRs that never take a dynamic ban. Static list drops still apply. |
+| `scanDetect.neverBan4` | `[ ]` | Extra IPv4 CIDRs exempt from every block, like the allowlist, without opening ports. |
 | `scanDetect.neverBan6` | `[ ]` | Extra IPv6 counterpart of `neverBan4`. |
 | `scanDetect.hardening` | `true` | Drop-only stealth-scan hardening: impossible flags, no-SYN new packets, invalid state, silent closed ports. |
 | `scanDetect.synRateLimit.enable` | `true` | Drop-only per-source SYN rate limit on open ports. Never bans. |

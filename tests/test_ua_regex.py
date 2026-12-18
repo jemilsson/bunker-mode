@@ -73,3 +73,19 @@ def test_caddy_matcher_is_one_quoted_arg():
     out = ua_regex.render_caddy("(?i:a\\ b|c`d)\n")
     (m,) = [ln for ln in out.splitlines() if ln.startswith("@")]
     assert m == "@bunker_bad_ua_0 header_regexp User-Agent `(?i:a\\ b|c\\x60d)`"
+
+
+def test_caddy_snippet_exempts_client_ip():
+    out = ua_regex.render_caddy(REGEX, "", ["203.0.113.7/32", "2001:db8::/32"])
+    assert out.count("  not client_ip 203.0.113.7/32 2001:db8::/32\n") == 1
+    assert "remote_ip" not in out
+    assert "@bunker_bad_ua_0 {\n  header_regexp User-Agent `" in out
+    assert "handle @bunker_bad_ua_0 {" in out
+
+
+def test_cli_exempt_cidrs(tmp_path):
+    src = tmp_path / "ua.regex"
+    dst = tmp_path / "out.caddy"
+    src.write_text(REGEX)
+    assert ua_regex.main(["x", "caddy", str(src), str(dst), "", "10.0.0.0/8"]) == 0
+    assert "not client_ip 10.0.0.0/8" in dst.read_text()
