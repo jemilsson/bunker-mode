@@ -1815,8 +1815,19 @@ def escape_regex(pattern: str) -> str:
     return re.escape(pattern)
 
 
+def nginx_quote(regex: str) -> str:
+    """Escape a regex for an nginx double-quoted string.
+
+    nginx unescapes ``\\\\`` and ``\\"`` inside quotes before PCRE sees the
+    pattern. Map keys are not variable-expanded, so ``$`` needs nothing.
+    """
+    return regex.replace("\\", "\\\\").replace('"', '\\"')
+
+
 def render_nginx(patterns: list[str], set_name: str, header: str = "") -> str:
-    body = "\n".join(f'    "~*(?i){escape_regex(p)}" 1;' for p in patterns)
+    body = "\n".join(
+        f'    "{nginx_quote("~*(?i)" + escape_regex(p))}" 1;' for p in patterns
+    )
     return f"{header}" + f"map $http_user_agent ${set_name} {{\n{body}\n}}\n"
 
 
