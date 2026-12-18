@@ -3780,6 +3780,30 @@ in
             id 900001).
           '';
         };
+        extraDirectives = lib.mkOption {
+          type = lib.types.lines;
+          default = "";
+          example = "SecRuleRemoveById 920420";
+          description = ''
+            Raw Coraza/ModSecurity directives appended after the CRS
+            includes and the paranoia/threshold SecActions, for every
+            vhost in `caddy.vhosts`. Use for CRS exclusions
+            (SecRuleRemoveById, SecRuleUpdateTargetById). Coraza
+            rejects an update for a rule id that does not exist.
+          '';
+        };
+        siteDirectives = lib.mkOption {
+          type = lib.types.attrsOf lib.types.lines;
+          default = { };
+          example = {
+            "grafana.example.com" = "SecRuleUpdateTargetById 942100 \"!ARGS:expr\"";
+          };
+          description = ''
+            Per-vhost raw Coraza directives, keyed by vhost name
+            (must be in `caddy.vhosts`), appended after
+            `extraDirectives` for that vhost only.
+          '';
+        };
         inboundAnomalyThreshold = lib.mkOption {
           type = lib.types.ints.between 1 100;
           default = 5;
@@ -5526,7 +5550,7 @@ else:
       let
         corazaEngine =
           if cfg.caddy.coraza.mode == "blocking" then "On" else "DetectionOnly";
-        vhostConfig = {
+        vhostConfig = vhost: {
           logFormat = ''
             output file ${caddyAccessLog} {
               mode 0644
@@ -5550,6 +5574,8 @@ else:
                     SecAction "id:900000, phase:1, pass, t:none, nolog, tag:'OWASP_CRS', setvar:tx.blocking_paranoia_level=${toString cfg.caddy.coraza.paranoiaLevel}"
                     SecAction "id:900001, phase:1, pass, t:none, nolog, tag:'OWASP_CRS', setvar:tx.detection_paranoia_level=${toString cfg.caddy.coraza.detectionParanoiaLevel}"
                     SecAction "id:900110, phase:1, pass, t:none, nolog, tag:'OWASP_CRS', setvar:tx.inbound_anomaly_score_threshold=${toString cfg.caddy.coraza.inboundAnomalyThreshold}, setvar:tx.outbound_anomaly_score_threshold=${toString cfg.caddy.coraza.outboundAnomalyThreshold}"
+                    ${cfg.caddy.coraza.extraDirectives}
+                    ${cfg.caddy.coraza.siteDirectives.${vhost} or ""}
                   `
                 }
                 ${
@@ -5733,7 +5759,7 @@ else:
           lib.listToAttrs (
             map (vhost: {
               name = vhost;
-              value = vhostConfig;
+              value = vhostConfig vhost;
             }) cfg.caddy.vhosts
           )
           // defaultHost444Vhosts;
