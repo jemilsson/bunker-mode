@@ -1,0 +1,170 @@
+this derivation will be built:
+  /nix/store/4ynnw49y2k4yznyrvghrpplxmq3qn3d8-bunker-mode.drv
+these 15 paths will be fetched (4.5 MiB download, 18.3 MiB unpacked):
+  /nix/store/3xr7vr4qdp33dy10mkwyfszlf1w3dnq5-ShellCheck-0.11.0
+  /nix/store/8hskir8xdgzlbmw7qmxlrkgsr341lfp3-brotli-1.2.1-lib
+  /nix/store/n1x7cnacjhcccdpy1n6dggk3nria3v27-curl-8.23.0
+  /nix/store/y9h6fxrvng2xia7a6pj77svk51zh6hh7-elfutils-0.195
+  /nix/store/lxqzn2v9c86rc5v2jjsayq4zxfbwxym5-gmp-with-cxx-6.3.0
+  /nix/store/nixzpnv0n3zj78g588k34nhr8ynzppwr-json-c-0.19
+  /nix/store/wrf25vavap691lrzjy04xlb696m03drb-keyutils-1.6.3-lib
+  /nix/store/rnp1p8yagvcxs1jnrql18vri3ya50yqy-krb5-1.22.3-lib
+  /nix/store/jh7xf2xd4948ydvp212q6p94903mbaxg-libpsl-0.23.3
+  /nix/store/60vg3vxyq5wplp3pk5g57chz8rxibjhc-libssh2-1.11.1
+  /nix/store/jg8m2drxlvwx8wic93rlpkywf82jc96s-nghttp2-1.70.0-lib
+  /nix/store/g659jiwjh3285h0x8akydk3xacf4v6g5-nghttp3-1.19.0
+  /nix/store/sznagy4fa37az5mqarm1zk74m86xlw2b-ngtcp2-1.26.0
+  /nix/store/wv3vnclvpqlxngqvk0mh7ypz3smkyl0z-numactl-2.0.18
+  /nix/store/cppmwpv2wnr3f2f4h0j4xym0iivjcsrp-publicsuffix-list-0-unstable-2026-10-22
+copying path '/nix/store/lxqzn2v9c86rc5v2jjsayq4zxfbwxym5-gmp-with-cxx-6.3.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/wv3vnclvpqlxngqvk0mh7ypz3smkyl0z-numactl-2.0.18' from 'https://cache.nixos.org'...
+copying path '/nix/store/nixzpnv0n3zj78g588k34nhr8ynzppwr-json-c-0.19' from 'https://cache.nixos.org'...
+copying path '/nix/store/60vg3vxyq5wplp3pk5g57chz8rxibjhc-libssh2-1.11.1' from 'https://cache.nixos.org'...
+copying path '/nix/store/8hskir8xdgzlbmw7qmxlrkgsr341lfp3-brotli-1.2.1-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/sznagy4fa37az5mqarm1zk74m86xlw2b-ngtcp2-1.26.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/jg8m2drxlvwx8wic93rlpkywf82jc96s-nghttp2-1.70.0-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/g659jiwjh3285h0x8akydk3xacf4v6g5-nghttp3-1.19.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/cppmwpv2wnr3f2f4h0j4xym0iivjcsrp-publicsuffix-list-0-unstable-2026-10-22' from 'https://cache.nixos.org'...
+copying path '/nix/store/wrf25vavap691lrzjy04xlb696m03drb-keyutils-1.6.3-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/rnp1p8yagvcxs1jnrql18vri3ya50yqy-krb5-1.22.3-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/jh7xf2xd4948ydvp212q6p94903mbaxg-libpsl-0.23.3' from 'https://cache.nixos.org'...
+copying path '/nix/store/n1x7cnacjhcccdpy1n6dggk3nria3v27-curl-8.23.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/y9h6fxrvng2xia7a6pj77svk51zh6hh7-elfutils-0.195' from 'https://cache.nixos.org'...
+copying path '/nix/store/3xr7vr4qdp33dy10mkwyfszlf1w3dnq5-ShellCheck-0.11.0' from 'https://cache.nixos.org'...
+building '/nix/store/4ynnw49y2k4yznyrvghrpplxmq3qn3d8-bunker-mode.drv'...
+warning: source cins excluded this run: false-positive rate 0.4887% over 25374 corpus prefixes (124 hits, threshold 0.10%)
+warning: source ipsum excluded this run: false-positive rate 0.6030% over 25374 corpus prefixes (153 hits, threshold 0.10%)
+warning: source threatview-ip excluded this run: false-positive rate 0.7606% over 25374 corpus prefixes (193 hits, threshold 0.10%)
+warning: source et-compromised excluded this run: false-positive rate 0.1222% over 25374 corpus prefixes (31 hits, threshold 0.10%)
+warning: source viriback excluded this run: false-positive rate 0.5990% over 25374 corpus prefixes (152 hits, threshold 0.10%)
+warning: source c2tracker:data/Metasploit Framework C2 IPs.txt excluded this run: false-positive rate 0.8158% over 25374 corpus prefixes (207 hits, threshold 0.10%)
+warning: source c2tracker:data/Sliver C2 IPs.txt excluded this run: false-positive rate 0.2089% over 25374 corpus prefixes (53 hits, threshold 0.10%)
+warning: source offensive-agency excluded this run: false-positive rate 1.2611% over 25374 corpus prefixes (320 hits, threshold 0.10%)
+allowlist/special ranges removed 27 entries
+warning: 50.16.16.211 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 52.216.108.218 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 52.216.145.202 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 52.216.80.226 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 52.216.92.82 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.67.103.205 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 52.199.254.98 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 13.193.104.134 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 175.41.255.54 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 54.177.100.78 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 44.228.242.205 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 18.218.74.215 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 15.228.3.86 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 52.76.67.193 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 52.91.141.114 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 35.182.254.92 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 13.41.96.167 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 13.223.165.118 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 54.93.229.129 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 18.119.116.151 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.71.73.80 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 18.139.83.173 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.38.253.157 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 34.214.106.56 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 52.16.231.37 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 54.170.220.135 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.224.110.21 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.10.70.226 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 13.58.42.201 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 54.167.65.206 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 18.222.89.188 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.143.175.125 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 52.33.169.241 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 35.166.57.84 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 18.195.227.45 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 34.222.153.105 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.148.92.91 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.15.211.77 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.226.146.241 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 44.207.242.127 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.151.251.53 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 34.205.200.160 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.226.119.211 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 18.220.193.242 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.104.135.43 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 18.216.133.250 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.10.24.207 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 54.80.190.97 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 15.161.176.25 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 18.233.73.116 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 52.66.212.26 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 3.141.20.153 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 52.67.113.111 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 98.85.71.175 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 18.163.183.136 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 16.78.3.206 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 52.221.94.208 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 98.82.163.21 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 54.180.78.177 overlaps a published cloud range; kept exact, excluded from expansion
+warning: 13.251.198.28 overlaps a published cloud range; kept exact, excluded from expansion
+crawler allowlist: 349 prefixes from 4 providers
+feed feodo-recommended: 1 entries
+feed spamhaus-drop-v4: 1763 entries
+feed spamhaus-drop-v6: 91 entries
+feed dshield: 20 entries
+feed cins: 15000 entries
+feed firehol-level1: 4622 entries
+feed ipsum: 20268 entries
+feed maltrail-scanners: 19200 entries
+feed c2intel: 94 entries
+feed threatview-ip: 17985 entries
+feed threatview-cobaltstrike: 19 entries
+feed et-compromised: 1790 entries
+feed viriback: 12250 entries
+c2tracker c2tracker data/AsyncRAT IPs.txt: 19 entries (asyncrat)
+c2tracker c2tracker data/Brute Ratel C4 IPs.txt: 5 entries (brute-ratel-c4)
+c2tracker c2tracker data/Caldera C2 IPs.txt: 2 entries (caldera)
+c2tracker c2tracker data/Cobalt Strike C2 IPs.txt: 192 entries (cobalt-strike)
+c2tracker c2tracker data/Covenant C2 IPs.txt: 3 entries (covenant)
+c2tracker c2tracker data/DarkComet Trojan IPs.txt: 11 entries (darkcomet)
+c2tracker c2tracker data/DcRAT IPs.txt: 5 entries (dcrat)
+c2tracker c2tracker data/Gh0st RAT Trojan IPs.txt: 3 entries (gh0st-rat)
+c2tracker c2tracker data/Hak5 Cloud C2 IPs.txt: 90 entries (hak5-cloud)
+c2tracker c2tracker data/Havoc C2 IPs.txt: 40 entries (havoc)
+c2tracker c2tracker data/Hookbot IPs.txt: 3 entries (hookbot)
+c2tracker c2tracker data/Metasploit Framework C2 IPs.txt: 669 entries (metasploit-framework)
+c2tracker c2tracker data/Mozi Botnet IPs.txt: 12 entries (mozi)
+c2tracker c2tracker data/Mythic C2 IPs.txt: 91 entries (mythic)
+c2tracker c2tracker data/NanoCore RAT Trojan IPs.txt: 12 entries (nanocore-rat)
+c2tracker c2tracker data/NetBus Trojan IPs.txt: 2 entries (netbus)
+c2tracker c2tracker data/NimPlant C2 IPs.txt: 1 entries (nimplant)
+c2tracker c2tracker data/Orcus RAT Trojan IPs.txt: 1 entries (orcus-rat)
+c2tracker c2tracker data/PANDA C2 IPs.txt: 167 entries (panda)
+c2tracker c2tracker data/Pantegana C2 IPs.txt: 1 entries (pantegana)
+c2tracker c2tracker data/Posh C2 IPs.txt: 1 entries (posh)
+c2tracker c2tracker data/Quasar RAT IPs.txt: 15 entries (quasar-rat)
+c2tracker c2tracker data/RedGuard C2 IPs.txt: 10 entries (redguard)
+c2tracker c2tracker data/Remcos RAT IPs.txt: 2 entries (remcos-rat)
+c2tracker c2tracker data/Sectop RAT IPs.txt: 27 entries (sectop-rat)
+c2tracker c2tracker data/ShadowPad IPs.txt: 16 entries (shadowpad)
+c2tracker c2tracker data/Sliver C2 IPs.txt: 438 entries (sliver)
+c2tracker c2tracker data/Supershell C2 IPs.txt: 69 entries (supershell)
+c2tracker c2tracker data/Unam Web Panel IPs.txt: 14 entries (unam-web-panel)
+c2tracker c2tracker data/Villain C2 IPs.txt: 3 entries (villain)
+c2tracker c2tracker data/Viper C2 IPs.txt: 227 entries (viper)
+c2tracker c2tracker data/XtremeRAT Trojan IPs.txt: 23 entries (xtremerat)
+c2tracker c2tracker data/njRAT Trojan IPs.txt: 1 entries (njrat)
+c2tracker c2tracker: 1068 entries total
+ua_feed ua-awesome: 1587 patterns (csv)
+ua_feed ua-crs: 79 patterns (crs)
+ua_feed ua-device: 53 patterns (device)
+ua_feed ua-crowdsec: 482 patterns (crowspec)
+ua_feed ua-fail2ban: 90 patterns (fail2ban)
+ua_feed ua-offensive-agency: 20 patterns (oa_agents)
+crawler guard ua-crawler-guard: 1429 patterns
+ua_seed ua-pentest: 16 patterns
+list labels: 15 label(s) from c2intel, c2tracker, dshield, feodo-recommended, firehol-level1, maltrail-scanners, spamhaus-drop-v4, spamhaus-drop-v6, threatview-cobaltstrike
+cloud ranges: 19172 prefixes loaded
+crawler guard: dropped 16 pattern(s) matching legitimate crawlers
+blocklist: 9743 prefixes
+blocklist-expanded: 7772 prefixes
+scanners: 4242 prefixes
+added: 24854 removed: 0
+RDAP cache: 124 entries (fetched 600 this run, 16312 cache hits, 23034 over budget, 0 timed out)
+blocklist-expanded: 1197 expanded routes (+2394882048656580395096811705 addresses)
+ua-offensive: 1427 patterns
+ua added: 1427 removed: 0

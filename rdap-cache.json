@@ -1,0 +1,1242 @@
+{
+  "104.131.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-104-131-0-0-1",
+    "netname": "DIGITALOCEAN-104-131-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "104.131.0.0/16",
+    "registry": ""
+  },
+  "104.200.16.0/20": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-104-200-16-0-2",
+    "netname": "LINODE",
+    "org": "Linode",
+    "range": "104.200.16.0/20",
+    "registry": ""
+  },
+  "104.225.9.0/24": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-104-225-9-0-1",
+    "netname": "NETAC-IAD3",
+    "org": "NetActuate, Inc",
+    "range": "104.225.9.0/24",
+    "registry": ""
+  },
+  "104.236.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-104-236-0-0-1",
+    "netname": "DIGITALOCEAN-104-236-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "104.236.0.0/16",
+    "registry": ""
+  },
+  "104.237.128.0/19": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-104-237-128-0-2",
+    "netname": "LINODE",
+    "org": "Linode",
+    "range": "104.237.128.0/19",
+    "registry": ""
+  },
+  "104.248.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-104-248-0-0-1",
+    "netname": "DIGITALOCEAN-104-248-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "104.248.0.0/16",
+    "registry": ""
+  },
+  "107.150.32.0/19": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-107-150-32-0-1",
+    "netname": "DSV4-8",
+    "org": "Nocix, LLC",
+    "range": "107.150.32.0/19",
+    "registry": ""
+  },
+  "107.170.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-107-170-0-0-1",
+    "netname": "DIGITALOCEAN-107-170-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "107.170.0.0/16",
+    "registry": ""
+  },
+  "109.123.64.0/18": {
+    "country": "GB",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "109.123.64.0 - 109.123.127.255",
+    "netname": "UK-UK2NET-20091012",
+    "org": "AS13213-MNT",
+    "range": "109.123.64.0/18",
+    "registry": "RDAP"
+  },
+  "109.237.24.0/22": {
+    "country": "GB",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "109.237.24.0 - 109.237.27.255",
+    "netname": "US-LINODE-20100108",
+    "org": "linode-mnt",
+    "range": "109.237.24.0/22",
+    "registry": "RDAP"
+  },
+  "109.74.192.0/20": {
+    "country": "GB",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "109.74.192.0 - 109.74.207.255",
+    "netname": "US-LINODE-20091105",
+    "org": "linode-mnt",
+    "range": "109.74.192.0/20",
+    "registry": "RDAP"
+  },
+  "128.199.0.0/16": {
+    "country": "US",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "128.199.0.0 - 128.199.255.255",
+    "netname": "DigitalOcean",
+    "org": "digitalocean",
+    "range": "128.199.0.0/16",
+    "registry": "RDAP"
+  },
+  "128.9.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-128-9-0-0-1",
+    "netname": "ISI-NET",
+    "org": "University of Southern California",
+    "range": "128.9.0.0/16",
+    "registry": ""
+  },
+  "129.82.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-129-82-0-0-1",
+    "netname": "CSUNET",
+    "org": "Colorado State University",
+    "range": "129.82.0.0/16",
+    "registry": ""
+  },
+  "134.122.0.0/17": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-134-122-0-0-1",
+    "netname": "DIGITALOCEAN-134-122-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "134.122.0.0/17",
+    "registry": ""
+  },
+  "134.209.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-134-209-0-0-1",
+    "netname": "DIGITALOCEAN-134-209-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "134.209.0.0/16",
+    "registry": ""
+  },
+  "137.184.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-137-184-0-0-1",
+    "netname": "DIGITALOCEAN-137-184-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "137.184.0.0/16",
+    "registry": ""
+  },
+  "137.226.0.0/16": {
+    "country": "DE",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "137.226.0.0 - 137.226.255.255",
+    "netname": "ACHSES",
+    "org": "DFN-LIR-MNT",
+    "range": "137.226.0.0/16",
+    "registry": "RDAP"
+  },
+  "138.197.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-138-197-0-0-1",
+    "netname": "DIGITALOCEAN-138-197-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "138.197.0.0/16",
+    "registry": ""
+  },
+  "138.68.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-138-68-0-0-1",
+    "netname": "DIGITALOCEAN-138-68-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "138.68.0.0/16",
+    "registry": ""
+  },
+  "139.144.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-139-144-0-0-2",
+    "netname": "LINODE",
+    "org": "Linode",
+    "range": "139.144.0.0/16",
+    "registry": ""
+  },
+  "139.162.0.0/16": {
+    "country": "US",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "139.162.0.0 - 139.162.255.255",
+    "netname": "EU-LINODE-20141229",
+    "org": "linode-mnt",
+    "range": "139.162.0.0/16",
+    "registry": "RDAP"
+  },
+  "139.177.192.0/20": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-139-177-192-0-1",
+    "netname": "LINODE",
+    "org": "Linode",
+    "range": "139.177.192.0/20",
+    "registry": ""
+  },
+  "139.59.0.0/20": {
+    "country": "IN",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "139.59.0.0 - 139.59.15.255",
+    "netname": "DIGITALOCEAN-AP",
+    "org": "",
+    "range": "139.59.0.0/20",
+    "registry": ""
+  },
+  "139.59.112.0/20": {
+    "country": "SG",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "139.59.112.0 - 139.59.127.255",
+    "netname": "DIGITALOCEAN-AP",
+    "org": "",
+    "range": "139.59.112.0/20",
+    "registry": ""
+  },
+  "139.59.128.0/19": {
+    "country": "DE",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "139.59.128.0 - 139.59.159.255",
+    "netname": "DIGITALOCEAN-AP",
+    "org": "",
+    "range": "139.59.128.0/19",
+    "registry": ""
+  },
+  "139.59.160.0/20": {
+    "country": "GB",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "139.59.160.0 - 139.59.175.255",
+    "netname": "DIGITALOCEAN-AP",
+    "org": "",
+    "range": "139.59.160.0/20",
+    "registry": ""
+  },
+  "139.59.176.0/20": {
+    "country": "GB",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "139.59.176.0 - 139.59.191.255",
+    "netname": "DIGITALOCEAN-AP",
+    "org": "",
+    "range": "139.59.176.0/20",
+    "registry": ""
+  },
+  "139.59.224.0/20": {
+    "country": "SG",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "139.59.224.0 - 139.59.239.255",
+    "netname": "DIGITALOCEAN-AP",
+    "org": "",
+    "range": "139.59.224.0/20",
+    "registry": ""
+  },
+  "139.59.248.0/22": {
+    "country": "SG",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "139.59.0.0 - 139.59.255.254",
+    "netname": "DIGITALOCEAN-AP",
+    "org": "",
+    "range": "139.59.248.0/22",
+    "registry": ""
+  },
+  "139.59.252.0/23": {
+    "country": "SG",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "139.59.0.0 - 139.59.255.254",
+    "netname": "DIGITALOCEAN-AP",
+    "org": "",
+    "range": "139.59.252.0/23",
+    "registry": ""
+  },
+  "139.59.32.0/20": {
+    "country": "IN",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "139.59.32.0 - 139.59.47.255",
+    "netname": "DIGITALOCEAN-AP",
+    "org": "",
+    "range": "139.59.32.0/20",
+    "registry": ""
+  },
+  "139.59.64.0/20": {
+    "country": "IN",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "139.59.64.0 - 139.59.79.255",
+    "netname": "DIGITALOCEAN-AP",
+    "org": "",
+    "range": "139.59.64.0/20",
+    "registry": ""
+  },
+  "139.59.80.0/20": {
+    "country": "IN",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "139.59.80.0 - 139.59.95.255",
+    "netname": "DIGITALOCEAN-AP",
+    "org": "",
+    "range": "139.59.80.0/20",
+    "registry": ""
+  },
+  "139.59.96.0/20": {
+    "country": "SG",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "139.59.96.0 - 139.59.111.255",
+    "netname": "DIGITALOCEAN-AP",
+    "org": "",
+    "range": "139.59.96.0/20",
+    "registry": ""
+  },
+  "141.212.121.0/24": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-141-212-121-0-1",
+    "netname": "UMICH-21024",
+    "org": "University of Michigan College of Engineering",
+    "range": "141.212.121.0/24",
+    "registry": ""
+  },
+  "141.212.122.0/24": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-141-212-122-0-1",
+    "netname": "UMICH-21025",
+    "org": "University of Michigan College of Engineering",
+    "range": "141.212.122.0/24",
+    "registry": ""
+  },
+  "141.212.123.0/24": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-141-212-123-0-1",
+    "netname": "UMICH-21026",
+    "org": "University of Michigan College of Engineering",
+    "range": "141.212.123.0/24",
+    "registry": ""
+  },
+  "142.93.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-142-93-0-0-1",
+    "netname": "DIGITALOCEAN-142-93-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "142.93.0.0/16",
+    "registry": ""
+  },
+  "143.110.128.0/17": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-143-110-128-0-1",
+    "netname": "DIGITALOCEAN-143-110-128-0",
+    "org": "DigitalOcean, LLC",
+    "range": "143.110.128.0/17",
+    "registry": ""
+  },
+  "143.198.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-143-198-0-0-1",
+    "netname": "DIGITALOCEAN-143-198-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "143.198.0.0/16",
+    "registry": ""
+  },
+  "143.244.128.0/17": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-143-244-128-0-1",
+    "netname": "DIGITALOCEAN-143-244-128-0",
+    "org": "DigitalOcean, LLC",
+    "range": "143.244.128.0/17",
+    "registry": ""
+  },
+  "143.42.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-143-42-0-0-2",
+    "netname": "LINODE-143-42-0-0",
+    "org": "Linode",
+    "range": "143.42.0.0/16",
+    "registry": ""
+  },
+  "144.126.192.0/18": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-144-126-192-0-1",
+    "netname": "DIGITALOCEAN-144-126-192-0",
+    "org": "DigitalOcean, LLC",
+    "range": "144.126.192.0/18",
+    "registry": ""
+  },
+  "146.185.16.0/20": {
+    "country": "GB",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "146.185.16.0 - 146.185.31.255",
+    "netname": "US-HOSTING-20110712",
+    "org": "AS13213-MNT",
+    "range": "146.185.16.0/20",
+    "registry": "RDAP"
+  },
+  "146.190.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-146-190-0-0-1",
+    "netname": "DO-13",
+    "org": "DigitalOcean, LLC",
+    "range": "146.190.0.0/16",
+    "registry": ""
+  },
+  "147.182.128.0/17": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-147-182-128-0-1",
+    "netname": "DIGITALOCEAN-147-182-128-0",
+    "org": "DigitalOcean, LLC",
+    "range": "147.182.128.0/17",
+    "registry": ""
+  },
+  "151.236.216.0/21": {
+    "country": "GB",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "151.236.216.0 - 151.236.223.255",
+    "netname": "US-LINODE-20120816",
+    "org": "linode-mnt",
+    "range": "151.236.216.0/21",
+    "registry": "RDAP"
+  },
+  "157.230.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-157-230-0-0-1",
+    "netname": "DIGITALOCEAN-157-230-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "157.230.0.0/16",
+    "registry": ""
+  },
+  "157.245.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-157-245-0-0-1",
+    "netname": "DIGITALOCEAN-157-245-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "157.245.0.0/16",
+    "registry": ""
+  },
+  "159.203.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-159-203-0-0-1",
+    "netname": "DIGITALOCEAN-159-203-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "159.203.0.0/16",
+    "registry": ""
+  },
+  "159.223.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-159-223-0-0-1",
+    "netname": "DO-13",
+    "org": "DigitalOcean, LLC",
+    "range": "159.223.0.0/16",
+    "registry": ""
+  },
+  "159.65.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-159-65-0-0-1",
+    "netname": "DIGITALOCEAN-159-65-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "159.65.0.0/16",
+    "registry": ""
+  },
+  "159.89.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-159-89-0-0-1",
+    "netname": "DIGITALOCEAN-159-89-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "159.89.0.0/16",
+    "registry": ""
+  },
+  "161.35.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-161-35-0-0-1",
+    "netname": "DIGITALOCEAN-161-35-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "161.35.0.0/16",
+    "registry": ""
+  },
+  "162.243.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-162-243-0-0-1",
+    "netname": "DIGITALOCEAN-162-243-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "162.243.0.0/16",
+    "registry": ""
+  },
+  "164.90.128.0/17": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-164-90-128-0-1",
+    "netname": "DIGITALOCEAN-164-90-128-0",
+    "org": "DigitalOcean, LLC",
+    "range": "164.90.128.0/17",
+    "registry": ""
+  },
+  "164.92.128.0/17": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-164-92-64-0-1",
+    "netname": "DO-13",
+    "org": "DigitalOcean, LLC",
+    "range": "164.92.128.0/17",
+    "registry": ""
+  },
+  "164.92.64.0/18": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-164-92-64-0-1",
+    "netname": "DO-13",
+    "org": "DigitalOcean, LLC",
+    "range": "164.92.64.0/18",
+    "registry": ""
+  },
+  "165.22.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-165-22-0-0-1",
+    "netname": "DIGITALOCEAN-165-22-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "165.22.0.0/16",
+    "registry": ""
+  },
+  "165.227.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-165-227-0-0-1",
+    "netname": "DIGITALOCEAN-165-227-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "165.227.0.0/16",
+    "registry": ""
+  },
+  "165.232.128.0/18": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-165-232-32-0-1",
+    "netname": "DIGITALOCEAN-165-232-32-0",
+    "org": "DigitalOcean, LLC",
+    "range": "165.232.128.0/18",
+    "registry": ""
+  },
+  "165.232.32.0/19": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-165-232-32-0-1",
+    "netname": "DIGITALOCEAN-165-232-32-0",
+    "org": "DigitalOcean, LLC",
+    "range": "165.232.32.0/19",
+    "registry": ""
+  },
+  "165.232.64.0/18": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-165-232-32-0-1",
+    "netname": "DIGITALOCEAN-165-232-32-0",
+    "org": "DigitalOcean, LLC",
+    "range": "165.232.64.0/18",
+    "registry": ""
+  },
+  "167.172.0.0/16": {
+    "country": "US",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "167.172.0.0 - 167.172.255.255",
+    "netname": "DigitalOcean",
+    "org": "digitalocean",
+    "range": "167.172.0.0/16",
+    "registry": "RDAP"
+  },
+  "167.71.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-167-71-0-0-1",
+    "netname": "DIGITALOCEAN-167-71-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "167.71.0.0/16",
+    "registry": ""
+  },
+  "167.99.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-167-99-0-0-1",
+    "netname": "DIGITALOCEAN-167-99-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "167.99.0.0/16",
+    "registry": ""
+  },
+  "169.229.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-169-229-0-0-2",
+    "netname": "ISTDATA",
+    "org": "University of California at Berkeley",
+    "range": "169.229.0.0/16",
+    "registry": ""
+  },
+  "170.187.128.0/17": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-170-187-128-0-2",
+    "netname": "LINODE",
+    "org": "Linode",
+    "range": "170.187.128.0/17",
+    "registry": ""
+  },
+  "170.64.128.0/17": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-170-64-128-0-1",
+    "netname": "DIGITALOCEAN-170-64-128-0",
+    "org": "DigitalOcean, LLC",
+    "range": "170.64.128.0/17",
+    "registry": ""
+  },
+  "172.104.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-172-104-0-0-2",
+    "netname": "LINODE",
+    "org": "Linode",
+    "range": "172.104.0.0/16",
+    "registry": ""
+  },
+  "172.105.0.0/17": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-172-104-0-0-2",
+    "netname": "LINODE",
+    "org": "Linode",
+    "range": "172.105.0.0/17",
+    "registry": ""
+  },
+  "172.105.128.0/20": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-172-104-0-0-2",
+    "netname": "LINODE",
+    "org": "Linode",
+    "range": "172.105.128.0/20",
+    "registry": ""
+  },
+  "172.105.152.0/21": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-172-105-148-0-1",
+    "netname": "LINODE",
+    "org": "Linode",
+    "range": "172.105.152.0/21",
+    "registry": ""
+  },
+  "172.105.160.0/19": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-172-105-148-0-1",
+    "netname": "LINODE",
+    "org": "Linode",
+    "range": "172.105.160.0/19",
+    "registry": ""
+  },
+  "172.105.192.0/18": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-172-105-148-0-1",
+    "netname": "LINODE",
+    "org": "Linode",
+    "range": "172.105.192.0/18",
+    "registry": ""
+  },
+  "173.230.128.0/19": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-173-230-128-0-2",
+    "netname": "LINODE",
+    "org": "Linode",
+    "range": "173.230.128.0/19",
+    "registry": ""
+  },
+  "173.255.192.0/18": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-173-255-192-0-2",
+    "netname": "LINODE",
+    "org": "Linode",
+    "range": "173.255.192.0/18",
+    "registry": ""
+  },
+  "184.105.139.64/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-184-105-139-64-1",
+    "netname": "HURRICANE-CE2897-015D9281",
+    "org": "The Shadowserver Foundation, Inc.",
+    "range": "184.105.139.64/26",
+    "registry": ""
+  },
+  "184.105.143.128/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-184-105-143-128-1",
+    "netname": "HURRICANE-CE2897-5DBEBA28",
+    "org": "The Shadowserver Foundation, Inc.",
+    "range": "184.105.143.128/26",
+    "registry": ""
+  },
+  "184.105.247.192/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-184-105-247-192-1",
+    "netname": "HURRICANE-CE2897-2AAEDEA4",
+    "org": "The Shadowserver Foundation, Inc.",
+    "range": "184.105.247.192/26",
+    "registry": ""
+  },
+  "185.0.0.0/8": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "185.0.0.0/8",
+    "netname": "RIPE-NCC-MANAGED-ADDRESS-BLOCK",
+    "org": "",
+    "range": "185.0.0.0/8",
+    "registry": "RDAP"
+  },
+  "188.138.9.0/24": {
+    "country": "DE",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "188.138.9.0 - 188.138.9.255",
+    "netname": "BSB-SERVICE-1",
+    "org": "INTERGENIA-MNT",
+    "range": "188.138.9.0/24",
+    "registry": "RDAP"
+  },
+  "192.241.128.0/17": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-192-241-128-0-1",
+    "netname": "DIGITALOCEAN-192-241-128-0",
+    "org": "DigitalOcean, LLC",
+    "range": "192.241.128.0/17",
+    "registry": ""
+  },
+  "195.0.0.0/8": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "195.0.0.0/8",
+    "netname": "RIPE-NCC-MANAGED-ADDRESS-BLOCK",
+    "org": "",
+    "range": "195.0.0.0/8",
+    "registry": "RDAP"
+  },
+  "198.199.64.0/18": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-198-199-64-0-1",
+    "netname": "DIGITALOCEAN-198-199-64-0",
+    "org": "DigitalOcean, LLC",
+    "range": "198.199.64.0/18",
+    "registry": ""
+  },
+  "198.20.64.0/18": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-198-20-64-0-1",
+    "netname": "SINGLEHOP",
+    "org": "Internap Holding LLC",
+    "range": "198.20.64.0/18",
+    "registry": ""
+  },
+  "203.178.148.16/29": {
+    "country": "JP",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "203.178.148.16 - 203.178.148.23",
+    "netname": "ISI-JP",
+    "org": "",
+    "range": "203.178.148.16/29",
+    "registry": ""
+  },
+  "209.126.96.0/19": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-209-126-96-0-1",
+    "netname": "VIG-97",
+    "org": "velia.net",
+    "range": "209.126.96.0/19",
+    "registry": ""
+  },
+  "216.117.2.176/28": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-216-117-2-176-1",
+    "netname": "CYRUSONE--C0000855-216-117-2-176-28",
+    "org": "Shodan LLC",
+    "range": "216.117.2.176/28",
+    "registry": ""
+  },
+  "216.218.206.64/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-216-218-206-64-1",
+    "netname": "HURRICANE-CE2897-8B8B5023",
+    "org": "The Shadowserver Foundation, Inc.",
+    "range": "216.218.206.64/26",
+    "registry": ""
+  },
+  "31.24.228.0/22": {
+    "country": "GB",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "31.24.228.0 - 31.24.231.255",
+    "netname": "UK-UK2NET-20151014",
+    "org": "AS13213-MNT",
+    "range": "31.24.228.0/22",
+    "registry": "RDAP"
+  },
+  "45.55.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-45-55-0-0-1",
+    "netname": "DIGITALOCEAN-45-55-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "45.55.0.0/16",
+    "registry": ""
+  },
+  "5.63.144.0/21": {
+    "country": "GB",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "5.63.144.0 - 5.63.151.255",
+    "netname": "US-HOSTING-20120612",
+    "org": "AS13213-MNT",
+    "range": "5.63.144.0/21",
+    "registry": "RDAP"
+  },
+  "50.16.0.0/15": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-50-16-0-0-2",
+    "netname": "AMAZON-IAD",
+    "org": "Amazon Data Services Northern Virginia",
+    "range": "50.16.0.0/15",
+    "registry": ""
+  },
+  "64.125.0.0/16": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-64-124-190-0-2",
+    "netname": "ABOVENET",
+    "org": "Zayo Bandwidth",
+    "range": "64.125.0.0/16",
+    "registry": ""
+  },
+  "64.227.0.0/17": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-64-227-0-0-2",
+    "netname": "DIGITALOCEAN-64-227-0-0",
+    "org": "DigitalOcean, LLC",
+    "range": "64.227.0.0/17",
+    "registry": ""
+  },
+  "65.49.20.64/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-65-49-20-64-1",
+    "netname": "HURRICANE-CE2897-3D419FB3",
+    "org": "The Shadowserver Foundation, Inc.",
+    "range": "65.49.20.64/26",
+    "registry": ""
+  },
+  "66.240.192.128/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-66-240-192-128-1",
+    "netname": "NET-26",
+    "org": "CariNet, Inc.",
+    "range": "66.240.192.128/26",
+    "registry": ""
+  },
+  "66.240.205.0/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-66-240-205-0-1",
+    "netname": "NET-26",
+    "org": "CariNet, Inc.",
+    "range": "66.240.205.0/26",
+    "registry": ""
+  },
+  "66.240.219.128/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-66-240-219-128-1",
+    "netname": "NET-26",
+    "org": "CariNet, Inc.",
+    "range": "66.240.219.128/26",
+    "registry": ""
+  },
+  "66.240.236.0/25": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-66-240-236-0-1",
+    "netname": "NET-25",
+    "org": "CariNet, Inc.",
+    "range": "66.240.236.0/25",
+    "registry": ""
+  },
+  "67.21.36.0/24": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-67-21-36-0-2",
+    "netname": "ICSI-BERKELEY-EXPERIMENT",
+    "org": "ICSI",
+    "range": "67.21.36.0/24",
+    "registry": ""
+  },
+  "71.6.135.0/24": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-71-6-135-0-1",
+    "netname": "NET-24",
+    "org": "CariNet, Inc.",
+    "range": "71.6.135.0/24",
+    "registry": ""
+  },
+  "71.6.146.128/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-71-6-146-128-1",
+    "netname": "NET-26",
+    "org": "CariNet, Inc.",
+    "range": "71.6.146.128/26",
+    "registry": ""
+  },
+  "71.6.147.192/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-71-6-147-192-1",
+    "netname": "NET-26",
+    "org": "CariNet, Inc.",
+    "range": "71.6.147.192/26",
+    "registry": ""
+  },
+  "71.6.158.128/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-71-6-158-128-1",
+    "netname": "NET-26",
+    "org": "CariNet, Inc.",
+    "range": "71.6.158.128/26",
+    "registry": ""
+  },
+  "71.6.165.192/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-71-6-165-192-1",
+    "netname": "NET-26",
+    "org": "CariNet, Inc.",
+    "range": "71.6.165.192/26",
+    "registry": ""
+  },
+  "71.6.167.128/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-71-6-167-128-1",
+    "netname": "NET-26",
+    "org": "CariNet, Inc.",
+    "range": "71.6.167.128/26",
+    "registry": ""
+  },
+  "71.6.199.0/25": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-71-6-199-0-1",
+    "netname": "NET-25",
+    "org": "CariNet, Inc.",
+    "range": "71.6.199.0/25",
+    "registry": ""
+  },
+  "71.6.233.0/24": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-71-6-233-0-1",
+    "netname": "NET-71-6-233-0-24",
+    "org": "Rapid7 Labs - Traffic originating from this network is expected and part of Rapid7 Labs Project Sonar opendata.rapid7.com/about",
+    "range": "71.6.233.0/24",
+    "registry": ""
+  },
+  "74.82.47.0/26": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-74-82-47-0-1",
+    "netname": "HURRICANE-CE2897-FBF64106",
+    "org": "The Shadowserver Foundation, Inc.",
+    "range": "74.82.47.0/26",
+    "registry": ""
+  },
+  "80.82.77.0/24": {
+    "country": "NL",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "80.82.77.0 - 80.82.77.255",
+    "netname": "NET-1-77",
+    "org": "IPV",
+    "range": "80.82.77.0/24",
+    "registry": "RDAP"
+  },
+  "82.221.105.0/24": {
+    "country": "IS",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "82.221.105.0 - 82.221.105.255",
+    "netname": "IS-ICENETWORKS",
+    "org": "MNT-ADVANIA",
+    "range": "82.221.105.0/24",
+    "registry": "RDAP"
+  },
+  "85.13.128.0/19": {
+    "country": "DE",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "85.13.128.0 - 85.13.159.255",
+    "netname": "NMM-NET-1",
+    "org": "nmm-mnt",
+    "range": "85.13.128.0/19",
+    "registry": "RDAP"
+  },
+  "85.25.102.0/23": {
+    "country": "DE",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "85.25.102.0 - 85.25.110.255",
+    "netname": "DE-VELIANET1-20050301",
+    "org": "FGK-MNT",
+    "range": "85.25.102.0/23",
+    "registry": "RDAP"
+  },
+  "85.25.40.0/21": {
+    "country": "DE",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "85.25.40.0 - 85.25.64.255",
+    "netname": "DE-VELIANET1-20050301",
+    "org": "FGK-MNT",
+    "range": "85.25.40.0/21",
+    "registry": "RDAP"
+  },
+  "88.202.190.128/27": {
+    "country": "US",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "88.202.190.128 - 88.202.190.159",
+    "netname": "Rapid7Labs",
+    "org": "AS13213-MNT",
+    "range": "88.202.190.128/27",
+    "registry": "RDAP"
+  },
+  "89.248.167.0/24": {
+    "country": "NL",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "89.248.167.0 - 89.248.167.255",
+    "netname": "NET-2-167",
+    "org": "IPV",
+    "range": "89.248.167.0/24",
+    "registry": "RDAP"
+  },
+  "89.248.172.0/24": {
+    "country": "NL",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "89.248.172.0 - 89.248.172.255",
+    "netname": "NET-2-172",
+    "org": "IPV",
+    "range": "89.248.172.0/24",
+    "registry": "RDAP"
+  },
+  "93.120.27.0/24": {
+    "country": "RO",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "93.120.27.0 - 93.120.27.255",
+    "netname": "M247-EUROPE-SRL",
+    "org": "ORG-SGSS1-RIPE",
+    "range": "93.120.27.0/24",
+    "registry": "RDAP"
+  },
+  "93.174.95.0/24": {
+    "country": "NL",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "93.174.95.0 - 93.174.95.255",
+    "netname": "NET-3-95",
+    "org": "IPV",
+    "range": "93.174.95.0/24",
+    "registry": "RDAP"
+  },
+  "94.102.49.0/24": {
+    "country": "NL",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "94.102.49.0 - 94.102.49.255",
+    "netname": "NET-4-49",
+    "org": "IPV",
+    "range": "94.102.49.0/24",
+    "registry": "RDAP"
+  },
+  "98.160.0.0/11": {
+    "country": "",
+    "fetched": "2026-12-19",
+    "found": true,
+    "handle": "NET-98-160-0-0-1",
+    "netname": "CXA",
+    "org": "Cox Communications, LLC",
+    "range": "98.160.0.0/11",
+    "registry": ""
+  }
+}
