@@ -47,7 +47,7 @@
     };
     ipsum = {
       flake = false;
-      url = "github:stamparm/ipsum/0647ec7caf3e202944f424d9fad155c8c29a33b2";
+      url = "github:stamparm/ipsum/185592a94a33a6a0ac57faaa6425b85ac055d98f";
     };
     maltrail = {
       flake = false;
@@ -55,7 +55,7 @@
     };
     c2intel = {
       flake = false;
-      url = "github:drb-ra/C2IntelFeeds/a37768ae3a00db0e96bf953947780ed73016fb5e";
+      url = "github:drb-ra/C2IntelFeeds/f560ce01e2f8dfe4c99da96fe445c24924b53cc5";
     };
     threatview-ip = {
       flake = false;
@@ -83,7 +83,7 @@
     };
     ua-awesome = {
       flake = false;
-      url = "github:mthcht/awesome-lists/be0ce461bdc5c284101e1ff7e9d79400bb705bb6";
+      url = "github:mthcht/awesome-lists/092e9fc44cbce195e7c99d85d8bc3d8a750ba034";
     };
     coreruleset = {
       flake = false;
@@ -107,7 +107,7 @@
     };
     ua-crawler-guard = {
       flake = false;
-      url = "github:monperrus/crawler-user-agents/c108755765865c723a00c167d3e1bc8ea748573c";
+      url = "github:monperrus/crawler-user-agents/2888521542e46bbd878458e5760eaac23d404ee7";
     };
     # offensive.agency per-agent UA traces, as a committed snapshot.
     # The API needs one GET per agent slug, which a single file
