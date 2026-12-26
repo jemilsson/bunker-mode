@@ -47,15 +47,15 @@
     };
     ipsum = {
       flake = false;
-      url = "github:stamparm/ipsum/1be60027c540cf57953ee1cbe9f5f20319cbdc38";
+      url = "github:stamparm/ipsum/e4ec338b7d79deb81eaa3fb017496e6b065d9f84";
     };
     maltrail = {
       flake = false;
-      url = "github:stamparm/maltrail/6fa8923644f2efd62d47771e44ab2e199afdadef";
+      url = "github:stamparm/maltrail/e9308bf9d950b3d1febf48698341a97c5f4bcde5";
     };
     c2intel = {
       flake = false;
-      url = "github:drb-ra/C2IntelFeeds/29acb0e0199e95a8940031b1a7982b257c00f1db";
+      url = "github:drb-ra/C2IntelFeeds/0a74c9342be25263b71b2b20ae0319a91d03472a";
     };
     threatview-ip = {
       flake = false;
@@ -83,7 +83,7 @@
     };
     ua-awesome = {
       flake = false;
-      url = "github:mthcht/awesome-lists/b11a9dd666320e5ba4e81da2a48113bbfd3c1baf";
+      url = "github:mthcht/awesome-lists/553a49ad191b9ff9cfc3726a9bb6c2a40386fd20";
     };
     coreruleset = {
       flake = false;
@@ -95,7 +95,7 @@
     };
     ua-device = {
       flake = false;
-      url = "github:matomo-org/device-detector/dfe6574d81b459d73e970d422fe4e1e3f3150635";
+      url = "github:matomo-org/device-detector/992a4eb74e5b5319f6c5209d32112fb3b9c0237c";
     };
     ua-crowdsec = {
       flake = false;
