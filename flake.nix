@@ -47,15 +47,15 @@
     };
     ipsum = {
       flake = false;
-      url = "github:stamparm/ipsum/4bd5c558b65adce9c2f6cfee61f9f4b843f5850e";
+      url = "github:stamparm/ipsum/5bad65c47093467740e915723ef4cc89f15c3eb2";
     };
     maltrail = {
       flake = false;
-      url = "github:stamparm/maltrail/5a1872cec970ba75efed9f57fd3e7ded265733e9";
+      url = "github:stamparm/maltrail/4d7725041cd3f7ccb4065120701bb73676f2c65e";
     };
     c2intel = {
       flake = false;
-      url = "github:drb-ra/C2IntelFeeds/c6d89c93edd2c0a6498094b9ea5bbd5adc5f30d8";
+      url = "github:drb-ra/C2IntelFeeds/e83b23249243183e0d93c47d957580440a693d9d";
     };
     threatview-ip = {
       flake = false;
@@ -83,7 +83,7 @@
     };
     ua-awesome = {
       flake = false;
-      url = "github:mthcht/awesome-lists/bb26a22c1f43ddba2e745bfc78ff94f7f79936d7";
+      url = "github:mthcht/awesome-lists/d7393cad6c18a689562545714ba8c100531c1832";
     };
     coreruleset = {
       flake = false;
@@ -95,7 +95,7 @@
     };
     ua-device = {
       flake = false;
-      url = "github:matomo-org/device-detector/992a4eb74e5b5319f6c5209d32112fb3b9c0237c";
+      url = "github:matomo-org/device-detector/f248b3dbb1e944d720d1dd56879f0f54d90053bd";
     };
     ua-crowdsec = {
       flake = false;
@@ -107,7 +107,7 @@
     };
     ua-crawler-guard = {
       flake = false;
-      url = "github:monperrus/crawler-user-agents/6d051e891ff5d2e3dd27d3038305502ae93e8945";
+      url = "github:monperrus/crawler-user-agents/61fa5a22b299345e130f0a09d4379961ac5f3793";
     };
     # offensive.agency per-agent UA traces, as a committed snapshot.
     # The API needs one GET per agent slug, which a single file
