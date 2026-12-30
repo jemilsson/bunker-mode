@@ -47,15 +47,15 @@
     };
     ipsum = {
       flake = false;
-      url = "github:stamparm/ipsum/77926fdaf45a376ee7c5a089f9bb16fc341dc669";
+      url = "github:stamparm/ipsum/83fe9d906ff913b566bff8e16b6d1bf58229745c";
     };
     maltrail = {
       flake = false;
-      url = "github:stamparm/maltrail/dfc4677ae04a576cb918db6c1d7f42d25ad9d357";
+      url = "github:stamparm/maltrail/4e222dc2c43ad8db192a2196bb4b69e3409edddd";
     };
     c2intel = {
       flake = false;
-      url = "github:drb-ra/C2IntelFeeds/061d6f2debb3b1345367ce83fce68a1b80b9e094";
+      url = "github:drb-ra/C2IntelFeeds/69b46bdd836a3713c53f848fe099b89120a4b9c3";
     };
     threatview-ip = {
       flake = false;
@@ -83,7 +83,7 @@
     };
     ua-awesome = {
       flake = false;
-      url = "github:mthcht/awesome-lists/68dcc8ab883de604da7714ffa14055a93c921d97";
+      url = "github:mthcht/awesome-lists/ee8bcaea3a20f23600f30921117f79aa8e81997e";
     };
     coreruleset = {
       flake = false;
@@ -107,7 +107,7 @@
     };
     ua-crawler-guard = {
       flake = false;
-      url = "github:monperrus/crawler-user-agents/61fa5a22b299345e130f0a09d4379961ac5f3793";
+      url = "github:monperrus/crawler-user-agents/8a22bcbc0530422bce674b83894fb06fb4d4502b";
     };
     # offensive.agency per-agent UA traces, as a committed snapshot.
     # The API needs one GET per agent slug, which a single file
