@@ -39,17 +39,17 @@
     "c2intel": {
       "flake": false,
       "locked": {
-        "lastModified": 1798620491,
-        "narHash": "sha256-qT98005QfV23D6KhvbBh2fmFURnoWallCeLcum04nAQ=",
+        "lastModified": 1798707294,
+        "narHash": "sha256-+rpGk1XTTCvFZZ0nZqz7H5AwVizog/qnsxqc89k7ExI=",
         "owner": "drb-ra",
         "repo": "C2IntelFeeds",
-        "rev": "69b46bdd836a3713c53f848fe099b89120a4b9c3",
+        "rev": "c51d1ab9255dbde7225cb71a8fbde02cb640395d",
         "type": "github"
       },
       "original": {
         "owner": "drb-ra",
         "repo": "C2IntelFeeds",
-        "rev": "69b46bdd836a3713c53f848fe099b89120a4b9c3",
+        "rev": "c51d1ab9255dbde7225cb71a8fbde02cb640395d",
         "type": "github"
       }
     },
@@ -210,34 +210,34 @@
     "ipsum": {
       "flake": false,
       "locked": {
-        "lastModified": 1798596313,
-        "narHash": "sha256-YSed/m5VFuiSoYgbN8UIpsA8dVLjdAU5ZR9P2J9ybsQ=",
+        "lastModified": 1798682654,
+        "narHash": "sha256-9L3Ibp5fLaXvPeRF1pi+uG4fqB3dN/Xzt/dfCeNIv8w=",
         "owner": "stamparm",
         "repo": "ipsum",
-        "rev": "83fe9d906ff913b566bff8e16b6d1bf58229745c",
+        "rev": "c3a81e37458be1fc3b7028ee8c68a578257d8e94",
         "type": "github"
       },
       "original": {
         "owner": "stamparm",
         "repo": "ipsum",
-        "rev": "83fe9d906ff913b566bff8e16b6d1bf58229745c",
+        "rev": "c3a81e37458be1fc3b7028ee8c68a578257d8e94",
         "type": "github"
       }
     },
     "maltrail": {
       "flake": false,
       "locked": {
-        "lastModified": 1798593182,
-        "narHash": "sha256-Su5ozPoWk2QUS8w3pMuQ07V+7eNRgFlzTQ5PjZG++lY=",
+        "lastModified": 1798708591,
+        "narHash": "sha256-GUWEm2iOdKqjKA/OxT3BIP5tEtf1svEGMYOL8m9QRUw=",
         "owner": "stamparm",
         "repo": "maltrail",
-        "rev": "4e222dc2c43ad8db192a2196bb4b69e3409edddd",
+        "rev": "5ceae2c3ac4ac87e9dca6a63af4d2aca94fd5c67",
         "type": "github"
       },
       "original": {
         "owner": "stamparm",
         "repo": "maltrail",
-        "rev": "4e222dc2c43ad8db192a2196bb4b69e3409edddd",
+        "rev": "5ceae2c3ac4ac87e9dca6a63af4d2aca94fd5c67",
         "type": "github"
       }
     },
@@ -390,17 +390,17 @@
     "ua-awesome": {
       "flake": false,
       "locked": {
-        "lastModified": 1798626659,
-        "narHash": "sha256-WEDtK17BLl+GyBOOqXa+u27MLwLM02jMuVdnXXfs3PI=",
+        "lastModified": 1798713102,
+        "narHash": "sha256-BXuI/nwG2jx6FkNcXuIz2E6bNp+3fZfd0Go7B9+ckjw=",
         "owner": "mthcht",
         "repo": "awesome-lists",
-        "rev": "ee8bcaea3a20f23600f30921117f79aa8e81997e",
+        "rev": "a9776897ba55c9483784015f0d5794d1379a2d6f",
         "type": "github"
       },
       "original": {
         "owner": "mthcht",
         "repo": "awesome-lists",
-        "rev": "ee8bcaea3a20f23600f30921117f79aa8e81997e",
+        "rev": "a9776897ba55c9483784015f0d5794d1379a2d6f",
         "type": "github"
       }
     },
